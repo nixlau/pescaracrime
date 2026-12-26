@@ -14,6 +14,10 @@ function vehiclesTick(dt){const[px,pz]=ppos(),now=performance.now()/1000;let sir
   if(v.kind==='player')carControl(v,dt);else if(v.kind==='police'){policeAI(v,dt);sirK=Math.max(sirK,lvl()>=1?clamp(1-d/34,0,1):0)}else if(v.kind==='traffic'){trafficAI(v,dt)}
   else if(v.kind==='parked'||v.kind==='wreck'){if(v.pvx||v.pvz){const nx=v.x+v.pvx*dt,nz=v.z+v.pvz*dt;if(fitsV(v,nx,nz,v.ang)){v.x=nx;v.z=nz}else{v.pvx*=-0.3;v.pvz*=-0.3}const k=Math.exp(-3*dt);v.pvx*=k;v.pvz*=k;if(Math.abs(v.pvx)+Math.abs(v.pvz)<0.03)v.pvx=v.pvz=0}
    if(v.pva){if(fitsV(v,v.x,v.z,v.ang+v.pva*dt))v.ang+=v.pva*dt;v.pva*=Math.exp(-3*dt);if(Math.abs(v.pva)<0.02)v.pva=0}}
+  // ruote, stop e livello di dettaglio
+  {const sp=v.kind==='traffic'?v.spd:v.vf||0,me=v===PL.car,g=v.g;if(v.kind==='wreck')carDetail(g,false);else carDetail(g,me||d<(g.userData.near?15:12.5));
+   if(!me){const giu=((v.spP==null?sp:v.spP)-sp)/dt;v.frT=giu>2.5&&sp>-0.2?0.25:Math.max(0,(v.frT||0)-dt);const da=wrapA(v.ang-(v.angP==null?v.ang:v.angP))/dt;v.volante=Math.abs(sp)>0.4?clamp(da/Math.max(1.2,Math.abs(sp))*1.1*Math.sign(sp),-1,1):0}
+   setCarBrake(g,me?!!v.frena:v.kind==='traffic'?v.frT>0||sp<0.15:v.kind==='police'&&v.frT>0,dt);updateCarWheels(g,sp,v.volante||0,dt);v.spP=sp;v.angP=v.ang}
   v.g.position.set(v.x,0,v.z);v.g.rotation.y=v.ang;const b=v.g.userData.body;b.rotation.z=clamp((v.vl||0)*0.012,-0.06,0.06);b.rotation.x=clamp(-(v.acc||0)*0.002,-0.03,0.03);
   const u=v.g.userData;if(u.sir.length){const on=v.kind==='police'&&lvl()>=1||(v===PL.car&&v.sirOn);for(const q of u.sir)q.mt.emissiveIntensity=on?(Math.sin(now*14+q.ph*Math.PI)>0?3:0.1):0}}
  sirenaApre(dt);pulisciLontano(dt);collideCars(act);if(PL.car&&PL.car.sirOn)sirK=1;sirenUpdate(sirK,dt);
@@ -44,11 +48,9 @@ function carControl(v,dt){let gas=0,steer=0;const hand=held('RUN');
   if(backT>0){backT-=dt;gas=-0.8;steer=-clamp(da*2.6,-1,1)}else if(gas>0&&Math.abs(v.vf)<0.7){noseT+=dt;if(noseT>0.7&&!VEH.some(o=>o!==v&&Math.hypot(o.x-v.x,o.z-v.z)<(o.s.l+v.s.l)/2+0.3)){noseT=0;backT=0.55}}else noseT=0}
  else{gas=(held('U')?1:0)-(held('D')?1:0);steer=(held('L')?1:0)-(held('R')?1:0)}
  rescueCar(v,gas,dt);spingi(v,gas,dt);aggira(v,gas,steer,dt);const was=v.vf;stepCar(v,{gas,steer,hand},dt);v.acc=(v.vf-was)/dt;v.gas=gas;
- brakeLights(v,(gas<0&&v.vf>0.5)||hand);
+ v.frena=(gas<0&&v.vf>0.5)||hand;v.volante=steer;
  if(hand&&Math.abs(v.vl)>3&&Math.random()<dt*30)sp3(v.x+rnd(-.4,.4),0.1,v.z+rnd(-.4,.4),0,0.3,0,0.7,0.7,0.7,0.35,0.8,0);
  if(v.fireT>0)setHint('VA A FUOCO! ESCI! ('+(isTouch?'B':'E')+')')}
-function brakeLights(v,on){const u=v.g.userData,t=u.ms&&u.ms.tail;if(!t)return;if(!u.tailOwn){u.tailOwn=t.material.clone();t.material=u.tailOwn}
- const base=CM.tail.emissiveIntensity;u.tailOwn.emissiveIntensity+=((on?base+2.6:base)-u.tailOwn.emissiveIntensity)*0.35}
 /* ---------------- telecamera: quella dell'HD di Dino Volante (quasi dall'alto, si porta avanti in velocità; se un palazzo copre, si vede la sagoma) ---------------- */
 function camTick(dt){const[px,pz]=ppos(),F=WORLD.FOLLOW;F.title=false;F.fight=!PL.car&&PEDS.some(p=>!p.dead&&p.alert&&p.team!=='civ'&&hostileTo(p)&&dist2P(p.x,p.z)<12);shakeK=Math.max(0,shakeK-dt*1.8);F.x=px;F.z=pz;F.shakeX=(Math.random()-.5)*shakeK;F.shakeZ=(Math.random()-.5)*shakeK;
  boomK=Math.max(0,boomK-dt*3);boom.intensity=boomK*9;
@@ -210,4 +212,4 @@ function frame(t){requestAnimationFrame(frame);fpsTick();const dt=Math.min(0.05,
  if(!S)return;camTick(dt);hudTick(dt);if(SET.music)musicTick();WORLD.draw(dt)}
 requestAnimationFrame(frame);
 WORLD.setToast(t=>toast(t));
-window.__pc={step:(n,dt)=>{for(let i=0;i<n;i++){if(DLG)break;gameTick(dt||0.05)}},get S(){return S},PL,VEH,PEDS,PICKS,PLACES,LM,M,go,STEPS,OBJ,addHeat,lvl,giveWeapon,newGame,T,G,WORLD,streetAt,quartiere,joy:JOY,fits,enter:enterCar,LANE,TRENO,sponda,fuoriVista,addTraffic,fuga,reachable,CAB,get GIRO(){return GIRO},get DLG(){return DLG},press:PRESS,freeSpot:freeSpotNear,riparti,busted,wasted,keys:KEYS,get FUGA(){return FUGA}};
+window.__pc={makeCar,carDetail,setCarBrake,updateCarWheels,burnCar,addFlag,MODELS,paintMat,step:(n,dt)=>{for(let i=0;i<n;i++){if(DLG)break;gameTick(dt||0.05)}},get S(){return S},PL,VEH,PEDS,PICKS,PLACES,LM,M,go,STEPS,OBJ,addHeat,lvl,giveWeapon,newGame,T,G,WORLD,streetAt,quartiere,joy:JOY,fits,enter:enterCar,LANE,TRENO,sponda,fuoriVista,addTraffic,fuga,reachable,CAB,get GIRO(){return GIRO},get DLG(){return DLG},press:PRESS,freeSpot:freeSpotNear,riparti,busted,wasted,keys:KEYS,get FUGA(){return FUGA}};

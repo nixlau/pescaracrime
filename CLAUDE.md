@@ -17,6 +17,7 @@ Gioco di Nicola. Leggere prima `docs/bibbia.md` (la sezione 9 e "Polizia" preval
   - `test/t_atto2.py` Atto II e Baretto · `test/t_save2.py` ripresa dall'Atto II · `test/t_freghete.py` tutte le voci del codice segreto
   - `test/t_avvio.py` la schermata di avvio se ne va da sola
   - `test/t_guida.py` guidatore distratto in città · `test/t_strettoie.py` passaggi a livello · `test/t_pulizia.py` ingorghi, casa, oggetti · `test/t_grafica.py` menu grafica e FPS
+  - `test/t_auto.py` modelli delle auto, costo in disegni, sorpassi al pelo
   - `test/t_telefono.py` schermate da telefono, furti e polizia
   - `test/t_match.py` gol al minuto esatto
   - `test/t_coll.py`, `t_dmg.py`, `t_save.py`, `t_traffic.py`, `t_rot.py`, `t_audio.py`
@@ -43,3 +44,6 @@ Ogni posto dove si compra o si fa qualcosa ha luce azzurra e cartello (`src/65_i
 
 ## Codice segreto
 FREGHETE, scritto sul titolo, apre l'elenco dei salti (`src/75_freghete.js`). Ogni missione nuova va aggiunta a `PROVE`. In prova il salvataggio non si tocca.
+
+## Auto
+`src/20_cars.js`. `makeCar` crea l'auto, `carDetail(g, vicino)` cambia dettaglio: vicino ha 4 ruote vere, targa e vernice con trasparente; lontano le ruote sono fuse in `dark` (nessun disegno in più). `updateCarWheels`, `setCarBrake`, `carHit`, `setCarPaint` sono l'unico modo per muovere ruote, stop e colore: mai clonare i materiali o cambiarli a mano. Targhe nere fino al 1984, bianche dal 1985, numeri da 900.000 in su (mai esistiti a Pescara).
