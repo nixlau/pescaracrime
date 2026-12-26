@@ -1,6 +1,8 @@
 /* ---------------- codice segreto FREGHETE, come in Dino Volante: dal titolo si salta a qualunque pezzo del gioco. Il salvataggio vero non si tocca ---------------- */
 const PROVE=[['intro','Atto I · Inizio','Il Saraceno al Bar Sport'],['m1','Atto I · La Spider rossa','Falegnameria di Vincenzo'],['m2','Atto I · L\'Alfetta di Walter','Bar Astoria'],['m2b','Atto I · Il colpo','Casa Volante, custode compreso'],
  ['m2fuga','Atto I · I caroselli','Dal lungomare alla rampa dell\'Asse'],['fuga','Atto I · La fuga in 3D','Sull\'Asse Attrezzato, volanti addosso'],['m3','Atto I · L\'agguato','San Donato, la Tiburtina di traverso'],['m3b','Atto I · La spartizione','Trenta milioni sul tavolo'],
+ ['baretto','Il Baretto','Natasha, dritte, alibi e un giro sul lungomare'],
+ ['n1','Atto II · Inizio','Il Saraceno e Via Tavo, 1984'],['n2','Atto II · La corte','In Vespa nel Ferro di Cavallo'],['n3','Atto II · Il pacco','Consegna allo stadio'],['n3b','Atto II · La fila','Riporta Gettone in Via Tavo'],['n4','Atto II · Cinque minuti','Il Santo Spirito, prima possibile'],
  ['libero','Città libera','10 milioni in tasca, tutte le armi'],['caccia','Città libera · Codice rosso','Cinque lampeggianti accesi']];
 async function provaVai(k,t,s){await loadCard('FREGHETE!',t.toUpperCase(),s,1300,()=>{S=newState();S.prova=true;S.nick='Tarzan';startWorld()});$('#title').hidden=true;placeOnFoot(...freeSpotNear(DOOR('bar_n').x+.5,DOOR('bar_n').z+.5));
  const armi=()=>{S.lire=2050000;giveWeapon('pist',48)};
@@ -13,7 +15,8 @@ async function provaVai(k,t,s){await loadCard('FREGHETE!',t.toUpperCase(),s,1300
  if(k==='m3'){const q=freeRoadNear({x:8,z:158});M.alf=newVeh('parked','alfetta','#1e293b',q[0],q[1],-Math.PI/2);M.alf.mine=true;S.loot=30000000;enterCar(M.alf);return go('m3')}
  if(k==='m3b'){S.loot=30000000;return go('m3b')}
  S.lire=10000000;S.flags.atto1=true;S.festa=false;S.clock=23*60;for(const w of WEAPONS)if(w.cost||w.ammo)giveWeapon(w.id,200);go('libero');if(k==='caccia'){S.heat=5;spawnCD=1}}
-const PROVE_EXTRA={};
+const PROVE_EXTRA={baretto(){S.lire=3000000;giveWeapon('pist',48);S.flags.atto1=true;S.clock=23*60;const[x,z]=freeSpotNear(PLACES.baretto.x+.5,PLACES.baretto.z+3);placeOnFoot(x,z);vicino('spider','#c1121f',PLACES.baretto.x+4.5,PLACES.baretto.z+1);go('libero')}};
+for(const k in A2BACK)PROVE_EXTRA[k]=()=>{atto2Mondo();S.clock=22*60+20;S.lire=2050000;giveWeapon('pist',48);if(k!=='n1'){S.flags.n1=true;placeOnFoot(...freeSpotNear(k==='n3b'?PLACES.stadio.x+.5:VT.x+.5,k==='n3b'?PLACES.stadio.z+.5:VT.z-.4))}if(k==='n4'){S.day=21;S.clock=27*60+4}go(k)};
 function apriProve(){const el=$('#prove');if(!el.hidden||$('#title').hidden)return;let s=0;el.hidden=false;sfx.jingle&&sfx.jingle();const box=el.querySelector('.L');
  const chiudi=()=>{el.hidden=true;removeEventListener('keydown',kk,true);PRESS.length=0},vai=i=>{chiudi();audioUnlock();provaVai(...PROVE[i])};
  const draw=()=>{box.innerHTML=PROVE.map((p,i)=>`<div class="it${i===s?' sel':''}" data-i="${i}"><b>${p[1]}</b><span>${p[2]}</span></div>`).join('');const e=box.querySelector('.sel');if(e)e.scrollIntoView({block:'nearest'})};

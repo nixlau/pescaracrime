@@ -16,12 +16,14 @@
 - [x] Agguato di San Donato sulla Tiburtina dopo la fuga
 - [ ] `t_flow2` a volte si ferma al carico della cassaforte: circa una volta su dieci, ora stampa il perché
 
-## Atto II · Il Ferro di Cavallo (1984)
-- [ ] Entra Gettone (`personaggio-gettone.md`)
-- [ ] Corte del Ferro di Cavallo in Vespa
-- [ ] Il pacco per il Saraceno
-- [ ] Missione "Cinque minuti"
-- [ ] Passaggio dal salvataggio dell'Atto I
+## Atto II · Il Ferro di Cavallo (1984): prima parte giocabile
+- [x] Si comincia dalla scheda finale dell'Atto I o dal Bar Sport; il salvataggio passa con soldi, armi e scelte
+- [x] Entra Gettone (`personaggio-gettone.md`)
+- [x] Corte del Ferro di Cavallo in Vespa, il cesto dal balcone
+- [x] Il pacco per il Saraceno, consegna allo stadio, la fila in Via Tavo
+- [x] Missione "Cinque minuti", con la cabina facoltativa (`flags.telefonata`, serve all'Atto V)
+- [ ] Seconda parte: San Donato si riprende la piazza, chi ha parlato, il finale dell'atto
+- [ ] Via Tavo più ricca: panni stesi, balconi abitati, paletti visibili
 
 ## Atto III · Soldi di Velluto (1986)
 - [ ] Ospedale Santo Spirito, la scelta su Gettone
@@ -35,3 +37,8 @@
 
 ## Atto V · L'Ultimo Semaforo (1991)
 - [ ] Assedio sui ponti, tre finali, la cabina di Via Tavo
+
+## Tecnica
+- [ ] Palazzi fatti su misura come il Sacro Cuore: Questura, Astoria, Casa Volante, Bar Sport, Ospedale, Autosilo, Falegnameria
+- [ ] Passare `src/` a moduli TypeScript, un file alla volta, tenendo il file unico come prodotto finale
+- [ ] A gioco finito: valutare un rifacimento in Godot. La grafica HD andrebbe rifatta da capo, la storia, la mappa e le missioni no

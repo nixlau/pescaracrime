@@ -119,7 +119,7 @@ STEPS.m3b={setup(){objAt('bar_n','Torna al Bar Sport per la spartizione');setMus
   else{S.lire+=2000000;S.flags.saraceno=2;await say('Questo sì che è parlare. Il Ponte non se lo scorda.','IL SARACENO')}
   S.loot=0;S.flags.atto1=true;clearMission();go('libero',true);endCard()})()}};
 /* ---------------- città libera: ordini dell'Autosilo, negozi ---------------- */
-STEPS.libero={setup(){setObj('');setMusic('asse84');if(!S.flags.sdGuards)S.flags.sdGuards=true},tick(){freeTick()}};
+STEPS.libero={setup(){setObj('');setMusic('asse84');if(!S.flags.sdGuards)S.flags.sdGuards=true},tick(){if(GIRO)return;if(S.dritta!=null&&drittaTick())return;freeTick()}};
 STEPS.finale={tick(){}};STEPS.wait={};
 /* ---------------- missione fallita: si dice cosa è andato perso e si riparte da un punto preciso, con soldi e armi di allora ---------------- */
 const CKP={};const snap=ph=>{CKP[ph]=JSON.parse(JSON.stringify({lire:S.lire,arm:S.arm,ammo:S.ammo,own:S.own,wep:S.wep,clock:S.clock,festa:S.festa}))};
@@ -142,9 +142,12 @@ async function zioMenu(){const opts=WEAPONS.filter(w=>w.cost).map(w=>S.own[w.id]
  if(c<ws.length){const w=ws[c],price=S.own[w.id]?w.ammoCost:w.cost;if(S.lire<price)return say('Senza soldi niente ferro, nipote.','LO ZIO');S.lire-=price;if(S.own[w.id])S.ammo[w.id]+=w.ammo;else giveWeapon(w.id,w.ammo*2);sfx.jingle();toast(w.n+' · '+S.ammo[w.id]+' colpi')}
  else if(c===ws.length){if(S.lire<800000)return say('Il giubbotto costa. La vita di più, ma costa.','LO ZIO');S.lire-=800000;S.arm=100;sfx.jingle();toast('Giubbotto antiproiettile')}}
 let shopCD=0;
+/* dal Bar Sport, a città libera, comincia l'Atto II */
+async function barSport(){const c=await choose('Il Saraceno ha lasciato detto che ha un lavoro. Roba di Rancitelli, estate 1984.',['Comincia l\'Atto II','Non ancora'],'BAR SPORT');if(c===0)atto2Inizio()}
 function shopsTick(dt){shopCD-=dt;if(busy()||shopCD>0)return;
  // a piedi
  if(!PL.car){
+  if(S.ph==='libero'&&S.flags.atto1&&S.atto!==2&&!GIRO&&nearPlace('bar_n',1.3)){if(bussa('Bar Sport, Atto II')){shopCD=1;barSport()}return}
   if(nearPlace('zio',1.2)){if(bussa('Officina Lo Zio')){shopCD=1;zioMenu()}return}
   if(nearPlace('sarto',1.2)){if(bussa('Sarteria Blindata, giubbotto '+fmtL(800000))){shopCD=1;if(S.arm>=100)toast('Il giubbotto ce l\'hai già.');else if(S.lire<800000)toast('Non hai abbastanza lire.');else{S.lire-=800000;S.arm=100;sfx.jingle();toast('Il sarto ti prende le misure. Giubbotto antiproiettile.')}}return}
   if(nearPlace('ospedale',1.4)){if(bussa('Pronto soccorso, '+fmtL(150000))){shopCD=1;if(S.hp>=100)toast('Stai benissimo. Tornatene a casa.');else if(S.lire<150000)toast('Non hai 150 mila lire.');else{S.lire-=150000;S.hp=100;sfx.jingle();toast('Medicato e rattoppato.')}}return}
@@ -170,7 +173,7 @@ function respawn(k,msg,prev){if(PL.car){const v=PL.car;exitCar();if(v.mission&&M
  toast(msg+' (−'+fmtL(fee)+')');
  if(COLPO[prev]){fallita(prev==='m2fuga'?(k==='questura'?'Ti hanno preso con la cassaforte nel bagagliaio. Torna a Dino Volante, con tante scuse.':'Ti hanno ricucito al Santo Spirito. La cassaforte era nell\'Alfetta, e l\'Alfetta non c\'è più.'):(k==='questura'?'Preso prima ancora di aprire la cassaforte.':'Ti hanno ricucito al Santo Spirito. Il colpo è saltato.'),prev);return}
  // la missione riparte dall'ultimo punto sicuro
- const back={intro:'intro',m1:'m1',m1b:'m1',m2:'m2',m2b:'m2',m2c:'m2',m2d:'m2',m2fuga:'m2',m3:'m3',m3b:'m3b',libero:'libero',finale:'libero'}[prev]||'libero';
+ const back={intro:'intro',m1:'m1',m1b:'m1',m2:'m2',m2b:'m2',m2c:'m2',m2d:'m2',m2fuga:'m2',m3:'m3',m3b:'m3b',libero:'libero',finale:'libero'}[prev]||A2BACK[prev]||'libero';
  if(back==='m3'){S.loot=S.loot||30000000}
  const keep=back==='m3'||back==='m3b';if(!keep||back==='m3'){for(const k2 in M){const v=M[k2];if(v&&v.g&&VEH.includes(v)&&v!==PL.car)killVeh(v);if(Array.isArray(v))for(const p of v)if(p&&p.p)removePed(p)}if(M.vin)removePed(M.vin);if(M.sar)removePed(M.sar);if(M.safe)takePick(M.safe);for(const k2 in M)delete M[k2]}
  if(back==='m3'){M.alf=parkMission('alfetta','#1e293b',k,10);toast('Qualcuno della banda ti ha riportato l\'Alfetta.')}
@@ -187,7 +190,7 @@ function clockTick(dt){if(!S||S.ph==='dead')return;const before=S.clock;const ca
   if(e.final&&!S.festa){S.festa=true;for(const v of VEH)if(v.kind==='traffic')addFlag(v.g);for(let i=0;i<8;i++)setTimeout(()=>sfx.carosello&&sfx.carosello(),i*500)}}}
 function endCard(){_setMusic(null);JUKE.play('remix');const e=$('#end');e.hidden=false;e.innerHTML=`<div><h1>ATTO I · ITALIA CAMPIONE</h1><p>Pescara, notte tra l'11 e il 12 luglio 1982.<br>L'Italia è campione del mondo. ${S.nick} è entrato nella Banda del Ponte.</p>
  <table><tr><td>Lire in tasca</td><td>${fmtL(S.lire)}</td></tr><tr><td>Auto rubate</td><td>${S.stolen}</td></tr><tr><td>Collezione</td><td>${S.coll.length}/${NMOD}</td></tr><tr><td>Calore massimo</td><td>${WANTED_LABELS[Math.floor(S.maxHeat)]}</td></tr><tr><td>Arresti · Ricoveri</td><td>${S.busted} · ${S.wasted}</td></tr></table>
- <p class="small">Atto II · "Il Ferro di Cavallo" (1984) arriverà. Intanto la città è tua: ordini dell'Autosilo, collezione, negozi.</p><button class="btn" id="bEnd">CONTINUA IN CITTÀ</button></div>`;
+ <p class="small">Atto II · "Il Ferro di Cavallo", 1984: la prima parte è già giocabile. Oppure resta in città: ordini dell'Autosilo, Baretto in Pineta, negozi. Per l'Atto II basta tornare al Bar Sport.</p><button class="btn" id="bAtto2">ATTO II</button><button class="btn alt" id="bEnd">RESTA IN CITTÀ</button></div>`;$('#bAtto2').onclick=()=>{S.flags.atto1=true;atto2Inizio()};
  $('#bEnd').onclick=()=>{JUKE.stop(1200);e.hidden=true;PRESS.length=0};save()}
 /* salvataggio */
 function save(){if(!S||S.prova||S.ph==='dead')return;const[px,pz]=ppos();S.px=px;S.pz=pz;try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(_){}}

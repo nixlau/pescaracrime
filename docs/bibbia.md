@@ -153,3 +153,15 @@ Si rientra dal confine sud-ovest (Rancitelli), non dalla rampa. Sulla Tiburtina 
 
 ### Il treno
 Passa sulla linea a raso ogni 30-60 secondi, nei due sensi. Sbarre, campanella, traffico fermo. Chi sta sui binari non ne esce bene.
+
+### Il Baretto e Natasha
+In Pineta, da Dino Volante. Natasha è maggiorenne, sa tutto di tutti e lo vende: chiacchiere, Negroni (salute), alibi (spegne la caccia se non hai agenti vicini), una dritta per notte, un giro in macchina fino ai Bagni Albatro. Ha il quaderno di Lulù, quella della locanda della stazione. Codice in `src/62_baretto.js`.
+
+### Città libera
+I caroselli finiscono a notte fonda. Poi le notti si susseguono (alle 5 si salta alla sera dopo) e tornano le pattuglie.
+
+### Piazza Salotto
+Due palme sul lato sud.
+
+### Regole per ogni missione nuova
+Luogo, bersaglio e mezzo diversi dalla missione prima. Quartiere controllato sulla mappa prima di scrivere i dialoghi. Scontri armati solo in periferia, in posti chiusi o con la polizia a caccia alta. Il dialogo dice perché si va lì e chi c'è.

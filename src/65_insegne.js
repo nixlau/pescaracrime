@@ -1,6 +1,7 @@
 /* ---------------- i posti utili si vedono dalla strada: luce azzurra all'ingresso e cartello sospeso che dice cosa ci trovi ---------------- */
 const UTILI={zio:['ARMI','Officina Lo Zio','Il vecchio dell\'officina ti guarda le mani, non la macchina: «Nipote, se ti serve qualcosa che fa rumore, bussa.»'],
  sarto:['GIUBBOTTI','Sarteria Blindata','Il sarto è sulla porta: «Una fodera che ferma tutto. Quasi tutto.»'],
+ baretto:['BARETTO','Il Baretto','Musica tra i pini, lucine accese. Al bancone c\'è una che sa tutto di tutti.'],
  ospedale:['CURE','Pronto soccorso',''],
  autosilo:['RICETTATORE','Autosilo Zanni',''],
  vernice_n:['VERNICE','Targa & Vernice',''],vernice_s:['VERNICE','Targa & Vernice','']};

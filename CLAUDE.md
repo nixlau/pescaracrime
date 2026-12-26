@@ -14,6 +14,7 @@ Gioco di Nicola. Leggere prima `docs/bibbia.md` (la sezione 9 e "Polizia" preval
   - `test/t_fuga.py` inseguimento 3D guidato da solo fino in fondo · `test/t_fallita.py` missione fallita · `test/t_agenti.py` poliziotti a piedi
   - `test/t_caroselli.py` da Casa Volante alla rampa dell'Asse tra i caroselli
   - `test/t_treno.py` treno e passaggi a livello · `test/t_negozi.py` insegne azzurre e tasto con l'auto davanti
+  - `test/t_atto2.py` Atto II e Baretto · `test/t_save2.py` ripresa dall'Atto II · `test/t_freghete.py` tutte le voci del codice segreto
   - `test/t_telefono.py` schermate da telefono, furti e polizia
   - `test/t_match.py` gol al minuto esatto
   - `test/t_coll.py`, `t_dmg.py`, `t_save.py`, `t_traffic.py`, `t_rot.py`, `t_audio.py`
@@ -37,3 +38,6 @@ Ogni push su `main` che cambia `index.html` o l'app fa partire `.github/workflow
 
 ## Posti utili
 Ogni posto dove si compra o si fa qualcosa ha luce azzurra e cartello (`src/65_insegne.js`). Se c'è un'auto a portata, E/X è dell'auto e il negozio si apre con Z (sul telefono toccando la scritta).
+
+## Codice segreto
+FREGHETE, scritto sul titolo, apre l'elenco dei salti (`src/75_freghete.js`). Ogni missione nuova va aggiunta a `PROVE`. In prova il salvataggio non si tocca.

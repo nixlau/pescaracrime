@@ -106,7 +106,7 @@ function explodeVeh(v){const wasPol=v.kind==='police';v.kind='wreck';v.vf=v.vl=0
 /* ---------------- calore e volanti ---------------- */
 const lvl=()=>S?Math.floor(S.heat):0;
 /* quanto può salire la caccia: si impara un lampeggiante alla volta, il resto arriva a città libera */
-const HEATCAP={intro:1.9,m1:1.9,m1b:1.9,wait:1.9,m2:1.9,m2b:1.9,m2c:2.9,m2d:2.9,m2fuga:1.9,m3:2.9,m3b:2.9};
+const HEATCAP={intro:1.9,m1:1.9,m1b:1.9,wait:1.9,m2:1.9,m2b:1.9,m2c:2.9,m2d:2.9,m2fuga:1.9,m3:2.9,m3b:2.9,n1:2.9,n2:1.9,n3:1.9,n3b:1.9,n4:1.9};
 function addHeat(n){if(!S)return;if(n>0&&S.festa&&S.ph==='libero'&&S.heat<1&&n>=0.8)n=1;else if(n>0&&S.festa)n*=0.5; /* i caroselli coprono le ragazzate, non i reati veri */const b=lvl();S.heat=clamp(S.heat+n,0,Math.max(S.heat,HEATCAP[S.ph]||5.99));if(b<1&&lvl()>=1){spawnCD=Math.max(spawnCD,5);for(const v of VEH)if(v.patrol&&v.kind==='traffic'&&dist2P(v.x,v.z)<24)patrolToPolice(v)}if(n>0){S.calmT=0;S.maxHeat=Math.max(S.maxHeat,S.heat)}
  if(lvl()>b){big(WANTED_LABELS[lvl()]);tone(660,0.12,'square',0.04);tone(880,0.14,'square',0.04,0.14)}}
 const ppos=()=>PL.car?[PL.car.x,PL.car.z]:[PL.x,PL.z];

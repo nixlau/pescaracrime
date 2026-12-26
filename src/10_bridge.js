@@ -20,10 +20,11 @@ const inb=(x,z)=>x>=0&&z>=0&&x<W&&z<H;
 for(const b of HDX.asseLotti||[])for(let z=b.z0;z<=b.z1;z++)for(let x=b.x0;x<=b.x1;x++)if(inb(x,z)&&G[z][x]==='B')G[z][x]='P';
 const T=(x,z)=>inb(x,z)?G[z][x]:'S';
 const TREES=WORLD.TREES;
-const walkable=(x,z)=>{const t=T(x,z);return t!=='B'&&t!=='S'&&t!=='V'&&!TREES.has(z*W+x)};
+const PALME=new Set([[85,96],[90,96]].map(([x,z])=>z*W+x)); // Piazza Salotto, lato sud
+const walkable=(x,z)=>{const t=T(x,z);return !PALME.has(z*W+x)&&t!=='B'&&t!=='S'&&t!=='V'&&!TREES.has(z*W+x)};
 /* la corte del Ferro di Cavallo: solo a piedi o in Vespa (paletti all'ingresso), le volanti restano fuori */
 const CORTE=new Set();{const f=WORLD.SPECIAL.find(s=>s.id==='ferro_w');if(f){const rr=f.r[1];for(let z=rr-2;z<=rr+9;z++)for(let x=17;x<=25;x++)if(G[z]&&G[z][x]==='P')CORTE.add(z*W+x)}}
-const drivable=(x,z)=>{const t=T(x,z);return t!=='B'&&t!=='S'&&t!=='V'&&t!=='F'&&t!=='Q'&&!TREES.has(z*W+x)&&!CORTE.has(z*W+x)};
+const drivable=(x,z)=>{const t=T(x,z);return !PALME.has(z*W+x)&&t!=='B'&&t!=='S'&&t!=='V'&&t!=='F'&&t!=='Q'&&!TREES.has(z*W+x)&&!CORTE.has(z*W+x)};
 const drivableMoto=(x,z)=>{const t=T(x,z);return t!=='B'&&t!=='S'&&t!=='V'&&t!=='F'&&t!=='Q'&&!TREES.has(z*W+x)};
 const isRoad=(x,z)=>{const t=T(x,z);return t==='R'||t==='X'};
 const softGround=(x,z)=>{const t=T(x,z);return t==='G'||t==='Y'||t==='A'};

@@ -27,6 +27,8 @@ const TEAMS={
  walter:{hp:80,spd:2.4,wep:'pist',acc:0.34,look:{shirt:'#8c6f3f',pants:'#4a3b22',hair:'#2a1a10',sleeve:'#8c6f3f'}},
  cust:{hp:50,spd:1.2,wep:'mani',hostile:false,look:{shirt:'#5b6b52',pants:'#2f3a2c',hair:'#d8d8d8',cap:'#3d4a38',sleeve:'#5b6b52'}},
  guard:{hp:80,spd:2.5,wep:'pist',acc:0.42,look:{shirt:'#111827',pants:'#111827',hair:'#1a1a1a'}},
+ nat:{hp:999,spd:1,hostile:false,look:{shirt:'#ff4f8b',pants:'#1b1b2a',hair:'#4a2a18',dress:true}},
+ gett:{hp:60,spd:1.2,hostile:false,look:{shirt:'#6b7fa8',pants:'#3a3f4a',hair:'#2a1a10',skin:'#e2c3a4'}},
  sd:{hp:75,spd:2.6,wep:'pist',acc:0.42,look:{shirt:'#1f7a4d',pants:'#1f2937'}},
  sd_boss:{hp:130,spd:2.3,wep:'mitra',acc:0.45,look:{shirt:'#0f3d26',pants:'#111',hair:'#333'}},
  gang:{hp:60,spd:2.3,wep:'pist',acc:0.4,hostile:false,look:{shirt:'#3b2f2a',pants:'#1f2937'}}};

@@ -16,7 +16,7 @@ function quad(P,N,U,a,b,c,d,n,uw,vh){P.push(...a,...b,...c,...a,...c,...d);for(l
 /* alberi, palme, ombrelloni, lampioni (l'HD li sostituisce o li rifinisce) */
 const green=new THREE.MeshLambertMaterial({color:0x2f5a2c}),trunk=new THREE.MeshLambertMaterial({color:0x6b4a2f});
 const palmLeaf=new THREE.MeshLambertMaterial({color:0x3f8f3a});
-const PALMS=[[46,31],[48,31],[46,35],[48,35],[49,33]].map(([x,z])=>[MX(x),MZ(z)]);
+const PALMS=[[46,31],[48,31],[46,35],[48,35],[49,33]].map(([x,z])=>[MX(x),MZ(z)]).concat([[85,96],[90,96]]); // le ultime due: lato sud di Piazza Salotto
 /* trabocchi */
 const wood=new THREE.MeshLambertMaterial({color:0x7a5230}),netMat=(()=>{const c=mkCanvas(64,64),g=c.getContext('2d');g.strokeStyle='#e8e2d0';g.lineWidth=1.5;for(let i=0;i<=64;i+=8){g.beginPath();g.moveTo(i,0);g.lineTo(i,64);g.stroke();g.beginPath();g.moveTo(0,i);g.lineTo(64,i);g.stroke()}return new THREE.MeshLambertMaterial({map:tex(c),transparent:true,side:THREE.DoubleSide,depthWrite:false})})();
 function trabocco(x0,z0){const grp=new THREE.Group();const B=(w,h,d,x,y,z,rz=0)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),wood);m.position.set(x,y,z);m.rotation.z=rz;grp.add(m);return m};

@@ -27,7 +27,7 @@ MODELS.spider={id:'spider',n:'Alfa Romeo Spider',cls:'sportiva',body:'roadster',
  eng:{wave:'sawtooth',base:47,harm:94,mult:8.2,cut:760,vol:0.044,gears:5},rear:'sedan',ramDmg:0.9,cost:5500000};
 
 const spec=id=>MODELS[id]||MODELS.fiat127;
-const YEAR=1982;
+let YEAR=1982; // l'Atto II lo porta al 1984: entrano i modelli nuovi
 const noUV=g=>{if(g.attributes.uv)g.deleteAttribute('uv');return g};
 const mtx=(x,y,z,rx,ry,rz,sx,sy,sz)=>new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(rx||0,ry||0,rz||0)),new THREE.Vector3(sx||1,sy||sx||1,sz||sx||1));
 function pod(w,l,r,h,bev,seg){const bv=Math.min(bev||0.02,h*0.45,w*0.3),ww=w-2*bv,ll=l-2*bv,rr=Math.min(r,ww/2-0.001,ll/2-0.001),s=new THREE.Shape();
