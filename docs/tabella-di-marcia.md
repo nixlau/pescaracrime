@@ -13,7 +13,7 @@
 - [x] Colpi senza sgherri armati: Vincenzo, Walter, il custode
 - [x] Release Windows e Android da GitHub Actions
 - [x] Treno, insegne azzurre dei posti utili, codice segreto FREGHETE, notti che passano in città libera
-- [x] Scena iniziale: otto inquadrature, con la rapina alle Poste, la fuga e l'auto nel canale
+- [x] Scena iniziale: nove inquadrature, con la rapina alle Poste, la fuga e l'auto nel canale
 - [x] Fiume e mare quasi tre metri sotto la strada, muri di sponda e piloni
 - [x] Guida aiutata e grafica alleggerita sul telefono; nella fuga le auto non si attraversano più
 - [x] Poste e banca sulla mappa, con il colpo notturno in città libera

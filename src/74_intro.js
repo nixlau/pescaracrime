@@ -24,6 +24,17 @@ function scPantera(C){const a=cAuto(C,'giulia',GIULIA,118.5,158,0),b=cAuto(C,'pa
 /* lo scambio nella corte: una borsa per terra, uno di guardia */
 function scScambio(C){cAuto(C,'fiat131','#2f4858',21.3,166.3,-1.2);cUomo(C,{shirt:'#3a3f4a',pants:'#1d1f24',hair:'#1a1a1a'},19.55,165.5,20.6,165.1);cUomo(C,{shirt:'#6b2d2d',pants:'#22252b',hair:'#3b2a1a'},20.65,165.05,19.5,165.5);cUomo(C,{shirt:'#23262e',pants:'#15171c',hair:'#1a1a1a'},18.2,164.1,17.5,158,true);
  const m=new THREE.Mesh(new THREE.BoxGeometry(.42,.24,.2),new THREE.MeshStandardMaterial({color:col('#4a2f1c'),roughness:.8}));m.position.set(20.1,.13,165.35);m.rotation.y=.4;m.castShadow=true;scene.add(m);C.push(m);return()=>{}}
+/* un balcone del Ferro di Cavallo, terzo piano: c'è un cavallo affacciato. Nessuno ne parla, fino al 1984 */
+const CAV=(()=>{const f=LM.ferro_e.r;return{x:f[0],y:WORLD.FL*2,z:167.79}})();
+function scCavallo(C){const g=new THREE.Group(),mm={},b=(p,w,h,d,x,y,z,c,rz)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mm[c]||(mm[c]=new THREE.MeshStandardMaterial({color:col(c),roughness:.85})));m.position.set(x,y,z);m.rotation.z=rz||0;m.castShadow=m.receiveShadow=true;p.add(m);return m};
+ // il muso guarda verso -x, cioè la corte
+ b(g,.03,.86,.78,-.012,.45,0,'#15110e');b(g,.05,.06,.92,-.02,.9,0,'#d8d0c0');b(g,.46,.05,1.5,-.23,.0,0,'#b9b2a4');b(g,.03,.03,1.5,-.45,.42,0,'#4a5056');for(let i=0;i<=8;i++)b(g,.02,.4,.02,-.45,.21,-.74+i*.185,'#4a5056');b(g,.12,.12,.5,-.5,.36,.45,'#8a5a3a');b(g,.14,.1,.46,-.5,.45,.45,'#3f7a3a');
+ const P='#4d2b1a',N='#120c0a';b(g,.5,.34,.34,-.02,.5,-.1,P);b(g,.12,.5,.1,-.2,.25,-.2,P);b(g,.12,.5,.1,-.2,.25,0,P);
+ const c=new THREE.Group();c.position.set(-.2,.6,-.1);g.add(c);b(c,.25,.46,.19,-.08,.1,0,P,.72);b(c,.07,.48,.06,.03,.19,0,N,.72);
+ const t=new THREE.Group();t.position.set(-.27,.26,0);c.add(t);b(t,.2,.19,.17,-.02,0,0,P);b(t,.26,.13,.13,-.2,-.05,0,P,.16);b(t,.1,.12,.135,-.33,-.075,0,'#241510',.16);b(t,.17,.02,.05,-.14,.045,0,'#efe6d8',.16);for(const s of[-1,1]){b(t,.035,.035,.012,-.06,.03,s*.088,'#0a0806');b(t,.02,.02,.012,-.355,-.06,s*.05,'#0a0806')}
+ const o=[-1,1].map(s=>b(t,.04,.11,.05,.05,.14,s*.055,P)),m=b(t,.17,.04,.1,-.22,-.135,0,'#3a2012',.16);b(t,.1,.05,.07,-.03,.105,0,N);
+ g.position.set(CAV.x,CAV.y,CAV.z);scene.add(g);C.push(g);
+ return u=>{const k=clamp((u-.9)/.7,0,1),e=k*k*(3-2*k);t.rotation.y=.75-e*.95;t.rotation.z=.05*Math.sin(u*2.1)+.06;c.rotation.z=.03*Math.sin(u*1.3);m.position.y=-.135-.016*Math.max(0,Math.sin(u*9))*(1-e);o[0].rotation.x=Math.sin(u*14)>.9?.5:0;o[1].rotation.z=u>1.7&&u<1.85?.5:0}}
 const INTRO_SHOTS=[
  {da:[107,4.4,153.4],a:[112.5,2.7,152.4],guarda:[126,1.7,146],verso:[128,1.5,148],dur:4.6,title:'PORTO CANALE',sub:'Pescara, 11 luglio 1982. Ore 19:30'},
  {da:[88,.9,99.8],a:[88,1.9,97.2],guarda:[88,1.9,88],verso:[88,1.6,86],dur:3.9,title:'PIAZZA SALOTTO',sub:'La città si ferma per la finale'},
@@ -31,6 +42,7 @@ const INTRO_SHOTS=[
  {da:[120.9,.5,131],a:[120.7,.55,130.4],guarda:[118.4,.5,150],verso:[118.4,.5,150],dur:3.3,title:'',sub:'',cast:scPantera,vuota:true,ora:738},
  {da:[116.3,.8,154.3],a:[115.9,.55,154],guarda:[112.8,.55,151],verso:[112.9,.3,152],dur:3.9,title:'PORTO CANALE',sub:'La sera stessa',cast:scCanale,ora:1236},
  {da:[17.3,1.25,159.6],a:[18.6,.95,162],guarda:[20.4,1,166],verso:[20.2,.7,165.6],dur:4.3,title:'RANCITELLI',sub:'Non tutti guardano la partita',cast:scScambio},
+ {da:[23.35,1.75,165.35],a:[23.75,1.95,165.8],guarda:[CAV.x-.25,CAV.y+.5,CAV.z],verso:[CAV.x-.35,CAV.y+.62,CAV.z-.06],dur:2.9,title:'',sub:'',cast:scCavallo},
  {da:[12.3,.95,35.7],a:[13.35,.8,34.75],guarda:[15.9,.8,33.3],verso:[15.75,.74,33.3],dur:4.6,title:'IL SARACENO',sub:'Banda del Ponte. Bar Sport, Zanni',nome:true},
  {da:[14.3,.8,35.7],guarda:[16.3,.62,33.4],dur:3.8,title:'',sub:'',arrivo:true}];
 let INTRO=null;

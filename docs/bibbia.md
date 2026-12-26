@@ -190,3 +190,6 @@ Quattro modi: sparire dalla vista delle volanti, cambiare auto dove nessuno vede
 ### Atto II, chi ha parlato
 San Donato si prende la corte alle undici, quando cambia il palo. L'ora gliela passa Nando, il ragioniere del Saraceno, con le dediche a Radio Libera: ha debiti alla bisca del lungofiume e San Donato li ha comprati. Il Saraceno invece è convinto che sia stato Gettone. Il giocatore sa la verità e sceglie se dirla: Nando, nessuno, o Gettone. Il gioco non dà punti e non commenta. All'alba la corte è del Ponte e la fila c'è ancora: ha cambiato portone.
 Zi' Rocco è il capo di San Donato. Loredana è la voce di Radio Libera. Tutti inventati.
+
+### Il cavallo al balcone
+Nella scena iniziale, la sera della finale, c'è un cavallo affacciato a un balcone del Ferro di Cavallo. Nessuno ci fa caso. Due anni dopo Gettone racconta che una ha giurato di averlo visto. Lo dice una volta sola e non se ne parla più.
