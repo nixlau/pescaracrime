@@ -23,4 +23,5 @@ Gioco di Nicola. Leggere prima `docs/bibbia.md` (la sezione 9 e "Polizia" preval
 - Città del 1982: stazione vecchia e passaggi a livello, niente Ponte del Mare, sopraelevata dell'Asse già in piedi.
 - Personaggi, bande e colpi inventati: nessuna persona reale della cronaca.
 - Testi originali: niente versi di canzoni altrui.
+- Il titolo o il nome di un brano non compare **mai**, da nessuna parte del gioco.
 - Testi del gioco in italiano.

@@ -44,7 +44,7 @@ function drawDlg(){const d=$('#dlg');document.body.classList.toggle('talk',!!DLG
  else{d.querySelector('.txt').textContent=DLG.q;d.querySelector('.more').hidden=true;DLG.opts.forEach((o,i)=>{const b=document.createElement('button');b.textContent=o;if(i===DLG.sel)b.className='sel';
   b.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();endDlg(i)});ch.appendChild(b)})}}
 function endDlg(v){const r=DLG.res;DLG=null;drawDlg();PRESS.length=0;KEYS.FIRE=false;setTimeout(()=>r(v),0)}
-function dlgInput(){if(!DLG)return;while(PRESS.length){const p=PRESS.shift();
+function dlgInput(){if(!DLG)return;while(PRESS.length){const p=PRESS.shift();if(p==='MENU'&&DLG.esc)return endDlg(0);
  if(DLG.kind==='say'){if(p==='OK'||p==='FIREP'){sfx.blip();if(++DLG.i>=DLG.lines.length)return endDlg();drawDlg()}}
  else{if(p==='U'||p==='L'){DLG.sel=(DLG.sel+DLG.opts.length-1)%DLG.opts.length;drawDlg()}else if(p==='D'||p==='R'){DLG.sel=(DLG.sel+1)%DLG.opts.length;drawDlg()}else if(p==='OK'){sfx.blip();return endDlg(DLG.sel)}}}}
 let bigT=0;function big(t){const b=$('#big');b.textContent=t;b.style.opacity=1;bigT=2.2}

@@ -17,14 +17,19 @@ function vehiclesTick(dt){const[px,pz]=ppos(),now=performance.now()/1000;let sir
  collideCars(act);if(PL.car&&PL.car.sirOn)sirK=1;sirenUpdate(sirK,dt);
  // traffico vivo intorno
  const want=(S.festa?1.35:matchOn()?0.55:1)*(isTouch?13:20),n=VEH.filter(v=>v.kind==='traffic').length;if(n<want&&Math.random()<dt*4){const v=spawnTraffic(false);if(v&&S.festa)addFlag(v.g)}}
-let noseT=0,backT=0;
+let noseT=0,backT=0,ancX=0,ancZ=0,ancT=0;
+/* ultima risorsa: gas premuto da oltre 3 secondi senza spostarsi (incuneata tra alberi o muretti) → torna sulla strada più vicina */
+function rescueCar(v,gas,dt){if(Math.abs(gas)<0.3||Math.hypot(v.x-ancX,v.z-ancZ)>0.5){ancX=v.x;ancZ=v.z;ancT=0;return}ancT+=dt;if(ancT<3.2)return;ancT=0;
+ if(VEH.some(o=>o!==v&&Math.hypot(o.x-v.x,o.z-v.z)<(o.s.l+v.s.l)/2+0.25))return; // tamponata da altre auto: non è un incastro
+ for(let r=0;r<9;r++)for(let dz=-r;dz<=r;dz++)for(let dx=-r;dx<=r;dx++){if(Math.max(Math.abs(dx),Math.abs(dz))!==r)continue;const x=Math.floor(v.x)+dx,z=Math.floor(v.z)+dz;if(!roadOK(x,z))continue;
+  for(const a of[v.ang,0,Math.PI/2])if(fits(v.id,x+.5,z+.5,a)&&!VEH.some(o=>o!==v&&Math.hypot(o.x-x-.5,o.z-z-.5)<2)){v.x=x+.5;v.z=z+.5;v.ang=a;v.vf=v.vl=v.pvx=v.pvz=0;return}}}
 function carControl(v,dt){let gas=0,steer=0;const hand=held('RUN');
  if(JOY.on&&JOY.m>0.15){const ta=Math.atan2(-JOY.x,-JOY.y),da=wrapA(ta-v.ang);
   if(Math.abs(da)>2.2&&v.vf<4){const da2=wrapA(ta+Math.PI-v.ang);gas=-JOY.m;steer=-clamp(da2*2.5,-1,1)}else{gas=JOY.m*(Math.abs(da)>1.3?0.55:1);steer=clamp(da*2.6,-1,1)}
   // muso contro un ostacolo: con la levetta l'auto fa da sola una breve retromarcia girando verso dove punti
   if(backT>0){backT-=dt;gas=-0.8;steer=-clamp(da*2.6,-1,1)}else if(gas>0&&Math.abs(v.vf)<0.7){noseT+=dt;if(noseT>0.45){noseT=0;backT=0.65}}else noseT=0}
  else{gas=(held('U')?1:0)-(held('D')?1:0);steer=(held('L')?1:0)-(held('R')?1:0)}
- const was=v.vf;stepCar(v,{gas,steer,hand},dt);v.acc=(v.vf-was)/dt;v.gas=gas;
+ rescueCar(v,gas,dt);const was=v.vf;stepCar(v,{gas,steer,hand},dt);v.acc=(v.vf-was)/dt;v.gas=gas;
  brakeLights(v,(gas<0&&v.vf>0.5)||hand);
  if(hand&&Math.abs(v.vl)>3&&Math.random()<dt*30)sp3(v.x+rnd(-.4,.4),0.1,v.z+rnd(-.4,.4),0,0.3,0,0.7,0.7,0.7,0.35,0.8,0);
  if(v.fireT>0)setHint('VA A FUOCO! ESCI! ('+(isTouch?'B':'E')+')')}
@@ -90,8 +95,8 @@ function guideTick(dt){const has=OBJ.txt&&OBJ.x!=null&&S&&S.ph!=='dead';const[px
 /* ---------------- HUD ---------------- */
 const SIRS=[];{const box=$('#sirens');for(let i=0;i<5;i++){const d=document.createElement('div');d.className='sir';box.appendChild(d);SIRS.push(d)}}
 const setT=(sel,t)=>{const e=$(sel);if(e._t!==t){e._t=t;e.textContent=t}};
-let radioT=0;function radioSay(t){radioT=6;setT('#radio','RADIO · '+t)}const RADIO={poliziottesco74:'Radio Pescara Cronaca Nera · "Squadra Volante"',ferro78:'Radio Libera Colli · "Batteria"',asse84:'Radio Pescara Cronaca Nera · "Asse Attrezzato"',questura:'Radio Pescara Cronaca Nera · "Codice Rosso"',londraNoir:'Radio Libera Colli · "Notte"'};
-const _setMusic=setMusic;setMusic=function(n){if(MUSIC.cur!==n&&n&&SET.music){radioT=5;setT('#radio','♪ '+(RADIO[n]||n))}_setMusic(n)};
+let radioT=0;function radioSay(t){radioT=6;setT('#radio','RADIO · '+t)}
+const _setMusic=setMusic; // il nome del brano non compare mai a schermo
 function hudTick(dt){streetTick(dt);{const e=$('#street');if(e._t>0){e._t-=dt;if(e._t<0.6)e.style.opacity=Math.max(0,e._t/0.6)}}const h=Math.floor(S.clock/60)%24,m=Math.floor(S.clock%60);setT('#date','DOM 11 LUG 1982');setT('#clock',String(h).padStart(2,'0')+':'+String(m).padStart(2,'0'));setT('#money',fmtL(S.lire));setT('#nick',S.nick||'');
  const l=lvl(),bl=Math.floor(performance.now()/200)%2;SIRS.forEach((d,i)=>{const c=i<l?((i+bl)%2?'sir r':'sir b'):'sir';if(d.className!==c)d.className=c});const wl=$('#wlab');wl.hidden=l<1;if(l)setT('#wlab',WANTED_LABELS[l]);
  $('#hpb').style.width=clamp(S.hp,0,100)+'%';$('#arb').style.width=clamp(S.arm,0,100)+'%';const w=curW();setT('#wep',w.n+(w.id==='mani'?'':' · '+(S.ammo[w.id]||0)));
@@ -123,8 +128,19 @@ function gameTick(dt){
  autosave-=dt;if(autosave<=0){autosave=20;if(S.ph==='libero'&&!PL.car&&lvl()<1)save()}}
 let autosave=20;
 /* ---------------- menu di pausa ---------------- */
-async function pauseMenu(){if(DLG)return;const c=await choose('PAUSA · '+(S.ph==='libero'?'città libera':'Atto I'),['Riprendi','Musica: '+(SET.music?'SÌ':'NO'),'Effetti sonori: '+(SET.sfx?'SÌ':'NO'),'Mappa','Salva e torna al titolo']);
- if(c===1){SET.music=!SET.music;saveSet();if(!SET.music)_setMusic(null);musLabel()}else if(c===2){SET.sfx=!SET.sfx;saveSet()}else if(c===3){$('#mapw').hidden=false;drawBigMap()}else if(c===4){save();location.reload()}}
+/* pagina dei comandi: si apre dalla pausa e ci ritorna */
+const COMANDI=isTouch?[['A piedi',[['LEVETTA','cammina'],['A','corri'],['B','ruba o prendi un\'auto, entra, parla'],['FUOCO','spara o colpisci (tieni premuto)'],['ARMA','cambia arma']]],
+  ['In auto',[['LEVETTA','punta dove vuoi andare'],['A','freno a mano'],['B','scendi, da quasi fermo'],['FUOCO','spara dal finestrino'],['CLACSON','clacson, o sirena sulle volanti']]],
+  ['Sempre',[['MENU','pausa, mappa, comandi']]]]
+ :[['A piedi',[['W A S D|frecce','cammina'],['SHIFT|C','corri'],['E|INVIO','ruba o prendi un\'auto, entra, parla'],['SPAZIO|F|CTRL','spara o colpisci (tieni premuto)'],['Q','cambia arma']]],
+  ['In auto',[['W|↑','accelera'],['S|↓','frena e retromarcia'],['A D|← →','sterza'],['SHIFT|C','freno a mano, per derapare'],['E|INVIO','scendi, da quasi fermo'],['SPAZIO|F|CTRL','spara dal finestrino (pistola e mitra)'],['H','clacson, o sirena sulle volanti']]],
+  ['Sempre',[['M|TAB','mappa della città'],['ESC|P','pausa'],['INVIO|SPAZIO','avanti nei dialoghi']]]];
+let CMD=null;
+function showCmd(){return new Promise(r=>{const c=$('#cmd');c.innerHTML='<div class="box"><h3>COMANDI</h3><div class="cols">'+COMANDI.map(([t,L])=>`<section><h4>${t}</h4>${L.map(([k,d])=>`<div class="r"><span class="k">${k.split('|').map(q=>`<kbd>${q}</kbd>`).join(' ')}</span><span>${d}</span></div>`).join('')}</section>`).join('')+`</div><button class="btn" id="bCmd">INDIETRO</button></div>`;c.hidden=false;CMD=()=>{CMD=null;c.hidden=true;PRESS.length=0;r()};$('#bCmd').onclick=()=>CMD&&CMD()})}
+function cmdInput(){while(PRESS.length){const p=PRESS.shift();if(p==='MENU'||p==='OK'&&!isTouch){CMD();return}}}
+async function pauseMenu(){if(DLG||CMD)return;const pr=choose('PAUSA · '+(S.ph==='libero'?'città libera':'Atto I'),['Riprendi','Comandi','Mappa','Musica: '+(SET.music?'SÌ':'NO'),'Effetti sonori: '+(SET.sfx?'SÌ':'NO'),'Salva e torna al titolo']);DLG.esc=true;const c=await pr;
+ if(c===1){await showCmd();return pauseMenu()}
+ if(c===2){$('#mapw').hidden=false;drawBigMap()}else if(c===3){SET.music=!SET.music;saveSet();if(!SET.music)_setMusic(null);musLabel()}else if(c===4){SET.sfx=!SET.sfx;saveSet();applyVol()}else if(c===5){save();location.reload()}}
 $('#mapw').addEventListener('pointerdown',e=>{e.stopPropagation();$('#mapw').hidden=true});
 /* ---------------- avvio ---------------- */
 function startWorld(){$('#side').hidden=false;document.body.classList.add('ingame');spawnParked();seedPicks();for(let i=0;i<(isTouch?12:18);i++)spawnTraffic(true)}
@@ -154,7 +170,7 @@ const tall=matchMedia('(orientation:portrait)'),upright=()=>isTouch&&tall.matche
 tall.addEventListener('change',()=>{if(!isTouch||!AC)return;if(tall.matches)AC.suspend();else if(!document.hidden)AC.resume()});
 function frame(t){requestAnimationFrame(frame);const dt=Math.min(0.05,(t-last)/1000);last=t;if(upright()){PRESS.length=0;return}
  if(!$('#title').hidden){titleT+=dt;const F=WORLD.FOLLOW;F.title=true;F.shakeX=F.shakeZ=0;F.x=OX+30+Math.sin(titleT*0.05)*12;F.z=OZ+70-(titleT*0.5)%50;WORLD.update(null);WORLD.draw(dt);return}
- if(CARD)return;
+ if(CARD)return;if(CMD){cmdInput();return}
  if(DLG){dlgInput();}else if(S&&$('#end').hidden&&$('#mapw').hidden)gameTick(dt);else if(S&&!$('#mapw').hidden){const p=PRESS.splice(0);if(p.includes('MAP')||p.includes('MENU')||p.includes('OK'))$('#mapw').hidden=true}else PRESS.length=0;
  if(!S)return;camTick(dt);hudTick(dt);if(SET.music)musicTick();WORLD.draw(dt)}
 requestAnimationFrame(frame);

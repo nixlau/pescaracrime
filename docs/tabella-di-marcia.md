@@ -4,6 +4,7 @@
 - [x] Missioni dalla Spider al Porto Canale, finale, città libera
 - [x] Partita in tempo reale con i gol al minuto esatto
 - [x] Telefono: orizzontale, zoom, testi leggibili
+- [x] Pagina dei comandi nella pausa
 - [ ] Prova su telefono vero: schermo intero, blocco orizzontale, fluidità
 - [ ] Commenti di Nicola dopo la partita
 - [ ] Traffico: circa l'8% delle auto resta ferma più di 3 secondi agli incroci

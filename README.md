@@ -21,5 +21,5 @@ Gioco d'azione 3D visto dall'alto, ambientato a Pescara. **Atto I · Italia Camp
 `python3 build.py` unisce tutto in `index.html`. Se cambi la mappa, prima `node mappa.js`.
 
 ## Note
-Musiche originali di Nicola: "Notte di Roma", "Chase Scene in Naples", "Registrazione 21 dic (Remix)".
+Musiche originali di Nicola.
 Nomi, personaggi, bande e colpi sono inventati.
