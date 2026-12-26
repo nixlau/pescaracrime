@@ -1,0 +1,101 @@
+#!/usr/bin/env python3
+"""Assembla Pescara Crime in un unico file HTML offline.
+Il mondo è il motore grafico HD di Dino Volante (atto3.html): i suoi moduli vengono presi da atto3/ (estratti con
+extract.py) e ritoccati qui sotto con patch esatte; il gioco sta in src/."""
+import base64, sys
+from pathlib import Path
+R = Path(__file__).parent
+def rd(p): return (R / p).read_text(encoding='utf-8')
+
+# ---------- ritocchi ai moduli di atto3 (ogni patch deve trovare il suo testo, una volta sola) ----------
+PATCH = {
+ 'atto3/hd_20_models.js': [
+  ("  const SC = 1.05;\n",
+   "  const SC = 1.05;\n  const gunGeo = noUV(new T.BoxGeometry(0.045, 0.19, 0.06)), gunMat = new T.MeshStandardMaterial({ color: H.col('#1c1c1c'), roughness: 0.35, metalness: 0.7 });\n"),
+  ("    const st = { g, m, legs, arms, old: L.old,",
+   "    const gun = new T.Mesh(gunGeo, gunMat); gun.position.set(0, -0.36, -0.01); gun.visible = false; gun.castShadow = true; arms[1].add(gun);\n"
+   "    const st = { g, m, legs, arms, gun, aim: 0, dead: false, sit: false, old: L.old,"),
+  ("    s.m.scale.setScalar(SC * H.charScale);\n",
+   "    s.m.scale.setScalar(SC * H.charScale);\n"
+   "    if (s.dead) return;\n"
+   "    if (s.sit) { s.legs[0].rotation.x = s.legs[1].rotation.x = 1.35; s.arms[0].rotation.x = s.arms[1].rotation.x = 1.0; return; }\n"),
+  ("    s.arms[0].rotation.x = -sw * 0.9; s.arms[1].rotation.x = sw * 0.9;\n",
+   "    s.arms[0].rotation.x = -sw * 0.9; s.arms[1].rotation.x = sw * 0.9;\n"
+   "    if (s.aim > 0) { s.arms[1].rotation.x = 1.5; s.arms[1].rotation.z = 0.05; s.aim -= dt; } else if (s.gun.visible) { s.arms[1].rotation.x = 0.3 + sw * 0.3; s.arms[1].rotation.z = 0.08; }\n"),
+ ],
+ 'atto3/hd_30_palazzi.js': [
+  ("hd.demZone = ACT === 3 ? { x0: -9, x1: 3.0, z0: 35.9, z1: 42.1 } : null;", "hd.demZone = null; // 1982: nessuna demolizione davanti alla stazione nuova"),
+ ],
+ 'atto3/hd_31_suolo.js': [   # il fiume passa SOTTO i ponti (niente schiuma a "bordo piscina") ed esce dalla mappa a ovest
+  ("for (let i = 0; i < W * H; i++) { const t = G[Math.floor(i / W)][i % W]; dist[i] = isWater(t) ? 99 : 0; }",
+   "const hdSotto = new Uint8Array(W * H); for (let z = 0; z < H; z++) for (let x = 0; x < W; x++) { const i = z * W + x, t = G[z][x]; if (isWater(t)) continue; const near = isWater(T(x - 1, z)) || isWater(T(x + 1, z)) || isWater(T(x - 2, z)) || isWater(T(x + 2, z)) || isWater(T(x, z - 1)) || isWater(T(x, z + 1)); if (near && (BRIDGES.has(i) || t === 'T' || t === 'X')) hdSotto[i] = 1; }\n  hd.sottoPonte = hdSotto;\n  for (let i = 0; i < W * H; i++) { const t = G[Math.floor(i / W)][i % W]; dist[i] = isWater(t) || hdSotto[i] ? 99 : 0; }"),
+  ("wat[i] = isWater(t) ? 1 : 0; riv[i] = t === 'V' ? 1 : 0;", "wat[i] = isWater(t) || hdSotto[i] ? 1 : 0; riv[i] = t === 'V' || hdSotto[i] ? 1 : 0;"),
+  ("if ( hdT.g < 0.5 || vHdXZ.x < 0.0 ) discard;", "if ( hdT.g < 0.5 ) discard;"),
+  ("const wgeo = new THREE.PlaneGeometry(W + 220, H + 300);", "const wgeo = new THREE.PlaneGeometry(W + 280, H + 300);"),
+  ("water.position.set((W + 220) / 2 - 20 + 0.0, 0.014, H / 2);", "water.position.set((W + 280) / 2 - 80 + 0.0, 0.014, H / 2);"),
+ ],
+ 'atto3/hd_33_luci.js': [   # lampade al sodio, più arancioni: è il look "poliziottesco adriatico"
+  ("emissive: hd.col('#ffd08a')", "emissive: hd.col('#ffb050')"),
+  ("gr.addColorStop(0, 'rgba(255,214,150,1)'); gr.addColorStop(0.25, 'rgba(255,190,120,0.55)'); gr.addColorStop(0.6, 'rgba(255,170,100,0.16)'); gr.addColorStop(1, 'rgba(255,160,90,0)');",
+   "gr.addColorStop(0, 'rgba(255,196,118,1)'); gr.addColorStop(0.25, 'rgba(255,168,84,0.55)'); gr.addColorStop(0.6, 'rgba(255,146,64,0.16)'); gr.addColorStop(1, 'rgba(255,132,52,0)');"),
+ ],
+ 'atto3/hd_37_anni80.js': [   # Asse Attrezzato: la sopraelevata scende a terra a ovest (non finisce nel vuoto) e i piloni stanno di lato alla strada
+  ("const hAt = d => HD_ * Math.min(1, Math.max(0, d / RAMP)) ** 0.9;",
+   "const hAt = d => HD_ * Math.min(1, Math.max(0, d / RAMP), Math.max(0, (s - d) / 5)) ** 0.9;"),
+  ("""      if (!free(x - 0.3, z - 0.3) || !free(x + 0.3, z + 0.3) || !free(x - 0.3, z + 0.3) || !free(x + 0.3, z - 0.3)) { if (i + 1 < pts.length && free(pts[i + 1][0], pts[i + 1][1])) { i -= 4; } continue; } // il pilone non sta mai in strada: provo la posizione dopo
+      const [nx, nz] = side(i), ang = Math.atan2(nx, nz) + Math.PI / 2;
+      g(x, z).add(pil, hd.mtx(x, (y - 0.3) / 2, z, 0, ang, 0, 1, y - 0.3, 1), CONC2);
+      g(x, z).add(cap, hd.mtx(x, y - 0.3, z, 0, ang + Math.PI / 2, 0), CONC);""",
+   """      const [nx, nz] = side(i), ang = Math.atan2(nx, nz) + Math.PI / 2;
+      // il pilone non sta mai in strada: provo sotto il bordo dell'impalcato o sul marciapiede accanto, poi la posizione dopo
+      const okP = (qx, qz) => { for (const [ox, oz] of [[-0.22, -0.22], [0.22, 0.22], [-0.22, 0.22], [0.22, -0.22]]) { const t = (typeof T === 'function') ? T(Math.floor(qx + ox), Math.floor(qz + oz)) : 'K'; if ('RPXTBQ'.includes(t)) return false; } return true; };
+      let po = null; for (const o of [0, 0.6, -0.6, 0.9, -0.9, 1.25, -1.25]) if (okP(x + nx * o, z + nz * o)) { po = o; break; }
+      if (po === null) { i -= 4; continue; }
+      const px = x + nx * po, pz = z + nz * po, a0 = Math.min(-WD - 0.1, po - 0.25), a1 = Math.max(WD + 0.1, po + 0.25), cc = (a0 + a1) / 2;
+      g(px, pz).add(pil, hd.mtx(px, (y - 0.3) / 2, pz, 0, ang, 0, 1, y - 0.3, 1), CONC2);
+      g(x, z).add(cap, hd.mtx(x + nx * cc, y - 0.3, z + nz * cc, 0, ang, 0, (a1 - a0) / (2 * WD + 0.2), 1, 1), CONC); // pulvino di traverso, fino al pilone"""),
+ ],
+ 'atto3/hd_40_resa.js': [
+  ("const l = new THREE.PointLight(0xffc88a, 0, 5.5, 2);", "const l = new THREE.PointLight(0xffb060, 0, 5.5, 2);"),
+  ("hd.exposure = 0.9 + night * 0.35;", "hd.exposure = 0.92 + night * 0.45;"),
+  ("const g = S.inCar ? myCar : dino; addSil(g);", "const g = S.inCar ? myCar : dino; if (!g) { silMat.opacity = 0; return; } addSil(g);"),
+  ("if (e.key === 'p' || e.key === 'P' || e.key === 'F10')", "if (e.key === 'F10')"),
+  ("const ERA = { 1: {", "const ERA = { pc: { warm: 0.32, sat: 1.2, tint: [1.0, 0.965, 1.07], lift: [0.008, 0.004, 0.026] }, 1: {"),
+  ("const era = ERA[ACT] || ERA[1]", "const era = ERA.pc"),
+   ],
+}
+def mod(p):
+    s = rd(p)
+    for a, b in PATCH.get(p, []):
+        n = s.count(a)
+        if n != 1: raise SystemExit(f'patch {p}: trovato {n} volte → {a[:80]!r}')
+        s = s.replace(a, b)
+    return s
+
+WORLD = ['src/05_world_head.js', 'atto3/base_build.js', 'src/06_world_three.js', 'atto3/hd_10_core.js', 'atto3/hd_20_models.js',
+         'atto3/base_terreno.js', 'src/07_world_base.js',
+         'atto3/hd_30_palazzi.js', 'atto3/hd_31_suolo.js', 'atto3/hd_32_natura.js', 'atto3/hd_33_luci.js', 'atto3/hd_34_luoghi.js',
+         'atto3/hd_36_pescara.js', 'atto3/hd_37_anni80.js', 'src/08_world_extra.js', 'src/09_world_render.js', 'atto3/hd_40_resa.js', 'src/09z_world_tail.js']
+GAME = ['src/00_core.js', 'src/01_audio.js', 'src/02_tracce.js'] + WORLD + ['src/10_bridge.js', 'src/20_cars.js', 'src/30_people.js', 'src/40_world.js',
+         'src/50_combat.js', 'src/60_missions.js', 'src/70_ui.js']
+if len(sys.argv) > 1 and sys.argv[1] == '--world': GAME = ['src/00_core.js'] + WORLD + ['src/zz_preview.js']
+
+fonts = []
+for fam, wts, folder in [("Bungee", [400], "bungee"), ("Pixelify Sans", [400, 600, 700], "pixelify-sans")]:
+    for w in wts:
+        for sub in ["latin", "latin-ext"]:
+            f = R / f"vendor/fonts/{folder}/files/{folder}-{sub}-{w}-normal.woff2"
+            if not f.exists(): continue
+            rng = "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2190-2199,U+25B6" if sub == "latin" else "U+0100-024F,U+1E00-1EFF,U+20A0-20AB,U+20AD-20CF"
+            fonts.append(f"@font-face{{font-family:'{fam}';font-style:normal;font-weight:{w};font-display:block;src:url(data:font/woff2;base64,{base64.b64encode(f.read_bytes()).decode()}) format('woff2');unicode-range:{rng}}}")
+game = "(()=>{\n" + "\n".join(f"/* ======== {p} ======== */\n" + mod(p) for p in GAME) + "\n})();"
+game = game.replace("const MD=MAPDATA;", "const MD=" + rd('src/mapdata.json') + ";")
+three = rd('vendor/three.min.js') + "\n" + rd('vendor/postfx.js') + "\n" + rd('vendor/hd_pre.js')
+shell = rd('src/shell.html')
+b64 = lambda p: base64.b64encode((R / p).read_bytes()).decode()
+music = "\n".join(f'<script type="text/plain" id="mus-{k}">{b64(f"vendor/musica/{k}.mp3")}</script>' for k in ("notte", "napoli", "remix"))
+out = shell.replace("{{COVER}}", "data:image/jpeg;base64," + b64("vendor/cover.jpg")).replace("{{MUSIC}}", music).replace("{{FONTS}}", "\n".join(fonts)).replace("{{THREE}}", three.replace("</script", "<\\/script")).replace("{{GAME}}", game.replace("</script", "<\\/script"))
+(R / "out").mkdir(exist_ok=True)
+(R / "out/pescara-crime.html").write_text(out, encoding="utf-8")
+(R / "index.html").write_text(out, encoding="utf-8")   # la copia che si gioca
+print("ok", len(out) // 1024, "KB")

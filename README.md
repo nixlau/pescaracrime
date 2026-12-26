@@ -1,0 +1,25 @@
+# Pescara Crime
+
+Gioco d'azione 3D visto dall'alto, ambientato a Pescara. **Atto I · Italia Campione**: 11 luglio 1982, la sera della finale dei Mondiali.
+
+**Per giocare:** scarica `index.html` e aprilo nel browser. È un file solo e funziona senza internet. Sul telefono si gioca in orizzontale.
+
+| | Computer | Telefono |
+| :--- | :--- | :--- |
+| Muoversi e guidare | WASD o frecce | levetta |
+| Correre / freno a mano | Shift | A |
+| Salire, scendere, entrare | E | B |
+| Sparare · cambiare arma | Spazio · Q | FUOCO · ARMA |
+| Clacson · mappa · pausa | H · M · Esc | CLACSON · menu · MENU |
+
+## Cartelle
+- `src/` il gioco; `atto3/` il motore grafico, da Dino Volante HD; `vendor/` three.js, caratteri, musica, copertina
+- `docs/` bibbia di gioco e personaggi
+- `test/` prove automatiche (Playwright e Chrome), da lanciare dalla cartella principale: `python3 test/t_flow2.py`
+
+## Costruire
+`python3 build.py` unisce tutto in `index.html`. Se cambi la mappa, prima `node mappa.js`.
+
+## Note
+Musiche originali di Nicola: "Notte di Roma", "Chase Scene in Naples", "Registrazione 21 dic (Remix)".
+Nomi, personaggi, bande e colpi sono inventati.

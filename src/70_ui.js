@@ -1,0 +1,159 @@
+/* ===================== interfaccia, telecamera, ciclo principale ===================== */
+let FR=new Set();const PRESSED=k=>{if(FR.has(k)){FR.delete(k);return true}return false};
+/* ---------------- veicoli: un passo per tutti ---------------- */
+function vehiclesTick(dt){const[px,pz]=ppos(),now=performance.now()/1000;let sirK=0;const act=[];
+ for(let i=VEH.length-1;i>=0;i--){const v=VEH[i];const d=Math.hypot(v.x-px,v.z-pz);v.hitCD-=dt;v.heatCD=(v.heatCD||0)-dt;
+  if(v.sinking!=null&&v.sinking!==false){v.sinking-=dt*0.45;const[tx,tz]=v.sinkTo;v.x+=(tx-v.x)*Math.min(1,dt*1.5);v.z+=(tz-v.z)*Math.min(1,dt*1.5);v.g.position.set(v.x,-(1-Math.max(0,v.sinking))*1.3,v.z);v.g.rotation.z=(1-v.sinking)*0.25;
+   if(Math.random()<dt*20)sp3(v.x+rnd(-.6,.6),0,v.z+rnd(-.6,.6),0,0.6,0,0.75,0.85,0.95,0.15,0.6,1);if(v.sinking<=0)killVeh(v);continue}
+  if(v.kind==='traffic'&&d>42){killVeh(v);continue}
+  if(v.kind==='wreck'){v.wreckT=(v.wreckT||0)+dt;if(v.wreckT>45&&d>30){killVeh(v);continue}}
+  if(v.fireT>0){v.fireT-=dt;if(v.fireT<=0){explodeVeh(v);continue}}
+  if(d<40){smokeFor(v,dt);act.push(v)}
+  if(v.kind==='player')carControl(v,dt);else if(v.kind==='police'){policeAI(v,dt);sirK=Math.max(sirK,lvl()>=1?clamp(1-d/34,0,1):0)}else if(v.kind==='traffic'){if(d<40)trafficAI(v,dt)}
+  else if(v.kind==='parked'||v.kind==='wreck'){if(v.pvx||v.pvz){const nx=v.x+v.pvx*dt,nz=v.z+v.pvz*dt;if(fits(v.id,nx,nz,v.ang)){v.x=nx;v.z=nz}else{v.pvx*=-0.3;v.pvz*=-0.3}const k=Math.exp(-3*dt);v.pvx*=k;v.pvz*=k;if(Math.abs(v.pvx)+Math.abs(v.pvz)<0.03)v.pvx=v.pvz=0}
+   if(v.pva){if(fits(v.id,v.x,v.z,v.ang+v.pva*dt))v.ang+=v.pva*dt;v.pva*=Math.exp(-3*dt);if(Math.abs(v.pva)<0.02)v.pva=0}}
+  v.g.position.set(v.x,0,v.z);v.g.rotation.y=v.ang;const b=v.g.userData.body;b.rotation.z=clamp((v.vl||0)*0.012,-0.06,0.06);b.rotation.x=clamp(-(v.acc||0)*0.002,-0.03,0.03);
+  const u=v.g.userData;if(u.sir.length){const on=v.kind==='police'&&lvl()>=1||(v===PL.car&&v.sirOn);for(const q of u.sir)q.mt.emissiveIntensity=on?(Math.sin(now*14+q.ph*Math.PI)>0?3:0.1):0}}
+ collideCars(act);if(PL.car&&PL.car.sirOn)sirK=1;sirenUpdate(sirK,dt);
+ // traffico vivo intorno
+ const want=(S.festa?1.35:matchOn()?0.55:1)*(isTouch?13:20),n=VEH.filter(v=>v.kind==='traffic').length;if(n<want&&Math.random()<dt*4){const v=spawnTraffic(false);if(v&&S.festa)addFlag(v.g)}}
+function carControl(v,dt){let gas=0,steer=0;const hand=held('RUN');
+ if(JOY.on&&JOY.m>0.15){const ta=Math.atan2(-JOY.x,-JOY.y),da=wrapA(ta-v.ang);
+  if(Math.abs(da)>2.2&&v.vf<4){const da2=wrapA(ta+Math.PI-v.ang);gas=-JOY.m;steer=-clamp(da2*2.5,-1,1)}else{gas=JOY.m*(Math.abs(da)>1.3?0.55:1);steer=clamp(da*2.6,-1,1)}}
+ else{gas=(held('U')?1:0)-(held('D')?1:0);steer=(held('L')?1:0)-(held('R')?1:0)}
+ const was=v.vf;stepCar(v,{gas,steer,hand},dt);v.acc=(v.vf-was)/dt;v.gas=gas;
+ brakeLights(v,(gas<0&&v.vf>0.5)||hand);
+ if(hand&&Math.abs(v.vl)>3&&Math.random()<dt*30)sp3(v.x+rnd(-.4,.4),0.1,v.z+rnd(-.4,.4),0,0.3,0,0.7,0.7,0.7,0.35,0.8,0);
+ if(v.fireT>0)setHint('VA A FUOCO! ESCI! ('+(isTouch?'B':'E')+')')}
+function brakeLights(v,on){const u=v.g.userData,t=u.ms&&u.ms.tail;if(!t)return;if(!u.tailOwn){u.tailOwn=t.material.clone();t.material=u.tailOwn}
+ const base=CM.tail.emissiveIntensity;u.tailOwn.emissiveIntensity+=((on?base+2.6:base)-u.tailOwn.emissiveIntensity)*0.35}
+/* ---------------- telecamera: quella dell'HD di Dino Volante (quasi dall'alto, si porta avanti in velocità; se un palazzo copre, si vede la sagoma) ---------------- */
+function camTick(dt){const[px,pz]=ppos(),F=WORLD.FOLLOW;F.title=false;shakeK=Math.max(0,shakeK-dt*1.8);F.x=px;F.z=pz;F.shakeX=(Math.random()-.5)*shakeK;F.shakeZ=(Math.random()-.5)*shakeK;
+ boomK=Math.max(0,boomK-dt*3);boom.intensity=boomK*9;
+ const v=PL.car;WORLD.update({min:S.clock,inCar:!!v,cx:v?v.x:PL.x,cz:v?v.z:PL.z,ang:v?v.ang:PL.ang,spd:v?v.vf:0,lat:v?v.vl:0,dino:PL.p.g,myCar:v?v.g:null,auto:v?v.id:''})}
+/* ---------------- mini-mappa e mappa grande ---------------- */
+const MCOL={R:'#4a4d55',X:'#8a7d40','.':'#9c9384',P:'#b9ab90',B:'#6d6458',G:'#4f7a35',A:'#2f5a28',Y:'#d9c48f',S:'#14466a',V:'#1f5a75',F:'#6b5d4f',Q:'#8b877f'};
+const MINI=(()=>{const c=canvas(W,H),g=c.getContext('2d'),img=g.createImageData(W,H);const hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];const cc={};for(const k in MCOL)cc[k]=hex(MCOL[k]);
+ for(let z=0;z<H;z++)for(let x=0;x<W;x++){const c0=cc[G[z][x]]||[80,80,80],i=(z*W+x)*4;img.data[i]=c0[0];img.data[i+1]=c0[1];img.data[i+2]=c0[2];img.data[i+3]=255}g.putImageData(img,0,0);
+ for(const k in LM){const[x0,z0,x1,z1]=LM[k].r;g.fillStyle=k==='questura'?'#3d7bd9':k==='ospedale'?'#e05555':'#c9a227';g.fillRect(x0,z0,x1-x0+1,z1-z0+1)}return c})();
+const ICONS={bar_n:['B','#ffd166'],autosilo:['A','#4cc9f0'],zio:['$','#ff4f8b'],sarto:['G','#9b5de5'],ospedale:['+','#ef476f'],questura:['Q','#3d7bd9'],vernice_n:['V','#06d6a0'],vernice_s:['V','#06d6a0'],bar_sd:['S','#1f7a4d'],casa:['D','#ffd166']};
+const miniC=$('#mini'),miniG=miniC.getContext('2d');
+function drawMini(){const R=isTouch?20:26,sz=miniC.width,sc=sz/(R*2),[px,pz]=ppos();const g=miniG;g.save();g.clearRect(0,0,sz,sz);g.beginPath();g.arc(sz/2,sz/2,sz/2,0,6.283);g.clip();g.fillStyle='#0b1320';g.fillRect(0,0,sz,sz);
+ g.imageSmoothingEnabled=false;g.drawImage(MINI,px-R,pz-R,R*2,R*2,0,0,sz,sz);const P=(x,z)=>[(x-px+R)*sc,(z-pz+R)*sc];
+ for(const k in ICONS){const q=PLACES[k];if(!q)continue;const[x,y]=P(q.x+.5,q.z+.5);if(x<-6||y<-6||x>sz+6||y>sz+6)continue;g.fillStyle='#000a';g.beginPath();g.arc(x,y,7,0,6.283);g.fill();g.fillStyle=ICONS[k][1];g.font='bold 10px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(ICONS[k][0],x,y+0.5)}
+ const blink=Math.floor(performance.now()/250)%2;for(const v of VEH){if(v.kind!=='police')continue;const[x,y]=P(v.x,v.z);g.fillStyle=blink?'#ff2d55':'#29b6f6';g.fillRect(x-3,y-3,6,6)}
+ for(const p of PEDS){if(p.dead||!p.hostile&&!(p.team==='cop'&&lvl()))continue;const[x,y]=P(p.x,p.z);g.fillStyle='#ff4f4f';g.beginPath();g.arc(x,y,2.5,0,6.283);g.fill()}
+ if(OBJ.txt&&OBJ.x!=null){let[x,y]=P(OBJ.x,OBJ.z);const dx=x-sz/2,dy=y-sz/2,m=Math.hypot(dx,dy),lim=sz/2-8;if(m>lim){x=sz/2+dx/m*lim;y=sz/2+dy/m*lim}g.fillStyle='#ffd166';g.strokeStyle='#000';g.lineWidth=2;g.beginPath();g.arc(x,y,5+blink,0,6.283);g.fill();g.stroke()}
+ const a=PL.car?PL.car.ang:PL.ang;g.translate(sz/2,sz/2);g.rotate(-a);g.fillStyle='#fff';g.strokeStyle='#000';g.lineWidth=1.5;g.beginPath();g.moveTo(0,-7);g.lineTo(5,5);g.lineTo(0,2);g.lineTo(-5,5);g.closePath();g.fill();g.stroke();g.restore()}
+/* indirizzo: la via solo se ci sei sopra davvero, altrimenti il quartiere */
+let curSt='',stT=0;
+function streetTick(dt){stT-=dt;if(stT>0)return;stT=0.3;const[px,pz]=ppos();const n=streetAt(px,pz),q=quartiere(px,pz),t=n?n+' · '+q:q;
+ if(t!==curSt){curSt=t;const e=$('#street');e.textContent=t;e.style.opacity=1;e._t=n?3.2:2.2}}
+const ZONES=[['ZANNI',40,22],['COLLI',22,96],['FONTE ROMANA',55,100],['CENTRO',98,95],['PORTA NUOVA',96,185],['RANCITELLI',22,200],['SAN DONATO',50,214],['ASSE ATTREZZATO',30,RZ1+5],['PINETA',100,222],['LUNGOMARE',121,60]];
+function drawBigMap(){const c=$('#mapc'),s=Math.max(2,Math.floor(Math.min(innerWidth*0.94/W,innerHeight*0.86/H)*2)/2);c.width=W*s;c.height=H*s;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(MINI,0,0,W*s,H*s);
+ g.font=`bold ${Math.max(9,s*4.2)}px Bungee, sans-serif`;g.textAlign='center';g.textBaseline='middle';for(const[n,x,z]of ZONES){g.lineWidth=3;g.strokeStyle='#000c';g.strokeText(n,x*s,z*s);g.fillStyle='#fff';g.fillText(n,x*s,z*s)}
+ g.font=`${Math.max(8,s*2.6)}px Pixelify Sans, sans-serif`;for(const k in LM){const L=LM[k];if(!L.n)continue;const[x0,z0,x1]=L.r;g.lineWidth=2.5;g.strokeStyle='#000c';g.strokeText(L.n,(x0+x1+1)/2*s,(z0-1.2)*s);g.fillStyle=ICONS[k]?ICONS[k][1]:'#ffe8b0';g.fillText(L.n,(x0+x1+1)/2*s,(z0-1.2)*s)}
+ if(OBJ.txt&&OBJ.x!=null){g.fillStyle='#ffd166';g.strokeStyle='#000';g.lineWidth=2;g.beginPath();g.arc(OBJ.x*s,OBJ.z*s,s*2.2,0,6.283);g.fill();g.stroke()}
+ const[px,pz]=ppos();g.fillStyle='#fff';g.strokeStyle='#ff2d55';g.lineWidth=3;g.beginPath();g.arc(px*s,pz*s,s*2,0,6.283);g.fill();g.stroke()}
+/* ---------------- obiettivo: freccia 3D sopra il giocatore, colonna di luce sul posto, freccia sul bordo dello schermo ---------------- */
+const MPT=20; // metri per casella (Corso Umberto dalla stazione al mare: circa 40 caselle, 800 metri)
+const fmtM=m=>m<1000?Math.round(m/10)*10+' m':(m/1000).toFixed(1).replace('.',',')+' km';
+const GUIDE=(()=>{const sh=new THREE.Shape();sh.moveTo(0,-0.62);sh.lineTo(0.42,0.0);sh.lineTo(0.15,0.0);sh.lineTo(0.15,0.5);sh.lineTo(-0.15,0.5);sh.lineTo(-0.15,0.0);sh.lineTo(-0.42,0.0);sh.closePath();
+ const geo=new THREE.ExtrudeGeometry(sh,{depth:0.09,bevelEnabled:true,bevelSize:0.025,bevelThickness:0.025,bevelSegments:1});geo.rotateX(Math.PI/2);geo.computeVertexNormals();
+ const mat=new THREE.MeshStandardMaterial({color:col('#ffd166'),emissive:col('#ffb000'),emissiveIntensity:1.1,roughness:0.35,metalness:0.1});
+ const edge=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:0x1a1204,side:THREE.BackSide}));edge.scale.setScalar(1.12);
+ const arrow=new THREE.Group(),a=new THREE.Mesh(geo,mat);a.castShadow=true;arrow.add(a,edge);arrow.visible=false;scene.add(arrow);
+ // colonna di luce sul posto da raggiungere (come in Dino Volante)
+ const ct=canvas(16,128),cg=ct.getContext('2d'),gr=cg.createLinearGradient(0,0,0,128);gr.addColorStop(0,'rgba(255,209,102,0)');gr.addColorStop(0.7,'rgba(255,209,102,.55)');gr.addColorStop(1,'rgba(255,209,102,.95)');cg.fillStyle=gr;cg.fillRect(0,0,16,128);
+ const beam=new THREE.Mesh(new THREE.CylinderGeometry(0.42,0.42,9,16,1,true),new THREE.MeshBasicMaterial({map:tex(ct),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide}));beam.position.y=4.5;
+ const ring=new THREE.Mesh(new THREE.RingGeometry(0.55,0.75,32).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xffd166,transparent:true,opacity:0.85,depthWrite:false}));ring.position.y=0.06;
+ const spot=new THREE.Group();spot.add(beam,ring);spot.visible=false;scene.add(spot);
+ return{arrow,spot,beam,ring}})();
+const tgtEl=$('#tgt'),tgtArrow=$('#tgtA'),tgtDist=$('#tgtD');const _v3=new THREE.Vector3();
+function guideTick(dt){const has=OBJ.txt&&OBJ.x!=null&&S&&S.ph!=='dead';const[px,pz]=ppos();
+ if(!has){GUIDE.arrow.visible=GUIDE.spot.visible=false;tgtEl.hidden=true;$('#objd').textContent='';return}
+ const dx=OBJ.x-px,dz=OBJ.z-pz,d=Math.hypot(dx,dz),t=performance.now()/1000;
+ $('#objd').textContent=d>1.5?' · '+fmtM(d*MPT):'';
+ // freccia che gira attorno al giocatore (davanti alla macchina), sempre puntata sull'obiettivo: non lo copre mai
+ const A=GUIDE.arrow;A.visible=d>2.2;const inCar=!!PL.car,ux=dx/(d||1),uz=dz/(d||1),r=inCar?1.75:1.05;
+ A.position.set(px+ux*r,(inCar?1.35:0.95)+Math.sin(t*4)*0.07,pz+uz*r);A.rotation.y=Math.atan2(-dx,-dz);A.scale.setScalar(inCar?1.15:0.8);
+ GUIDE.spot.visible=true;GUIDE.spot.position.set(OBJ.x,0,OBJ.z);GUIDE.beam.material.opacity=0.65+Math.sin(t*3)*0.2;GUIDE.ring.scale.setScalar(1+((t*0.8)%1)*0.6);GUIDE.ring.material.opacity=0.9*(1-((t*0.8)%1));
+ // fuori dallo schermo: freccia sul bordo, girata verso l'obiettivo, con la distanza
+ _v3.set(OBJ.x,0.5,OBJ.z).project(cam);const W2=innerWidth/2,H2=innerHeight/2;let sx=_v3.x*W2,sy=-_v3.y*H2;const behind=_v3.z>1;
+ const mx=W2-46,my=H2-(isTouch?70:58),off=behind||Math.abs(sx)>mx||Math.abs(sy)>my;
+ if(!off){tgtEl.hidden=true;return}
+ if(behind){sx=-sx;sy=-sy}const k=Math.min(mx/Math.max(1e-3,Math.abs(sx)),my/Math.max(1e-3,Math.abs(sy)),1e9);const ex=sx*Math.min(1,k),ey=sy*Math.min(1,k);
+ tgtEl.hidden=false;tgtEl.style.transform=`translate(${(W2+ex).toFixed(0)}px,${(H2+ey).toFixed(0)}px)`;tgtArrow.style.transform=`rotate(${Math.atan2(ey,ex)*180/Math.PI+90}deg)`;tgtDist.textContent=fmtM(d*MPT)}
+/* ---------------- HUD ---------------- */
+const SIRS=[];{const box=$('#sirens');for(let i=0;i<5;i++){const d=document.createElement('div');d.className='sir';box.appendChild(d);SIRS.push(d)}}
+const setT=(sel,t)=>{const e=$(sel);if(e._t!==t){e._t=t;e.textContent=t}};
+let radioT=0;function radioSay(t){radioT=6;setT('#radio','RADIO · '+t)}const RADIO={poliziottesco74:'Radio Pescara Cronaca Nera · "Squadra Volante"',ferro78:'Radio Libera Colli · "Batteria"',asse84:'Radio Pescara Cronaca Nera · "Asse Attrezzato"',questura:'Radio Pescara Cronaca Nera · "Codice Rosso"',londraNoir:'Radio Libera Colli · "Notte"'};
+const _setMusic=setMusic;setMusic=function(n){if(MUSIC.cur!==n&&n&&SET.music){radioT=5;setT('#radio','♪ '+(RADIO[n]||n))}_setMusic(n)};
+function hudTick(dt){streetTick(dt);{const e=$('#street');if(e._t>0){e._t-=dt;if(e._t<0.6)e.style.opacity=Math.max(0,e._t/0.6)}}const h=Math.floor(S.clock/60)%24,m=Math.floor(S.clock%60);setT('#date','DOM 11 LUG 1982');setT('#clock',String(h).padStart(2,'0')+':'+String(m).padStart(2,'0'));setT('#money',fmtL(S.lire));setT('#nick',S.nick||'');
+ const l=lvl(),bl=Math.floor(performance.now()/200)%2;SIRS.forEach((d,i)=>{const c=i<l?((i+bl)%2?'sir r':'sir b'):'sir';if(d.className!==c)d.className=c});const wl=$('#wlab');wl.hidden=l<1;if(l)setT('#wlab',WANTED_LABELS[l]);
+ $('#hpb').style.width=clamp(S.hp,0,100)+'%';$('#arb').style.width=clamp(S.arm,0,100)+'%';const w=curW();setT('#wep',w.n+(w.id==='mani'?'':' · '+(S.ammo[w.id]||0)));
+ const ve=$('#veh');ve.hidden=!PL.car;if(PL.car){const v=PL.car;setT('#veh',spec(v.id).n+' · '+Math.round(Math.abs(v.vf)*9)+' km/h · '+Math.max(0,Math.round(v.hp/v.s.hp*100))+'%')}
+ const ev=$('#evt');ev.hidden=!S.festa;if(S.festa)setT('#evt','CAROSELLI · calore dimezzato');
+ radioT-=dt;$('#radio').hidden=radioT<=0;bigT-=dt;if(bigT<0.6)$('#big').style.opacity=Math.max(0,bigT/0.6);
+ const hn=$('#hint');hn.hidden=!hintTxt;if(hintTxt)setT('#hint',hintTxt);hintTxt=null;
+ guideTick(dt);
+ miniT-=dt;if(miniT<=0){miniT=0.06;drawMini()}}
+let miniT=0;
+/* ---------------- un fotogramma di gioco ---------------- */
+let musicCD=0;
+function gameTick(dt){
+ FR=new Set(PRESS.splice(0));
+ if(FR.has('MAP')){const mw=$('#mapw');mw.hidden=!mw.hidden;if(!mw.hidden)drawBigMap();return}
+ if(FR.has('MENU')){pauseMenu();return}
+ if(S.ph==='dead'){vehiclesTick(dt);combatTick(dt);PART.tick(dt);return}
+ // mondo
+ clockTick(dt);heatTick(dt);missionTick(dt);
+ if(PRESSED('WEP'))nextWeapon();
+ if(PRESSED('HORN')){if(PL.car){if(PL.car.g.userData.sir.length){PL.car.sirOn=!PL.car.sirOn;toast(PL.car.sirOn?'Sirena accesa: il traffico si scansa':'Sirena spenta')}else sfx.horn(1);for(const v of VEH)if(v.kind==='traffic'&&dist2P(v.x,v.z)<7&&!(v.angry>0))v.ghost=1}}
+ if(PRESSED('ENTER')){if(PL.car)exitCar();else{const v=nearestEnterable();if(v)enterCar(v)}}
+ if(held('FIRE')||FR.has('FIREP'))playerFire();
+ if(!PL.car){let mx=0,mz=0;if(JOY.on){mx=JOY.x;mz=JOY.y}else{mx=(held('R')?1:0)-(held('L')?1:0);mz=(held('D')?1:0)-(held('U')?1:0)}playerFoot(dt,mx,mz,held('RUN')&&!PL.heavy);
+  const v=nearestEnterable();if(v&&!hintTxt)setHint((isTouch?'B':'E')+' · ruba '+spec(v.id).n)}
+ vehiclesTick(dt);combatTick(dt);PART.tick(dt);
+ const v=PL.car;engineUpdate(v?v.s:null,v?Math.abs(v.vf):0,v?Math.abs(v.gas||0):0,!!v&&SET.sfx);
+ musicCD-=dt;if(musicCD<=0){musicCD=1;const want=lvl()>=3?'questura':S.ph==='libero'||S.ph==='finale'?(S.festa?'asse84':'londraNoir'):S.ph.startsWith('m2')?'poliziottesco74':S.ph==='m3'?'questura':'ferro78';setMusic(want)}
+ autosave-=dt;if(autosave<=0){autosave=20;if(S.ph==='libero'&&!PL.car&&lvl()<1)save()}}
+let autosave=20;
+/* ---------------- menu di pausa ---------------- */
+async function pauseMenu(){if(DLG)return;const c=await choose('PAUSA · '+(S.ph==='libero'?'città libera':'Atto I'),['Riprendi','Musica: '+(SET.music?'SÌ':'NO'),'Effetti sonori: '+(SET.sfx?'SÌ':'NO'),'Mappa','Salva e torna al titolo']);
+ if(c===1){SET.music=!SET.music;saveSet();if(!SET.music)_setMusic(null);musLabel()}else if(c===2){SET.sfx=!SET.sfx;saveSet()}else if(c===3){$('#mapw').hidden=false;drawBigMap()}else if(c===4){save();location.reload()}}
+$('#mapw').addEventListener('pointerdown',e=>{e.stopPropagation();$('#mapw').hidden=true});
+/* ---------------- avvio ---------------- */
+function startWorld(){$('#side').hidden=false;document.body.classList.add('ingame');spawnParked();seedPicks();for(let i=0;i<(isTouch?12:18);i++)spawnTraffic(true)}
+/* cartello di caricamento: brano, titolo dell'atto, si salta con un tocco */
+let CARD=false,cardEnd=null;
+async function loadCard(h1,h2,p,ms,build){const c=$('#card');CARD=true;c.querySelector('h1').textContent=h1;c.querySelector('h2').textContent=h2;c.querySelector('p').textContent=p;c.hidden=false;void c.offsetWidth;c.classList.remove('out');$('#title').hidden=true;JUKE.play('napoli');
+ await new Promise(r=>setTimeout(r,550));build();await new Promise(r=>{const t=setTimeout(r,ms);cardEnd=()=>{clearTimeout(t);r()}});cardEnd=null;PRESS.length=0;CARD=false;JUKE.stop(1200);c.classList.add('out');setTimeout(()=>c.hidden=true,520)}
+$('#card').addEventListener('click',()=>cardEnd&&cardEnd());addEventListener('keydown',e=>{if(CARD&&cardEnd&&(e.key==='Enter'||e.key===' ')){e.preventDefault();cardEnd()}});
+async function newGame(){if(CARD)return;await loadCard('ATTO I','PESCARA · DOMENICA 11 LUGLIO 1982','Alle otto gioca l\'Italia. Le saracinesche sono già giù, le strade si svuotano. Al Bar Sport il Saraceno ha un lavoro per te.',7000,()=>{S=newState();startWorld()});PL.car=null;go('intro');$('#title').hidden=true;setTimeout(()=>toast('Stasera Italia–Germania al Bernabéu. Fischio d\'inizio alle 20:00.'),1500)}
+async function continueGame(){if(CARD)return;let s=null;try{s=JSON.parse(localStorage.getItem(SKEY))}catch(_){}if(!s)return newGame();await loadCard('BENTORNATO','PESCARA · LUGLIO 1982',(s.nick||'Ragazzo')+', la città è dove l\'avevi lasciata.',4500,()=>{S=Object.assign(newState(),s);S.heat=0;startWorld()});
+ const back={wait:'m2',m1b:'m1',m2b:'m2',m2c:'m2',m2d:'m2',m2fuga:'m2',dead:'libero',finale:'libero'}[S.ph]||S.ph;S.ph=back;
+ if(back==='intro')STEPS.intro.setup();else{const[x,z]=freeSpotNear(S.px||PLACES.bar_n.x,S.pz||PLACES.bar_n.z);placeOnFoot(x,z);if(back==='m3'){M.alf=parkMission('alfetta','#1e293b','bar_n',10);S.loot=S.loot||30000000}STEPS[back].setup&&STEPS[back].setup(true)}
+ $('#title').hidden=true;toast('Bentornato, '+(S.nick||'ragazzo')+'.')}
+$('#help').innerHTML=isTouch?'Levetta: cammina e guida (punta dove vuoi andare) · A: corri / freno a mano · B: sali e scendi · FUOCO · ARMA · MENU':
+ 'WASD/frecce: muoviti e guida · SHIFT: corri / freno a mano · E: sali, scendi, entra · SPAZIO: spara · Q: arma · H: clacson/sirena · M: mappa · ESC: pausa';
+try{if(localStorage.getItem(SKEY))$('#bCont').hidden=false}catch(_){}
+const begin=f=>e=>{e.stopPropagation();LANDSCAPE();audioUnlock();PRESS.length=0;f()};
+$('#bNew').addEventListener('click',begin(()=>{if(!$('#bCont').hidden&&!confirm('Ricominciare da capo? Il salvataggio verrà sovrascritto.'))return;newGame()}));$('#bCont').addEventListener('click',begin(continueGame));
+addEventListener('pointerdown',audioUnlock,{once:true});addEventListener('keydown',audioUnlock,{once:true});
+function musLabel(){$('#bMus').textContent='MUSICA: '+(SET.music?'SÌ':'NO');JUKE.refresh()}musLabel();
+$('#bMus').addEventListener('click',e=>{e.stopPropagation();SET.music=!SET.music;saveSet();if(AC)applyVol();musLabel()});audioUnlock();
+/* inquadratura del titolo: si vola sopra la città al tramonto */
+let titleT=0;
+let last=performance.now();
+const tall=matchMedia('(orientation:portrait)'),upright=()=>isTouch&&tall.matches;
+/* telefono in verticale: gioco e suoni in pausa finché non lo si gira */
+tall.addEventListener('change',()=>{if(!isTouch||!AC)return;if(tall.matches)AC.suspend();else if(!document.hidden)AC.resume()});
+function frame(t){requestAnimationFrame(frame);const dt=Math.min(0.05,(t-last)/1000);last=t;if(upright()){PRESS.length=0;return}
+ if(!$('#title').hidden){titleT+=dt;const F=WORLD.FOLLOW;F.title=true;F.shakeX=F.shakeZ=0;F.x=OX+30+Math.sin(titleT*0.05)*12;F.z=OZ+70-(titleT*0.5)%50;WORLD.update(null);WORLD.draw(dt);return}
+ if(CARD)return;
+ if(DLG){dlgInput();}else if(S&&$('#end').hidden&&$('#mapw').hidden)gameTick(dt);else if(S&&!$('#mapw').hidden){const p=PRESS.splice(0);if(p.includes('MAP')||p.includes('MENU')||p.includes('OK'))$('#mapw').hidden=true}else PRESS.length=0;
+ if(!S)return;camTick(dt);hudTick(dt);if(SET.music)musicTick();WORLD.draw(dt)}
+requestAnimationFrame(frame);
+WORLD.setToast(t=>toast(t));
+window.__pc={step:(n,dt)=>{for(let i=0;i<n;i++){if(DLG)break;gameTick(dt||0.05)}},get S(){return S},PL,VEH,PEDS,PICKS,PLACES,LM,M,go,STEPS,OBJ,addHeat,lvl,giveWeapon,newGame,T,G,WORLD,streetAt,quartiere};

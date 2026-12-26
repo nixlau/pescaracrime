@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0d111a">
+<title>Pescara Crime · Atto I</title>
+<style>
+{{FONTS}}
+[hidden]{display:none!important}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#07090f;color:#fbf6e9;font-family:'Pixelify Sans',monospace;user-select:none;-webkit-user-select:none;touch-action:none}
+#gl{position:fixed;inset:0}#gl canvas{display:block;width:100%;height:100%}
+#vig{position:fixed;inset:0;pointer-events:none;z-index:5;background:radial-gradient(circle at center,transparent 55%,rgba(5,7,12,.6) 100%)}
+#hurt{position:fixed;inset:0;pointer-events:none;z-index:6;opacity:0;background:radial-gradient(circle at center,transparent 40%,rgba(200,10,20,.7) 100%)}
+.hud{position:fixed;z-index:10;pointer-events:none;text-shadow:0 2px 0 #000,0 0 6px #000}
+#tl{left:calc(env(safe-area-inset-left) + 12px);top:calc(env(safe-area-inset-top) + 10px);font-size:16px;line-height:1.3}
+#tr{right:calc(env(safe-area-inset-right) + 12px);top:calc(env(safe-area-inset-top) + 10px);text-align:right;font-size:16px;line-height:1.3}
+#money{color:#ffd166;font-weight:700;font-size:20px}
+#obj{left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 10px);max-width:min(560px,60vw);background:#0d111ae6;border:2px solid #ffd166;border-radius:10px;padding:6px 12px;font-size:14px;text-align:center}
+#obj b{color:#ffd166}
+#side{right:calc(env(safe-area-inset-right) + 12px);top:calc(env(safe-area-inset-top) + 66px);display:flex;flex-direction:column;align-items:flex-end;gap:5px;font-size:13px}
+.row{display:flex;align-items:center;gap:6px}.bar{display:inline-block;width:72px;height:8px;border:2px solid #fff;background:#0009}.bar i{display:block;height:100%}
+#sirens{display:flex;gap:6px}.sir{width:14px;height:18px;border-radius:7px 7px 3px 3px;background:#23262f;border:2px solid #0b0c10;box-shadow:inset 0 -3px 0 #0007}
+.sir.r{background:#ff2d55;box-shadow:0 0 12px #ff2d55,0 0 4px #fff}.sir.b{background:#29b6f6;box-shadow:0 0 12px #29b6f6,0 0 4px #fff}
+#wlab{font-weight:700;font-size:11px;letter-spacing:.8px;color:#ffd166;background:#0c0e16e0;border:1px solid #ff2d55;padding:2px 6px;border-radius:3px}
+.pill{border-radius:6px;padding:3px 8px;font-size:12px}#wep{background:#14112be0;border:2px solid #ff4f8b;color:#ffd166}#veh{background:#0d1b2ae0;border:2px solid #4cc9f0;color:#e0fbfc}#evt{background:#0b3d1ee0;border:2px solid #ffd166}
+#radio{left:calc(env(safe-area-inset-left) + 12px);bottom:calc(env(safe-area-inset-bottom) + 150px);max-width:min(440px,46vw);background:#0d111acc;border-left:4px solid #ff4f8b;padding:6px 10px;font-size:13px}
+#hint{left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 28px);background:#0d111ae0;border-radius:8px;padding:6px 12px;font-size:14px;white-space:nowrap}
+#keys{left:calc(env(safe-area-inset-left) + 12px);bottom:calc(env(safe-area-inset-bottom) + 8px);font-size:12px;opacity:.85}#keys b{color:#ffd166}
+#big{left:50%;top:32%;transform:translate(-50%,-50%);font:clamp(26px,6vw,64px) Bungee,sans-serif;color:#ffd166;text-shadow:0 5px 0 #ce2b37,0 10px 0 #000;white-space:nowrap;opacity:0;transition:opacity .25s}
+#toasts{left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 86px);display:flex;flex-direction:column;align-items:center;gap:6px}
+.toast{background:#0d111aee;border:2px solid #ffd166;border-radius:8px;padding:5px 12px;font-size:14px;max-width:80vw;text-align:center;animation:tin .2s}
+@keyframes tin{from{transform:translateY(-8px);opacity:0}to{transform:none;opacity:1}}
+#dlg{position:fixed;z-index:30;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 24px);width:min(720px,94vw);background:#0d111af2;border:3px solid #ffd166;border-radius:12px;padding:12px 16px;font-size:17px;line-height:1.35;box-shadow:0 8px 0 #000a}
+#dlg .who{font:13px Bungee,sans-serif;color:#ff4f8b;margin-bottom:4px}#dlg .more{text-align:right;font-size:12px;opacity:.7;margin-top:4px}
+#dlg .ch{display:flex;flex-direction:column;gap:6px;margin-top:8px}#dlg .ch button{font:16px 'Pixelify Sans',monospace;text-align:left;padding:7px 10px;border-radius:8px;border:2px solid #4cc9f0;background:#14213d;color:#fff;cursor:pointer}
+#dlg .ch button.sel{background:#ffd166;color:#1d1b26;border-color:#ffd166}
+#mapw{position:fixed;inset:0;z-index:40;background:#07090ff2;display:grid;place-items:center}#mapc{max-width:96vw;max-height:88vh;border:3px solid #ffd166;border-radius:8px;background:#0b1320}
+#mapw .t{position:absolute;top:calc(env(safe-area-inset-top) + 8px);left:0;right:0;text-align:center;font:18px Bungee,sans-serif;color:#ffd166}
+#title,#end{position:fixed;inset:0;z-index:60;display:grid;place-items:center;text-align:center;padding:18px;background:radial-gradient(ellipse at 50% 30%,#1a2335b0 0%,#07090fe6 75%)}
+#title h1,#end h1{font:clamp(40px,9vw,104px) Bungee,sans-serif;margin:0;color:#ffd166;text-shadow:0 6px 0 #ce2b37,0 12px 0 #000;letter-spacing:2px}
+#title h2{font:clamp(16px,3vw,26px) Bungee,sans-serif;margin:8px 0 4px;color:#29b6f6}#title p{margin:6px auto;max-width:640px;opacity:.9}
+.btn{font:18px Bungee,sans-serif;padding:12px 22px;margin:8px;border-radius:12px;border:3px solid #1d1b26;background:#ffd166;color:#1d1b26;cursor:pointer;box-shadow:0 5px 0 #000a}.btn.alt{background:#4cc9f0}
+#title .small{font-size:13px;opacity:.7;max-width:620px;margin:14px auto 0}
+#end ul{list-style:none;padding:0;margin:14px auto;max-width:560px;text-align:left;line-height:1.8}#end b{color:#ffd166}
+/* controlli touch: visibili solo su schermo tattile e solo in partita */
+.tc{position:fixed;z-index:20;display:none;touch-action:none}
+body.touch.ingame .tc{display:block}
+body.touch.ingame .tc.tb{display:grid;place-items:center}
+#stick{left:calc(env(safe-area-inset-left) + 18px);bottom:calc(env(safe-area-inset-bottom) + 18px);width:150px;height:150px;border-radius:50%;background:#ffffff14;border:3px solid #ffffff55}
+#knob{position:absolute;left:45px;top:45px;width:60px;height:60px;border-radius:50%;background:#fbf6e9;border:3px solid #1d1b26}
+.tb{border-radius:50%;border:3px solid #1d1b26;font:700 13px Bungee,sans-serif;color:#1d1b26;box-shadow:0 4px 0 #0008}
+#bA{right:calc(env(safe-area-inset-right) + 18px);bottom:calc(env(safe-area-inset-bottom) + 64px);width:64px;height:64px;background:#ff4f8b;color:#fff;font-size:24px}
+#bB{right:calc(env(safe-area-inset-right) + 92px);bottom:calc(env(safe-area-inset-bottom) + 16px);width:64px;height:64px;background:#2ec4b6;color:#fff;font-size:24px}
+#bFire{right:calc(env(safe-area-inset-right) + 18px);bottom:calc(env(safe-area-inset-bottom) + 142px);width:62px;height:62px;background:#d62828;color:#fff;font-size:11px}
+#bWep{right:calc(env(safe-area-inset-right) + 96px);bottom:calc(env(safe-area-inset-bottom) + 100px);width:46px;height:46px;background:#2b2d42;color:#fff;font-size:9px}
+#bHorn{right:calc(env(safe-area-inset-right) + 168px);bottom:calc(env(safe-area-inset-bottom) + 20px);width:54px;height:54px;background:#ffd166;font-size:8px}
+#bMenu{right:calc(env(safe-area-inset-right) + 12px);top:calc(env(safe-area-inset-top) + 64px);width:auto;height:auto;border-radius:10px;padding:6px 10px;background:#fbf6e9;font-size:12px}
+body.touch #side{top:calc(env(safe-area-inset-top) + 52px);left:calc(env(safe-area-inset-left) + 12px);right:auto;align-items:flex-start;font-size:11px}
+body.touch #tl{display:none}body.touch #radio,body.touch #keys{display:none}body.touch .bar{width:50px}
+#mini{left:calc(env(safe-area-inset-left) + 12px);bottom:calc(env(safe-area-inset-bottom) + 12px);width:150px;height:150px;border-radius:50%;border:3px solid #f4f1ea;box-shadow:0 4px 14px #000a}
+body.touch #mini{left:auto;bottom:auto;right:calc(env(safe-area-inset-right) + 10px);top:calc(env(safe-area-inset-top) + 100px);width:84px;height:84px;border-width:2px}
+#end table{margin:14px auto;border-collapse:collapse;font-size:15px}#end td{padding:4px 14px;border-bottom:1px solid #ffffff22;text-align:left}#end td+td{text-align:right;color:#ffd166}
+#end p{max-width:620px;margin:10px auto}
+#street{left:calc(env(safe-area-inset-left) + 175px);bottom:calc(env(safe-area-inset-bottom) + 16px);font:13px Bungee,sans-serif;color:#fff;text-shadow:0 2px 0 #000;letter-spacing:1px;opacity:0;background:#0d111acc;border-left:4px solid #ffd166;padding:4px 10px}
+body.touch #toasts{top:auto;bottom:calc(env(safe-area-inset-bottom) + 40px);flex-direction:column-reverse}
+body.touch .toast{max-width:46vw;font-size:12px;padding:4px 10px}
+@media (orientation:portrait){body.touch #toasts{top:calc(env(safe-area-inset-top) + 150px);bottom:auto;flex-direction:column}body.touch .toast{max-width:60vw}}
+body.touch.ingame #mini{display:block;visibility:visible;opacity:1;z-index:15}
+body.touch #street{left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 8px);font-size:11px}
+body:not(.ingame) #mini,body:not(.ingame) #street{display:none}
+#tgt{left:0;top:0;margin:-20px 0 0 -20px;width:40px;display:flex;flex-direction:column;align-items:center;gap:2px;pointer-events:none;filter:drop-shadow(0 2px 3px #000c)}
+#tgtA{transform-origin:20px 20px}#tgtD{font:11px Bungee,sans-serif;color:#ffd166;text-shadow:0 2px 0 #000;white-space:nowrap}
+#objd{color:#ffd166;font-weight:400;white-space:nowrap}
+#splash,#card{position:fixed;inset:0;z-index:80;display:grid;place-items:center;text-align:center;padding:18px;cursor:pointer;background:linear-gradient(#0b1020c0,#1a0f1c80 45%,#07090ff2),url({{COVER}}) center/cover #07090f;touch-action:none}
+#card{z-index:70;transition:opacity .5s}#card.out{opacity:0;pointer-events:none}
+#splash h1,#card h1{font:clamp(38px,9vw,104px)/1 Bungee,sans-serif;margin:0;color:#ffd166;text-shadow:0 6px 0 #ce2b37,0 12px 0 #000;letter-spacing:2px}
+#card h1{font-size:clamp(34px,7vw,80px)}#splash h2,#card h2{font:clamp(15px,3vw,26px) Bungee,sans-serif;margin:26px 0 0;color:#29b6f6;text-shadow:0 3px 0 #000}
+#card p{margin:14px auto 0;max-width:560px;font-size:17px;line-height:1.45;text-shadow:0 2px 4px #000}
+.go{margin-top:34px;font:18px Bungee,sans-serif;color:#fff;text-shadow:0 3px 0 #000;animation:go 1.1s ease-in-out infinite alternate}@keyframes go{from{opacity:1}to{opacity:.35}}
+.lamps{display:flex;gap:10px;justify-content:center;margin-top:34px}.lamps i{width:34px;height:14px;border-radius:4px;background:#1f5fd6;animation:lamp .9s steps(1) infinite}.lamps i:nth-child(even){background:#ce2b37;animation-delay:-.45s}@keyframes lamp{0%{opacity:1}50%{opacity:.18}}
+.trk{margin-top:14px;font-size:14px;opacity:.85;text-shadow:0 2px 0 #000}
+@media (max-height:460px){#title h1{font-size:clamp(34px,7.4vw,64px)}#title p{margin:4px auto}#title .small{margin:8px auto 0;font-size:12px}#title .trk{margin-top:4px}#title .btn{margin:5px 8px}}
+#rot{display:none;position:fixed;inset:0;z-index:75;place-items:center;text-align:center;padding:24px;background:#07090f;cursor:pointer}
+@media (orientation:portrait){body.touch #rot{display:grid}}
+#rot b{display:block;font:26px Bungee,sans-serif;color:#ffd166;text-shadow:0 4px 0 #ce2b37;margin:34px 0 10px}#rot p{margin:0 auto;max-width:320px;line-height:1.4}
+#rot svg{animation:rot 2.2s ease-in-out infinite}@keyframes rot{0%,25%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+#bMus{font-size:14px;padding:8px 14px;background:#ff4f8b}
+</style>
+</head>
+<body>
+<div id="gl"><canvas id="c"></canvas></div><div id="vig"></div><div id="hurt"></div>
+<div class="hud" id="tl"><div id="date"></div><div id="clock"></div></div>
+<div class="hud" id="tr"><div id="money"></div><div id="nick"></div></div>
+<div class="hud" id="obj" hidden><span id="objt"></span><b id="objd"></b></div>
+<div class="hud" id="tgt" hidden><svg id="tgtA" viewBox="0 0 40 40" width="40" height="40"><path d="M20 3 L35 30 L20 23 L5 30 Z" fill="#ffd166" stroke="#1a1204" stroke-width="3" stroke-linejoin="round"/></svg><span id="tgtD"></span></div>
+<div class="hud" id="side" hidden><div id="sirens"></div><div id="wlab" hidden></div>
+ <div class="row">Salute<span class="bar"><i id="hpb" style="background:#ef476f"></i></span></div>
+ <div class="row">Giubbotto<span class="bar"><i id="arb" style="background:#4cc9f0"></i></span></div>
+ <div class="pill" id="wep"></div><div class="pill row" id="veh" hidden></div><div class="pill" id="evt" hidden></div></div>
+<canvas class="hud" id="mini" width="180" height="180"></canvas>
+<div class="hud" id="radio" hidden></div><div class="hud" id="hint" hidden></div><div class="hud" id="keys" hidden></div>
+<div class="hud" id="street"></div><div class="hud" id="big"></div><div class="hud" id="toasts"></div>
+<div id="dlg" hidden><div class="who"></div><div class="txt"></div><div class="ch"></div><div class="more">▶</div></div>
+<div id="mapw" hidden><div class="t">PESCARA · 1982</div><canvas id="mapc"></canvas></div>
+<div class="tc" id="stick"><div id="knob"></div></div>
+<div class="tc tb" id="bA">A</div><div class="tc tb" id="bB">B</div><div class="tc tb" id="bFire">FUOCO</div><div class="tc tb" id="bWep">ARMA</div><div class="tc tb" id="bHorn">CLACSON</div><div class="tc tb" id="bMenu">MENU</div>
+<div id="title"><div>
+ <h1>PESCARA CRIME</h1><h2>Atto I · Italia Campione</h2>
+ <p>Pescara, domenica 11 luglio 1982. Stasera c'è la finale dei Mondiali.<br>Tutta la città è davanti alla televisione. Quasi tutta.</p>
+ <div><button class="btn" id="bNew">NUOVA PARTITA</button><button class="btn alt" id="bCont" hidden>CONTINUA</button><button class="btn" id="bMus"></button></div><div class="trk"></div>
+ <p class="small" id="help"></p>
+ <p class="small">Nomi, personaggi, bande e colpi sono inventati. La finale del 1982 e Pescara no.</p>
+</div></div>
+<div id="end" hidden></div>
+<div id="card" class="out" hidden><div><h1></h1><h2></h2><p></p><div class="lamps"><i></i><i></i><i></i><i></i><i></i></div><div class="trk"></div></div></div>
+<div id="rot"><div><svg width="90" height="90" viewBox="0 0 90 90"><rect x="26" y="6" width="38" height="78" rx="7" fill="#141a28" stroke="#4cc9f0" stroke-width="4"/><circle cx="45" cy="75" r="3" fill="#4cc9f0"/></svg><b>GIRA IL TELEFONO</b><p>Pescara Crime si gioca in orizzontale. Se lo schermo non gira, tocca qui o attiva la rotazione automatica.</p></div></div>
+<div id="splash"><div><h1>PESCARA CRIME</h1><h2>Atto I · Italia Campione</h2><div class="go" id="spGo">UN ATTIMO…</div><div class="lamps" id="spL" hidden><i></i><i></i><i></i><i></i><i></i></div><div class="trk" id="spT"></div></div></div>
+<script>
+/* giradischi: i brani originali di titolo, caricamenti e fine atto. Un solo elemento audio, sbloccato dal primo tocco */
+const JUKE=(()=>{const N={notte:'Notte di Roma',napoli:'Chase Scene in Naples',remix:'Registrazione 21 dic (Remix)'},ORD=['notte','napoli','remix'],url={},a=new Audio();a.preload='auto';let fad=0,vol=0.75,want=false;
+ const enabled=()=>{try{return JSON.parse(localStorage.getItem('pescaracrime-set')||'{}').music!==false}catch(_){return true}};
+ const load=k=>{if(!url[k]){const e=document.getElementById('mus-'+k),b=atob(e.textContent.trim()),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);url[k]=URL.createObjectURL(new Blob([u],{type:'audio/mpeg'}));e.remove()}return url[k]};
+ const J={on:false,cur:null,N,a,load,
+  play(k){clearInterval(fad);want=true;J.on=true;if(J.cur!==k){J.cur=k;a.src=load(k)}a.volume=vol;if(J.enabled()&&!document.hidden)a.play().catch(()=>{});J.label()},
+  stop(ms){want=false;clearInterval(fad);const v=a.volume,t0=performance.now();ms=ms||900;fad=setInterval(()=>{const k=1-(performance.now()-t0)/ms;if(k<=0){clearInterval(fad);a.pause();J.on=false;J.cur=null}else a.volume=v*k},40)},
+  refresh(){if(!want)return;if(J.enabled()&&!document.hidden)a.play().catch(()=>{});else a.pause();J.label()},
+  label(){for(const e of document.querySelectorAll('.trk'))e.textContent=J.cur&&J.enabled()?'♪ '+N[J.cur]:''},enabled};
+ a.addEventListener('ended',()=>{if(want)J.play(ORD[(ORD.indexOf(J.cur)+1)%ORD.length])});
+ document.addEventListener('visibilitychange',()=>J.refresh());return J})();
+/* telefono: schermo intero e orizzontale. Va chiesto dentro un tocco; dove il browser non lo permette resta l'invito a girarlo */
+const COARSE=matchMedia('(pointer:coarse)').matches;
+async function LANDSCAPE(){if(!COARSE)return;const d=document.documentElement;try{if(!document.fullscreenElement&&d.requestFullscreen)await d.requestFullscreen({navigationUI:'hide'})}catch(_){}
+ try{await screen.orientation.lock('landscape')}catch(_){}}
+document.getElementById('rot').addEventListener('click',LANDSCAPE);
+function BOOT(){
+{{GAME}}
+}
+</script>
+<script>{{THREE}}</script>
+{{MUSIC}}
+<script>
+/* primo tocco: parte la musica, poi si costruisce la città */
+(()=>{const sp=document.getElementById('splash'),go=document.getElementById('spGo');JUKE.load('notte');go.textContent='TOCCA PER INIZIARE';let done=false;
+ const start=e=>{if(done)return;if(e.type==='keydown'&&(e.metaKey||e.ctrlKey||e.altKey||e.key==='Tab'||e.key==='Escape'))return;done=true;e.preventDefault();e.stopPropagation();removeEventListener('keydown',start,true);LANDSCAPE();JUKE.play('notte');go.textContent='COSTRUISCO LA CITTÀ';go.style.animation='none';document.getElementById('spL').hidden=false;
+  setTimeout(()=>requestAnimationFrame(()=>setTimeout(()=>{try{BOOT();setTimeout(()=>{sp.style.transition='opacity .6s';sp.style.opacity=0;sp.style.pointerEvents='none';setTimeout(()=>sp.remove(),650)},250)}catch(err){go.textContent='Il gioco non parte su questo browser: '+err.message;throw err}},0)),120)};
+ sp.addEventListener('click',start);addEventListener('keydown',start,true)})();
+</script>
+</body>
+</html>

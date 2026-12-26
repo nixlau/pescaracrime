@@ -1,0 +1,122 @@
+# Pescara Crime · Bibbia di Gioco & Specifica Tecnica (v2.1)
+
+> **Sottotitolo:** *Cronaca Nera Adriatica (1974–1991)*\
+> **Documento di handover per sviluppo su base `atto3.html` (*Dino Volante*)**
+
+---
+
+## 1. Concept, Tono e Direzione Artistica
+
+**Pescara Crime** è uno spin-off crime/action autonomo costruito sopra il motore WebGL/Three.js di `atto3.html`, pensato nello spirito di *GTA 2* / *Chinatown Wars* ma interamente calato nella Pescara tra gli anni '70 e i primi anni '90.
+
+* **Direzione artistica — "Poliziottesco Adriatico":** svolta netta rispetto al look pulito/cartolina di *Dino Volante*.
+  * Cielo e nebbia crepuscolare/notturna blu-ardesia sporco (`0x0d111a`, `FogExp2 0x111520`).
+  * `ACESFilmicToneMapping` con esposizione `0.92`, luce emisferica fredda (`0x6d7f99`) e luce direzionale ambra bassa (`0xffb366`).
+  * Lampioni **ambra/sodio** sui viali; riflessi freddi **ciano/rosso** riservati solo a sirene e insegne al neon.
+  * Leggero *vignetting* fisso ai bordi dello schermo (`#pcVignette`).
+  * HUD in stile *bollettino della Questura / cronaca nera anni '70–'80* (zero stelline `★`).
+* **Satira e legal-safe:** fatti e luoghi storici (Mondiali di Spagna 1982, Domenica di Austerity, lavori del viadotto FS 1988, Rancitelli, San Donato, Zanni, Ospedale Santo Spirito) fanno da cornice autentica; nomi, volti, batterie e singoli colpi sono completamente romanzati con ironia cinica abruzzese.
+
+---
+
+## 2. Mappa Reale Espansa (`136×233`, `OX=64, OZ=38`, `TS=17`)
+
+La griglia originale di `atto3.html` (`72×195`) viene estesa verso **Nord** e **Ovest/Sud-Ovest** usando offset fissi `OX = 64`, `OZ = 38` (`W = 136`, `H = 233`). Con `TS = Math.min(24, Math.floor(4096 / Math.max(W, H))) = 17 px/tile`, il canvas del suolo resta `2312×3961 px`, dentro il limite WebGL di `4096 px`.
+
+| Quartiere / Nodo | Coordinate (`x, z`) | Fazione / Controllo | Ruolo di Gameplay & Landmark |
+| :--- | :--- | :--- | :--- |
+| **Ospedale Santo Spirito** | `x=47..66, z=62..86` (edificio `50..62, 66..77`) | Civile / Servizi | A **ovest di Pescara Centrale**, lungo **Via Fonte Romana**. Respawn quando vai **KO** (`hp=0`) e punto dove rubare l'**Ambulanza** (sirena anti-blocco). |
+| **Quartiere Zanni** | `x=8..112, z=4..49` | Indipendenti / Officine | A nord di Viale Bovio. **Autosilo Zanni** (`87,26`) per gestire i 19 modelli auto, **Targa & Vernice Nord** (`35,20`), **Officina Lo Zio** (`54,20`) per armi/giubbotto. |
+| **Colli / Raccordo Nord** | `x=4..46, z=50..137` | Neutrale | Raccordo ovest, **Deposito Colli / Radio Libera** (`24,114`), strade veloci di aggiramento. |
+| **Asse Attrezzato** | `z=148..150` (`x=0..99`) | Arteria veloce | Riva sud del fiume Pescara, percorribile dal Centro fino al **Casello A25 · Direzione Roma** (`3,149`) e al **Terminal Voli** (`16,151`). |
+| **Rancitelli · Via Tavo** | `x=4..37, z=152..212` | Batteria del Ferro | **Ferro di Cavallo** a **U** (`14..28, 162..174`) con corte interna **solo pedonale/stretta** (`17..25, 162..171`): le volanti si incastrano fuori, ci passa solo la **Vespa PX 125**. |
+| **San Donato** | `x=38..63, z=152..220` | Clan di San Donato | Sull'asse di **Via Tiburtina Valeria**, tra Rancitelli e Portanuova/Stadio. **Bar Totocalcio** (`44,174`), **Targa & Vernice Sud** (`54,184`), **Sarteria Blindata** (`42,193`). |
+| **Centro / Corso / Porto** | `x=64..135, z=38..232` | Questura / "Pescara per bene" | Mappa storica di `atto3.html` traslata di `(64,38)`: Stazione Centrale, Questura, Bisca sul lungofiume, Porto Canale, Stadio e Pineta. |
+
+---
+
+## 3. Sistema "Calore" — 5 Lampeggianti della Gazzella (NO Stelline)
+
+Al posto delle classiche stelline `★`, l'HUD mostra **5 lampeggianti a goccia rosso/blu** pulsanti con la didascalia progressiva della Questura:
+
+| Livello | Didascalia HUD | Risposta Forze dell'Ordine |
+| :---: | :--- | :--- |
+| **0** | `NESSUNA SEGNALAZIONE` | Traffico civile e batterie rivali nei cortili. |
+| **1** | `SOTTO TIRO` | 1 **Alfa "Pantera" 113** (Polizia). |
+| **2** | `FERMATE I PONTI` | 2 **Pantere 113** che stringono sui ponti del fiume Pescara. |
+| **3** | `BLOCCO STRADALE` | 1 **Pantera 113** + 2 **Gazzelle (Carabinieri)** che aprono il fuoco. |
+| **4** | `CACCIA ALL'UOMO` | 2 **Gazzelle CC** + **Furgone Blindato / Guardia di Finanza** (si attiva più in fretta se hai `>= 50.000.000 L.` in contanti o rubi un portavalori). |
+| **5** | `CODICE ROSSO` | Assedio totale sui ponti e sull'Asse Attrezzato. |
+
+---
+
+## 4. Parco Veicoli Differenziato — 19 Modelli Distinti
+
+Ogni veicolo in `TRAF`, `PARKED` e `POLICE` ha forma 3D procedurale dedicata, dimensioni/collisioni reali, fisica distinta (`vmax`, `acc`, `brake`, `turn`, `grip`, `mass`, `ramDmg`), `hp` con danni progressivi (fumo `<50%`, fiamme `<25%`, esplosione), palette di fabbrica, audio motore Web Audio dedicato e sagoma OutRun 2D. I modelli rispettano anche l'anno di uscita (`minYear`).
+
+| Categoria | Modelli (`id`) | Note Tattiche / Uniche |
+| :--- | :--- | :--- |
+| **Utilitarie** | `fiat500` (1972), `fiat127` (1972), `a112` (1974), `golfgti` (1976) | Agili nei vicoli; A112 e Golf GTI perfette per scatti brevi in periferia. |
+| **Berline** | `giulia` (1972), `alfetta` (1974), `fiat131` (1975), `bmw320` (1977), `mercedes` (1976), `alfa75` (1985+) | Equilibrio tra fuga, massa e resistenza ai colpi; Mercedes 280E ottima per speronare. |
+| **Sportive** | `ferrari308` (1976), `countach` (1982+), `deltahf` (1986+) | Top speed sull'Asse Attrezzato; Delta HF Integrale ha il grip più alto (`13.8`). |
+| **Furgoni** | `fiat238` (1972), `portavalori` (1976) | Arieti pesanti per sfondare blocchi stradali (`hp` 220–320, `ramDmg` fino a `2.6`). |
+| **Emergenza** | `pantera` (Polizia 113), `gazzella` (Carabinieri), `ambulanza` (S. Spirito) | Dotate di sirena/lampeggianti; aprono i blocchi dell'Austerity e attirano calore se rubate. |
+| **Due ruote** | `vespa` (Piaggio Vespa PX 125, 1977) | Unico mezzo con `narrowAccess: true`: entra nella corte interna pedonale del **Ferro di Cavallo**. |
+
+---
+
+## 5. Movimento, Arsenale & IA Stradale
+
+* **Movimento continuo a piedi (360°):** sostituisce lo scatto a caselle di `atto3.html` con coordinate continue `(P.fx, P.fz)`, collisione circolare (`r=0.28`) contro `HDX.world.bid` e sprint (`Shift`).
+* **Arsenale (4 slot):**
+  1. `mani` — **Cric / Mani** (silenzioso, `dmg: 26`, `range: 1.7`, no drive-by).
+  2. `pist` — **Pistola 9mm** (`dmg: 28`, `range: 14`, `cd: 0.28`, drive-by attivo).
+  3. `lup` — **Doppietta** da caccia; la porta solo Vincenzo, si compra dallo Zio (`dmg: 20×5` pallini, `range: 7.8`, `cd: 0.85`, letale nei cortili).
+  4. `mitra` — **Mitra** (`dmg: 16`, `range: 12`, `cd: 0.11`, drive-by attivo).
+* **Mira:** mouse 360° su piano `y=0` su PC (`Raycaster`), auto-lock sul nemico ostile più vicino entro cono/LOS su touch (`#bFire`, `#bWep`).
+* **Feedback & IA:** pool fisso di `48` proiettili, singolo `PointLight` riciclato per muzzle flash, screen-shake, NPC con stati `idle / alert / combat / flee` e Line-of-Sight su griglia.
+
+---
+
+## 6. Colonna Sonora Gangsta/Dark Anni '70–'80 & Satira
+
+* **5 tracce Web Audio originali** (zero musichette allegre, neutralizzano `TRK` di `atto3.html` rispettando `musicOn` e `SET.mv`):
+  1. `poliziottesco74` (114 BPM, funk-noir in Dm) — giorno in Centro.
+  2. `ferro78` (92 BPM, beat pesante in Cm) — Rancitelli, San Donato, Zanni.
+  3. `asse84` (118 BPM, dark synthwave anni '80 in Am) — guida notturna / Asse Attrezzato.
+  4. `questura` (138 BPM, tensione in Fm Frigio) — Wanted `>= 3` o sparatoria attiva.
+  5. `londraNoir` (84 BPM, noir piovoso in Em) — notte fonda / Soho.
+* **Eventi d'epoca & satira:**
+  * **Notte dei Mondiali 1982 (11 luglio):** caroselli di clacson, euforia in centro, calore della polizia ridotto del `-50%`.
+  * **Domenica di Austerity:** targhe alterne (`pari` / `dispari`) sui ponti del fiume Pescara; risolvibile passando ai garage *Targa & Vernice* o rubando un'Ambulanza.
+  * **Radio Pescara Cronaca Nera:** bollettini surreali su gettoni SIP, Totocalcio di San Donato, lavori eterni del viadotto e televendite notturne.
+
+---
+
+## 7. Zone-Colpo Compatte (Roma · Milano · Londra)
+
+Per non appesantire la mappa principale con città intere, ogni trasferta fuori Pescara carica **un solo isolato 3D ultraleggero (\~28×28 o 32×28)** in una `THREE.Scene` separata (con `dispose()` pulito all'uscita):
+
+* **Roma (`casello_roma` -> A25):** *Autorimessa Tiburtina* — piazzale recintato, caveau ricettatore (`45.000.000 L.`), fuga su `alfetta`.
+* **Milano (`aeroporto`):** *Quadrilatero Blindato* — galleria in marmo scuro, colonne, studio del notaio (`65.000.000 L.`), fuga su `mercedes`.
+* **Londra (`aeroporto`):** *Soho Backroom* — vicolo bagnato con pioggia particellare e nebbia fitta (`80.000.000 L.`), fuga su `bmw320`.
+
+---
+
+## 8. Cronologia & Arco Narrativo (1982–1991)
+
+1. **Atto I · "Italia Campione" (Luglio 1982, Zanni & San Donato):** copertura dei caroselli per la finale di Spagna '82, primo colpo di periferia e fuga verso l'Autosilo di Zanni.
+2. **Atto II · "Il Ferro di Cavallo" (1984, Rancitelli):** ingresso nella batteria di Via Tavo, sparatorie nella corte interna a U, taglio in Vespa PX 125.
+3. **Atto III · "Soldi di Velluto" (1986, Centro, Ospedale & Roma):** recupero all'Ospedale Santo Spirito a ovest della stazione, riciclaggio alla bisca e prima trasferta sull'Asse Attrezzato verso Roma.
+4. **Atto IV · "Il Viadotto" (1988, La Spaccatura):** scatta il cambio urbanistico (`aggiorna1988()`), spariscono i passaggi a livello a raso e si aprono i colpi a Milano e Londra.
+5. **Atto V · "L'Ultimo Semaforo" (1991, Resa dei Conti):** assedio sui ponti del Pescara in *Codice Rosso* con 3 finali basati sul Rispetto di quartiere (*Re della Costa*, *Patto di Sangue*, *Fuga dal Molo*).
+
+---
+
+## 9. Aggiornamenti decisi in corso d'opera
+
+* È un gioco a sé: non una patch di `atto3.html`. Dino Volante compare solo come bersaglio dell'Atto I.
+* L'arma `lup` si chiama **Doppietta**: "lupara" è siciliano e i banditi pescaresi girano con pistola e mitra.
+* Sul telefono si gioca solo in orizzontale.
+* La sopraelevata dell'Asse Attrezzato c'è già nel 1982.
+* Nuovo personaggio per gli Atti II-V: vedi `personaggio-gettone.md`.

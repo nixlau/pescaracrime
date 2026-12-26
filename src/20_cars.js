@@ -1,0 +1,154 @@
+const geoCache=new Map();
+/* ===================== le 20 auto: catalogo e modelli 3D ===================== */
+/* catalogo dei 19 modelli: dal file pescara_crime_patch-v2_1.js (nome della Ferrari corretto per il 1982) */
+const MODELS = {
+    fiat500: { id: 'fiat500', n: 'Fiat 500 R', cls: 'utilitaria', body: 'micro', minYear: 1972, w: 0.72, l: 1.28, h: 0.62, roofH: 0.44, wheelR: 0.12, vmax: 13.5, acc: 11.5, brake: 20, turn: 3.6, grip: 11.0, mass: 0.55, hp: 75, driveBy: true, narrowAccess: false, siren: null, roofCanvas: true, colors: ['#e03a2f', '#f4f1ea', '#ffd166', '#8ecae6', '#588157'], eng: { wave: 'square', base: 42, harm: 21, mult: 5.5, cut: 360, vol: 0.032, gears: 4 }, rear: '500', ramDmg: 0.5, cost: 600000 },
+    fiat127: { id: 'fiat127', n: 'Fiat 127 Special', cls: 'utilitaria', body: 'hatch', minYear: 1972, w: 0.85, l: 1.56, h: 0.64, roofH: 0.42, wheelR: 0.13, vmax: 16.0, acc: 14.5, brake: 23, turn: 3.3, grip: 10.5, mass: 0.75, hp: 95, driveBy: true, narrowAccess: false, siren: null, colors: ['#d97706', '#2a9d8f', '#f1ece1', '#b91c1c', '#457b9d'], eng: { wave: 'sawtooth', base: 40, harm: 20, mult: 6.4, cut: 420, vol: 0.030, gears: 4 }, rear: 'hatch', ramDmg: 0.7, cost: 1200000 },
+    a112: { id: 'a112', n: 'Autobianchi A112 Abarth', cls: 'utilitaria', body: 'hatch', minYear: 1974, w: 0.84, l: 1.48, h: 0.60, roofH: 0.40, wheelR: 0.13, vmax: 18.2, acc: 17.8, brake: 25, turn: 3.65, grip: 8.8, mass: 0.72, hp: 92, driveBy: true, narrowAccess: false, siren: null, hoodBlack: true, stripe: '#d62828', colors: ['#c1121f', '#e9c46a', '#f4f1ea', '#2b2d42'], eng: { wave: 'sawtooth', base: 48, harm: 24, mult: 7.4, cut: 580, vol: 0.038, gears: 5 }, rear: 'abarth', ramDmg: 0.7, cost: 2400000 },
+    golfgti: { id: 'golfgti', n: 'VW Golf GTI Mk1', cls: 'utilitaria', body: 'hatch', minYear: 1976, w: 0.90, l: 1.66, h: 0.62, roofH: 0.42, wheelR: 0.14, vmax: 19.6, acc: 18.5, brake: 26, turn: 3.4, grip: 11.2, mass: 0.88, hp: 115, driveBy: true, narrowAccess: false, siren: null, grilleRed: true, stripe: '#111111', colors: ['#1a1a1d', '#d62828', '#f4f1ea', '#adb5bd'], eng: { wave: 'sawtooth', base: 44, harm: 22, mult: 7.0, cut: 520, vol: 0.036, gears: 5 }, rear: 'hatch', ramDmg: 0.85, cost: 3200000 },
+    giulia: { id: 'giulia', n: 'Alfa Romeo Giulia Super', cls: 'berlina', body: 'sedan', minYear: 1972, w: 0.93, l: 1.84, h: 0.64, roofH: 0.42, wheelR: 0.14, quadHead: true, scudetto: true, vmax: 19.8, acc: 17.5, brake: 24, turn: 3.1, grip: 9.2, mass: 1.05, hp: 130, driveBy: true, narrowAccess: false, siren: null, chromeBump: true, colors: ['#8b1e24', '#354f52', '#d4a373', '#f4f1ea', '#1d3557'], eng: { wave: 'sawtooth', base: 45, harm: 90, mult: 7.6, cut: 620, vol: 0.042, gears: 5 }, rear: 'sedan', ramDmg: 1.0, cost: 4000000 },
+    alfetta: { id: 'alfetta', n: 'Alfa Romeo Alfetta 2.0', cls: 'berlina', body: 'sedan', minYear: 1974, w: 0.96, l: 1.96, h: 0.60, roofH: 0.40, wheelR: 0.145, quadHead: true, scudetto: true, fastTrunk: true, vmax: 21.0, acc: 18.8, brake: 26, turn: 3.05, grip: 9.8, mass: 1.15, hp: 145, driveBy: true, narrowAccess: false, siren: null, chromeBump: true, colors: ['#1e293b', '#6b1d24', '#cbd5e1', '#3f6212', '#d9cbb3'], eng: { wave: 'sawtooth', base: 46, harm: 92, mult: 8.0, cut: 680, vol: 0.044, gears: 5 }, rear: 'sedan', ramDmg: 1.15, cost: 5200000 },
+    fiat131: { id: 'fiat131', n: 'Fiat 131 Mirafiori', cls: 'berlina', body: 'sedan', minYear: 1975, w: 0.94, l: 1.88, h: 0.64, roofH: 0.43, wheelR: 0.14, vmax: 18.4, acc: 16.0, brake: 22, turn: 2.95, grip: 9.5, mass: 1.08, hp: 140, driveBy: true, narrowAccess: false, siren: null, colors: ['#c9a227', '#264653', '#8d5524', '#d8d2c5', '#4a5568'], eng: { wave: 'sawtooth', base: 39, harm: 78, mult: 6.8, cut: 480, vol: 0.035, gears: 5 }, rear: 'sedan', ramDmg: 1.05, cost: 3400000 },
+    bmw320: { id: 'bmw320', n: 'BMW 320i', cls: 'berlina', body: 'sedan', minYear: 1977, w: 0.95, l: 1.90, h: 0.61, roofH: 0.40, wheelR: 0.145, quadHead: true, kidney: true, sharkNose: true, vmax: 21.4, acc: 19.2, brake: 27, turn: 3.15, grip: 8.4, mass: 1.12, hp: 138, driveBy: true, narrowAccess: false, siren: null, chromeBump: true, colors: ['#1e3a5f', '#2f3e46', '#e5e7eb', '#9b2226', '#111827'], eng: { wave: 'sawtooth', base: 52, harm: 78, mult: 8.2, cut: 740, vol: 0.042, gears: 5 }, rear: 'bmw', ramDmg: 1.1, cost: 6800000 },
+    mercedes: { id: 'mercedes', n: 'Mercedes-Benz 280E (W123)', cls: 'berlina', body: 'sedan', minYear: 1976, w: 1.06, l: 2.18, h: 0.66, roofH: 0.45, wheelR: 0.15, heavyGrille: true, chromeBump: true, vmax: 20.6, acc: 16.5, brake: 24, turn: 2.6, grip: 11.4, mass: 1.65, hp: 205, driveBy: true, narrowAccess: false, siren: null, colors: ['#1f2933', '#334155', '#d6d3d1', '#264653', '#5c4033'], eng: { wave: 'triangle', base: 34, harm: 68, mult: 6.0, cut: 420, vol: 0.040, gears: 4 }, rear: 'sedan', ramDmg: 1.55, cost: 9500000 },
+    alfa75: { id: 'alfa75', n: 'Alfa Romeo 75 Turbo', cls: 'berlina', body: 'sedan', minYear: 1985, w: 0.96, l: 1.94, h: 0.60, roofH: 0.40, wheelR: 0.145, scudetto: true, spoilerLip: true, sideClad: true, vmax: 22.8, acc: 21.0, brake: 28, turn: 3.18, grip: 9.0, mass: 1.16, hp: 145, driveBy: true, narrowAccess: false, siren: null, colors: ['#b91c1c', '#18181b', '#d4d4d8', '#334155'], eng: { wave: 'sawtooth', base: 50, harm: 100, mult: 8.8, cut: 780, vol: 0.045, gears: 5 }, rear: 'sedan', ramDmg: 1.15, cost: 8200000 },
+    ferrari308: { id: 'ferrari308', n: 'Ferrari 308 GTB', cls: 'sportiva', body: 'wedge', minYear: 1976, w: 1.08, l: 2.00, h: 0.46, roofH: 0.30, wheelR: 0.155, strakes: true, louvers: true, quadTail: true, vmax: 25.0, acc: 23.0, brake: 31, turn: 3.35, grip: 10.6, mass: 1.18, hp: 120, driveBy: true, narrowAccess: false, siren: null, colors: ['#d10000', '#f4f1ea', '#111111', '#ffd166'], eng: { wave: 'sawtooth', base: 64, harm: 128, mult: 10.5, cut: 1100, vol: 0.048, gears: 5 }, rear: 'ferrari', ramDmg: 1.0, cost: 28000000 },
+    countach: { id: 'countach', n: 'Lamborghini Countach LP500', cls: 'sportiva', body: 'wedge', minYear: 1982, w: 1.14, l: 2.04, h: 0.42, roofH: 0.27, wheelR: 0.16, rearWing: true, louvers: true, quadTail: true, vmax: 26.8, acc: 24.5, brake: 32, turn: 3.25, grip: 8.2, mass: 1.24, hp: 115, driveBy: true, narrowAccess: false, siren: null, colors: ['#f4f1ea', '#e63946', '#f59e0b', '#0f172a'], eng: { wave: 'sawtooth', base: 68, harm: 136, mult: 11.4, cut: 1250, vol: 0.052, gears: 5 }, rear: 'ferrari', ramDmg: 1.1, cost: 36000000 },
+    deltahf: { id: 'deltahf', n: 'Lancia Delta HF Integrale', cls: 'sportiva', body: 'hatch', minYear: 1986, w: 0.98, l: 1.78, h: 0.60, roofH: 0.39, wheelR: 0.145, quadHead: true, flaredArch: true, hoodVents: true, rearWing: true, stripe: '#0057b8', vmax: 23.6, acc: 23.8, brake: 30, turn: 3.7, grip: 13.8, mass: 1.06, hp: 138, driveBy: true, narrowAccess: false, siren: null, colors: ['#b91c1c', '#f8fafc', '#facc15', '#18181b'], eng: { wave: 'sawtooth', base: 54, harm: 108, mult: 9.2, cut: 860, vol: 0.046, gears: 5 }, rear: 'abarth', ramDmg: 1.1, cost: 16500000 },
+    fiat238: { id: 'fiat238', n: 'Fiat 238 / Iveco Trasporti', cls: 'furgone', body: 'van', minYear: 1972, w: 1.08, l: 2.22, h: 1.06, roofH: 0.0, wheelR: 0.15, vmax: 14.8, acc: 11.2, brake: 19, turn: 2.35, grip: 10.0, mass: 1.95, hp: 220, driveBy: true, narrowAccess: false, siren: null, colors: ['#e5e7eb', '#3b82f6', '#d97706', '#6b7280', '#4d7c0f'], eng: { wave: 'triangle', base: 29, harm: 58, mult: 5.0, cut: 310, vol: 0.045, gears: 4 }, rear: 'van', ramDmg: 1.8, cost: 4500000 },
+    portavalori: { id: 'portavalori', n: 'Furgone Portavalori Blindato', cls: 'furgone', body: 'armored', minYear: 1976, w: 1.16, l: 2.40, h: 1.16, roofH: 0.0, wheelR: 0.165, bullbar: true, stripe: '#f59e0b', vmax: 15.2, acc: 10.8, brake: 20, turn: 2.15, grip: 10.5, mass: 2.85, hp: 320, driveBy: true, narrowAccess: false, siren: 'amber', colors: ['#374151', '#1e3a5f', '#4b5563'], eng: { wave: 'sawtooth', base: 26, harm: 52, mult: 4.5, cut: 280, vol: 0.052, gears: 4 }, rear: 'van', ramDmg: 2.6, cost: 14000000 },
+    pantera: { id: 'pantera', n: 'Alfa "Pantera" 113 (Polizia)', cls: 'volante', body: 'police', minYear: 1972, w: 0.96, l: 1.92, h: 0.62, roofH: 0.41, wheelR: 0.145, quadHead: true, scudetto: true, roofStripe: '#f8fafc', stripe: '#f8fafc', siren: 'police', vmax: 22.0, acc: 20.0, brake: 28, turn: 3.15, grip: 10.2, mass: 1.24, hp: 165, driveBy: true, narrowAccess: false, colors: ['#1a66a8'], eng: { wave: 'sawtooth', base: 49, harm: 98, mult: 8.4, cut: 710, vol: 0.044, gears: 5 }, rear: 'sedan', ramDmg: 1.25, cost: null },
+    gazzella: { id: 'gazzella', n: 'Alfetta "Gazzella" (Carabinieri)', cls: 'volante', body: 'police', minYear: 1975, w: 0.96, l: 1.96, h: 0.60, roofH: 0.40, wheelR: 0.145, quadHead: true, scudetto: true, roofStripe: '#f8fafc', stripe: '#dc2626', siren: 'police', vmax: 23.0, acc: 21.0, brake: 29, turn: 3.2, grip: 10.4, mass: 1.28, hp: 180, driveBy: true, narrowAccess: false, colors: ['#101e36'], eng: { wave: 'sawtooth', base: 51, harm: 102, mult: 8.7, cut: 760, vol: 0.046, gears: 5 }, rear: 'sedan', ramDmg: 1.35, cost: null },
+    ambulanza: { id: 'ambulanza', n: 'Ambulanza Santo Spirito', cls: 'ambulanza', body: 'ambulance', minYear: 1974, w: 1.12, l: 2.30, h: 1.14, roofH: 0.0, wheelR: 0.155, stripe: '#dc2626', siren: 'ambulance', vmax: 19.6, acc: 16.5, brake: 24, turn: 2.5, grip: 10.4, mass: 1.90, hp: 210, driveBy: true, narrowAccess: false, colors: ['#f8fafc'], eng: { wave: 'sawtooth', base: 33, harm: 66, mult: 5.8, cut: 400, vol: 0.043, gears: 4 }, rear: 'van', ramDmg: 1.7, cost: null },
+    vespa: { id: 'vespa', n: 'Piaggio Vespa PX 125', cls: 'moto', body: 'moto', minYear: 1977, w: 0.44, l: 1.06, h: 0.56, roofH: 0.0, wheelR: 0.11, vmax: 16.2, acc: 18.0, brake: 24, turn: 4.35, grip: 13.5, mass: 0.25, hp: 60, driveBy: true, narrowAccess: true, siren: null, colors: ['#1d4ed8', '#f4f1ea', '#dc2626', '#16a34a', '#e5e7eb'], eng: { wave: 'square', base: 72, harm: 144, mult: 9.0, cut: 950, vol: 0.028, gears: 4 }, rear: 'moto', ramDmg: 0.25, cost: 950000 }
+  };
+MODELS.spider={id:'spider',n:'Alfa Romeo Spider',cls:'sportiva',body:'roadster',minYear:1966,w:0.9,l:1.8,h:0.5,roofH:0,wheelR:0.14,scudetto:true,spoilerLip:true,
+ vmax:20.5,acc:18.5,brake:25,turn:3.45,grip:10.4,mass:0.95,hp:110,driveBy:true,narrowAccess:false,siren:null,colors:['#b3121e','#f4f1ea','#111111','#1d3557'],
+ eng:{wave:'sawtooth',base:47,harm:94,mult:8.2,cut:760,vol:0.044,gears:5},rear:'sedan',ramDmg:0.9,cost:5500000};
+
+const spec=id=>MODELS[id]||MODELS.fiat127;
+const YEAR=1982;
+const noUV=g=>{if(g.attributes.uv)g.deleteAttribute('uv');return g};
+const mtx=(x,y,z,rx,ry,rz,sx,sy,sz)=>new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(rx||0,ry||0,rz||0)),new THREE.Vector3(sx||1,sy||sx||1,sz||sx||1));
+function pod(w,l,r,h,bev,seg){const bv=Math.min(bev||0.02,h*0.45,w*0.3),ww=w-2*bv,ll=l-2*bv,rr=Math.min(r,ww/2-0.001,ll/2-0.001),s=new THREE.Shape();
+ s.moveTo(-ww/2+rr,-ll/2);s.lineTo(ww/2-rr,-ll/2);s.quadraticCurveTo(ww/2,-ll/2,ww/2,-ll/2+rr);s.lineTo(ww/2,ll/2-rr);s.quadraticCurveTo(ww/2,ll/2,ww/2-rr,ll/2);s.lineTo(-ww/2+rr,ll/2);s.quadraticCurveTo(-ww/2,ll/2,-ww/2,ll/2-rr);s.lineTo(-ww/2,-ll/2+rr);s.quadraticCurveTo(-ww/2,-ll/2,-ww/2+rr,-ll/2);
+ const g=new THREE.ExtrudeGeometry(s,{depth:Math.max(0.001,h-2*bv),bevelEnabled:bv>0.002,bevelSize:bv,bevelThickness:bv,bevelSegments:seg||2,curveSegments:4});g.rotateX(-Math.PI/2);g.translate(0,bv,0);return noUV(g)}
+const smooth=g=>{g.computeVertexNormals();return g};
+function taper(g,h,kx,kz,zc){const p=g.attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i),t=clamp(y/h,0,1);p.setX(i,p.getX(i)*(1-kx*t));p.setZ(i,zc+(p.getZ(i)-zc)*(1-kz*t))}p.needsUpdate=true;return g}
+function mergeC(parts,withColor){const list=[];for(const[g0,m,c]of parts){let g=g0.clone();if(m)g.applyMatrix4(m);if(g.index)g=g.toNonIndexed();if(!g.attributes.normal)g.computeVertexNormals();
+  if(withColor){const n=g.attributes.position.count,a=new Float32Array(n*3),cc=c||new THREE.Color(1,1,1);for(let i=0;i<n;i++){a[i*3]=cc.r;a[i*3+1]=cc.g;a[i*3+2]=cc.b}g.setAttribute('color',new THREE.BufferAttribute(a,3))}
+  list.push(g)}const out=merge(list);if(!withColor)out.deleteAttribute('color');return out}
+
+function buildGeo(id){let G=geoCache.get(id);if(G)return G;
+ const s=spec(id),w=s.w,d=s.l,wr=s.wheelR,lift=wr*0.55,C=h=>col(h);
+ const B=(bw,bh,bd,x,y,z,rx,ry,rz)=>[noUV(new THREE.BoxGeometry(bw,bh,bd)),mtx(x,y,z,rx||0,ry||0,rz||0)];
+ const paint=[],glass=[],chrome=[],dark=[],head=[],tail=[],roof=[];
+ const dk=(part,col)=>{part.push(C(col));dark.push(part)};
+ const wheels=(wx,zs,tw)=>{const tire=noUV(new THREE.CylinderGeometry(wr,wr,tw,14)),hub=noUV(new THREE.CylinderGeometry(wr*0.55,wr*0.55,tw+0.006,10));
+  for(const sx of(wx?[-1,1]:[0]))for(const sz of zs){const m=mtx(sx*wx,wr,sz,0,0,Math.PI/2);dark.push([tire,m,C('#141414')]);chrome.push([hub,m])}};
+ const lampF=(x,y,z,r)=>head.push([noUV(new THREE.SphereGeometry(r,10,8)),mtx(x,y,z,0,0,0,1,1,0.55)]);
+ const lampR=(x,y,z,bw,bh)=>tail.push(B(bw,bh,0.03,x,y,z));
+ const b=s.body;
+ if(b==='moto'){
+  wheels(0,[-d*0.34,d*0.33],0.08);
+  paint.push(B(w*0.42,0.06,d*0.5,0,wr+0.03,0.02));
+  paint.push(B(w*0.7,0.42,0.07,0,wr+0.25,-d*0.24,-0.18));
+  {const g=smooth(pod(w*0.74,d*0.42,0.14,0.27,0.06,3));g.translate(0,wr+0.05,d*0.2);paint.push([g,null])}
+  paint.push(B(w*0.22,0.1,d*0.2,0,wr+0.08,-d*0.36));
+  paint.push(B(w*0.95,0.05,0.07,0,wr+0.53,-d*0.27));
+  paint.push(B(0.05,0.26,0.05,0,wr+0.39,-d*0.27));
+  dk(B(w*0.48,0.08,d*0.34,0,wr+0.35,d*0.13),'#1b1b1b');
+  lampF(0,wr+0.54,-d*0.31,0.06);lampR(0,wr+0.29,d*0.43,0.1,0.06);
+ }else if(b==='van'||b==='armored'||b==='ambulance'){
+  const hv=s.h;
+  wheels(w*0.44,[-d*0.31,d*0.3],0.13*w);
+  {const g=smooth(pod(w*0.98,d*0.98,0.1*w,hv*0.9,0.045*w,3));g.translate(0,lift,0);paint.push([g,null])}
+  glass.push(B(w*0.86,hv*0.3,0.03,0,lift+hv*0.64,-d*0.492));
+  for(const sx of[-1,1])glass.push(B(0.02,hv*0.26,d*0.17,sx*w*0.492,lift+hv*0.65,-d*0.37));
+  dk(B(w*0.9,lift*1.1,d*0.82,0,lift*0.55,0),'#1c1c1c');
+  for(const sz of[-1,1])dk(B(w*1.0,0.09,0.07,0,lift+0.07,sz*d*0.49),b==='armored'&&sz<0?'#111111':'#2a2a2a');
+  for(const sx of[-1,1]){head.push(B(0.15,0.09,0.03,sx*w*0.32,lift+hv*0.24,-d*0.493));lampR(sx*w*0.4,lift+hv*0.25,d*0.493,0.1,0.17)}
+  dk(B(w*0.5,0.08,0.02,0,lift+hv*0.12,-d*0.494),'#121212');
+  if(b==='van'){for(const sx of[-1,1])dk(B(0.012,hv*0.62,0.012,sx*w*0.493,lift+hv*0.45,-d*0.04),'#2b2b2b')}
+  if(b==='armored'){dk(B(w*1.01,0.09,d*0.7,0,lift+hv*0.46,d*0.1),s.stripe||'#f59e0b');
+   for(const sx of[-1,1])dk(B(0.012,0.05,d*0.24,sx*w*0.494,lift+hv*0.7,d*0.12),'#0b0b0b');
+   for(const xx of[-0.36,-0.12,0.12,0.36])dk(B(0.04,0.22,0.05,xx*w,lift+0.2,-d*0.53),'#111111');
+   dk(B(w*0.92,0.04,0.05,0,lift+0.3,-d*0.53),'#111111')}
+  if(b==='ambulance'){dk(B(w*1.01,0.08,d*0.97,0,lift+hv*0.42,0),'#dc2626');
+   dk(B(0.42,0.02,0.12,0,lift+hv*0.9+0.005,d*0.1),'#dc2626');dk(B(0.12,0.02,0.42,0,lift+hv*0.9+0.005,d*0.1),'#dc2626')}
+ }else if(b==='roadster'){
+  const hb=s.h*0.62;wheels(w*0.43,[-d*0.31,d*0.31],0.12*w);
+  {const g=smooth(pod(w*0.98,d*0.98,0.32*w,hb,0.08*w,4));g.translate(0,lift,0);paint.push([g,null])}
+  glass.push(B(w*0.8,0.16,0.03,0,lift+hb+0.07,-d*0.12,-0.55));
+  dk(B(w*0.74,0.03,d*0.3,0,lift+hb-0.005,d*0.05),'#2a1d16');for(const sx of[-1,1])dk(B(w*0.3,0.14,0.12,sx*w*0.18,lift+hb+0.04,d*0.12),'#3a2a1f');
+  dk(B(w*0.78,0.07,d*0.12,0,lift+hb+0.02,d*0.27),'#141414');dk(B(w*0.86,lift*1.1,d*0.8,0,lift*0.55,0),'#1c1c1c');
+  for(const sz of[-1,1])chrome.push([smooth(pod(w*0.94,0.05*w,0.02*w,0.06*w,0.02*w,2)),mtx(0,lift+hb*0.22,sz*d*0.49)]);
+  lampF(-w*0.3,lift+hb*0.62,-d*0.486,0.075*w);lampF(w*0.3,lift+hb*0.62,-d*0.486,0.075*w);for(const sx of[-1,1])lampR(sx*w*0.33,lift+hb*0.62,d*0.489,0.12*w,0.07*w);
+  if(s.scudetto)chrome.push(B(0.075*w,0.075*w,0.025,0,lift+hb*0.47,-d*0.5,0,0,Math.PI/4));if(s.spoilerLip)dk(B(w*0.9,0.04,0.06,0,lift+hb+0.01,d*0.47),'#141414');
+ }else{
+  const TY={micro:{k:0.5,r:0.42,bev:0.11,cab:[0.82,0.5,0.07],tk:[0.18,0.2]},hatch:{k:0.52,r:0.3,bev:0.09,cab:[0.84,0.55,0.15],tk:[0.12,0.1]},
+   sedan:{k:0.52,r:0.24,bev:0.08,cab:[0.8,0.42,0.03],tk:[0.15,0.25]},police:{k:0.52,r:0.24,bev:0.08,cab:[0.8,0.42,0.03],tk:[0.15,0.25]},
+   wedge:{k:0.6,r:0.3,bev:0.07,cab:[0.7,0.34,-0.01],tk:[0.24,0.38]}}[b]||{k:0.52,r:0.24,bev:0.08,cab:[0.8,0.42,0.03],tk:[0.15,0.25]};
+  const hb=s.h*TY.k,hc=s.roofH*(b==='wedge'?0.78:0.66);
+  wheels(w*0.43,[-d*0.31,d*0.31],0.12*w);
+  {const g=smooth(pod(w*0.98,d*0.98,TY.r*w,hb,TY.bev*w,4));g.translate(0,lift,0);paint.push([g,null])}
+  const cw=TY.cab[0]*w,cl=TY.cab[1]*d,cz=TY.cab[2]*d;
+  {const g=smooth(taper(pod(cw,cl,TY.r*w*0.6,hc,0.035*w,2),hc,TY.tk[0],TY.tk[1],0));g.translate(0,lift+hb-0.01,cz);glass.push([g,null])}
+  {const rw=cw*(1-TY.tk[0])*0.94,rl=cl*(1-TY.tk[1])*0.9,g=smooth(pod(rw,rl,TY.r*w*0.45,0.03*w,0.012*w,2));g.translate(0,lift+hb+hc-0.025*w,cz);
+   if(s.roofCanvas)dark.push([g,null,C('#2a2520')]);else if(s.roofStripe)roof.push([g,null]);else paint.push([g,null])}
+  dk(B(w*0.86,lift*1.1,d*0.8,0,lift*0.55,0),'#1c1c1c');
+  const bump=s.chromeBump?chrome:null;
+  for(const sz of[-1,1]){const p=[smooth(pod(w*0.94,0.05*w,0.02*w,0.06*w,0.02*w,2)),mtx(0,lift+hb*0.22,sz*d*0.49)];if(bump)bump.push(p);else dk(p,'#1d1d1d')}
+  const ly=lift+hb*(b==='wedge'?0.55:0.62),fz=-d*0.486;
+  if(b==='wedge'){for(const sx of[-1,1])head.push(B(0.16*w,0.035,0.05,sx*w*0.32,lift+hb*0.86,-d*0.42))}
+  else if(s.quadHead){for(const sx of[-1,1])for(const xx of[0.36,0.21])lampF(sx*w*xx,ly,fz,0.055*w)}
+  else lampF(-w*0.3,ly,fz,0.075*w),lampF(w*0.3,ly,fz,0.075*w);
+  if(s.quadTail){for(const sx of[-1,1])for(const xx of[0.36,0.22])tail.push([noUV(new THREE.CylinderGeometry(0.045,0.045,0.03,10)),mtx(sx*w*xx,ly,d*0.49,Math.PI/2,0,0)])}
+  else for(const sx of[-1,1])lampR(sx*w*0.33,ly,d*0.489,0.12*w,0.07*w);
+  dk(B(w*0.34,0.06*w,0.012,0,lift+hb*0.45,-d*0.497),'#0e0e0e');
+  if(s.heavyGrille)chrome.push(B(w*0.42,0.13*w,0.02,0,lift+hb*0.5,-d*0.495));
+  if(s.scudetto)chrome.push(B(0.075*w,0.075*w,0.025,0,lift+hb*0.47,-d*0.5,0,0,Math.PI/4));
+  if(s.kidney)for(const sx of[-1,1])chrome.push(B(0.07*w,0.1*w,0.025,sx*0.05*w,lift+hb*0.5,-d*0.5));
+  if(s.grilleRed)dk(B(w*0.34,0.012,0.014,0,lift+hb*0.6,-d*0.499),'#c1121f');
+  if(s.stripe&&b!=='police')dk(B(w*1.004,0.04,d*0.86,0,lift+hb*0.42,0),s.stripe);
+  if(b==='police'){dk(B(w*1.004,0.07,d*0.9,0,lift+hb*0.5,0),s.stripe||'#f8fafc')}
+  if(s.hoodBlack)dk(B(w*0.66,0.008,d*0.2,0,lift+hb+0.002,-d*0.34),'#121212');
+  if(s.hoodVents)for(const sx of[-1,1])dk(B(w*0.14,0.01,d*0.09,sx*w*0.2,lift+hb+0.004,-d*0.3),'#0f0f0f');
+  if(s.sideClad)for(const sx of[-1,1])dk(B(0.012,0.05,d*0.66,sx*w*0.493,lift+hb*0.25,0),'#141414');
+  if(s.spoilerLip)dk(B(w*0.9,0.03,0.05,0,lift+0.02,-d*0.49),'#141414');
+  if(s.flaredArch)for(const sx of[-1,1])for(const sz of[-1,1])paint.push(B(0.05*w,wr*1.1,wr*2.5,sx*w*0.49,lift+wr*0.55,sz*d*0.31));
+  if(s.strakes)for(const sx of[-1,1])for(let i=0;i<5;i++)dk(B(0.012,0.018,d*0.26,sx*w*0.493,lift+hb*(0.35+i*0.1),d*0.02),'#121212');
+  if(s.louvers)for(let i=0;i<5;i++)dk(B(w*0.62,0.012,0.03,0,lift+hb+0.008,d*(0.18+i*0.055)),'#101010');
+  if(s.rearWing){const yy=b==='wedge'?lift+hb+0.17:lift+hb+hc*0.92,zz=b==='wedge'?d*0.43:cz+cl*0.42;
+   paint.push(B(w*(b==='wedge'?1.04:0.84),0.035,0.17,0,yy,zz));if(b==='wedge')for(const sx of[-1,1])paint.push(B(0.04,0.17,0.06,sx*w*0.3,yy-0.09,zz))}
+ }
+ const M=(a,c)=>a.length?mergeC(a,c):null;
+ G={paint:M(paint),glass:M(glass),chrome:M(chrome),dark:M(dark,true),head:M(head),tail:M(tail),roof:M(roof)};
+ geoCache.set(id,G);return G}
+
+
+/* materiali e istanza di un'auto */
+/* materiali dell'HD di atto3: vernice con trasparente, vetri, cromature, fari che si accendono la sera */
+const PAINT={};const paintMat=c=>PAINT[c]||(PAINT[c]=new THREE.MeshPhysicalMaterial({color:col(c),roughness:0.3,metalness:0.25,clearcoat:1,clearcoatRoughness:0.05,envMapIntensity:1.2}));
+const CM={glass:HDX.carMats.glass,chrome:HDX.carMats.chrome,dark:HDX.carMats.dark,head:HDX.carMats.head,tail:HDX.carMats.tail,
+ roof:new THREE.MeshStandardMaterial({color:col('#f4f6f8'),roughness:0.4,metalness:0.2})};
+const BURN=new THREE.MeshStandardMaterial({color:col('#1a1613'),roughness:0.95});
+const decalCache={};const decalMat=(txt,fg)=>decalCache[txt]||(decalCache[txt]=(()=>{const c=canvas(512,96),g=c.getContext('2d');g.font='bold 64px Bungee, Impact, sans-serif';g.textAlign='center';g.textBaseline='middle';g.lineWidth=8;g.strokeStyle='rgba(0,0,0,.35)';g.strokeText(txt,256,52);g.fillStyle=fg;g.fillText(txt,256,52);return new THREE.MeshStandardMaterial({map:tex(c),transparent:true,depthWrite:false,roughness:0.5})})());
+const flagMat=(()=>{const c=canvas(48,32),g=c.getContext('2d');g.fillStyle='#009246';g.fillRect(0,0,16,32);g.fillStyle='#f1f2f1';g.fillRect(16,0,16,32);g.fillStyle='#ce2b37';g.fillRect(32,0,16,32);return new THREE.MeshStandardMaterial({map:tex(c),side:THREE.DoubleSide,roughness:0.8})})();
+function makeCar(id,colr){const s=spec(id),G0=buildGeo(id),g=new THREE.Group(),body=new THREE.Group();g.add(body);
+ const add=(geo,mat,cast)=>{if(!geo)return null;const m=new THREE.Mesh(geo,mat);m.castShadow=!!cast;m.receiveShadow=true;body.add(m);return m};
+ const ms={paint:add(G0.paint,paintMat(colr),1),glass:add(G0.glass,CM.glass,1),chrome:add(G0.chrome,CM.chrome,0),dark:add(G0.dark,CM.dark,1),head:add(G0.head,CM.head,0),tail:add(G0.tail,CM.tail,0),roof:add(G0.roof,CM.roof,1)};
+ let beam=null;if(s.body!=='moto'){beam=new THREE.Mesh(HDX.planeGeo,HDX.beamMat);beam.scale.set(s.w*1.9,1,s.l*2.1);beam.position.set(0,0.075,-s.l*0.5-s.l*1.05);beam.renderOrder=2;g.add(beam)}
+ const blob=new THREE.Mesh(HDX.planeGeo,HDX.blobMat);blob.scale.set(s.w*1.25,1,s.l*1.15);blob.position.y=0.065;blob.renderOrder=1;g.add(blob);
+ const wr=s.wheelR,lift=wr*0.55,sir=[];
+ if(s.siren){const van=['van','armored','ambulance'].includes(s.body),top=van?lift+s.h*0.9+0.02:lift+s.h*0.52+s.roofH*0.66+0.02,zz=van?-s.l*0.3:0.02;
+  if(s.siren==='amber'){const mt=new THREE.MeshStandardMaterial({color:col('#f59e0b'),emissive:col('#f59e0b'),emissiveIntensity:0});const x=new THREE.Mesh(new THREE.CylinderGeometry(0.07,0.08,0.12,10),mt);x.position.set(0,top+0.06,zz);body.add(x);sir.push({mt,ph:0})}
+  else{const base=new THREE.Mesh(new THREE.BoxGeometry(s.w*0.62,0.04,0.12),CM.chrome);base.position.set(0,top,zz);body.add(base);
+   for(const[c,xx,ph]of[['#ff2d55',-0.17,0],['#29b6f6',0.17,1]]){const mt=new THREE.MeshStandardMaterial({color:col(c),emissive:col(c),emissiveIntensity:0});const x=new THREE.Mesh(new THREE.BoxGeometry(0.22,0.1,0.13),mt);x.position.set(xx*s.w,top+0.06,zz);body.add(x);sir.push({mt,ph})}}}
+ const TXT={pantera:['POLIZIA','#ffffff'],gazzella:['CARABINIERI','#ffffff'],ambulanza:['AMBULANZA','#c81e1e'],portavalori:['VALORI','#f5b50b']}[id];
+ if(TXT){const mt=decalMat(TXT[0],TXT[1]),hy=s.body==='police'?lift+s.h*0.3:lift+s.h*0.55;for(const sx of[-1,1]){const p=new THREE.Mesh(new THREE.PlaneGeometry(s.l*0.62,s.l*0.19),mt);p.position.set(sx*(s.w*0.5+0.006),hy,0.04*s.l);p.rotation.y=sx*Math.PI/2;body.add(p)}}
+ let rider=null;if(s.body==='moto'){rider=makePerson({shirt:'#3b2f2a',pants:'#24324a',helmet:true});rider.g.position.set(0,wr+0.05,s.l*0.05);rider.g.scale.setScalar(0.92);rider.sit=true;body.add(rider.g);rider.g.visible=false}
+ g.userData={id,col:colr,ms,sir,beam,rider,body};return g}
+function burnCar(g){const u=g.userData;if(u.burnt)return;u.burnt=true;for(const k of['paint','roof','chrome','glass'])if(u.ms[k])u.ms[k].material=BURN;for(const k of['head','tail'])if(u.ms[k])u.ms[k].visible=false;for(const q of u.sir)q.mt.emissiveIntensity=0;if(u.beam)u.beam.visible=false;if(u.rider)u.rider.g.visible=false}
+function addFlag(g){const u=g.userData;if(u.flag)return;const f=new THREE.Group(),p=new THREE.Mesh(new THREE.CylinderGeometry(0.012,0.012,0.6,5),CM.chrome);p.position.y=0.3;f.add(p);const fl=new THREE.Mesh(new THREE.PlaneGeometry(0.42,0.28),flagMat);fl.position.set(0.21,0.48,0);f.add(fl);
+ const s=spec(u.id);f.position.set(s.w*0.38,s.h*0.6,s.l*0.18);u.body.add(f);u.flag=fl}
