@@ -21,17 +21,19 @@
 - [x] Agguato di San Donato sulla Tiburtina dopo la fuga
 - [ ] `t_flow2` a volte si ferma al carico della cassaforte: circa una volta su dieci, ora stampa il perché
 
-## Atto II · Il Ferro di Cavallo (1984): prima parte giocabile
+## Atto II · Il Ferro di Cavallo (1984): giocabile fino alla fine
 - [x] Si comincia dalla scheda finale dell'Atto I o dal Bar Sport; il salvataggio passa con soldi, armi e scelte
 - [x] Entra Gettone (`personaggio-gettone.md`)
 - [x] Corte del Ferro di Cavallo in Vespa, il cesto dal balcone
 - [x] Il pacco per il Saraceno, consegna allo stadio, la fila in Via Tavo
 - [x] Missione "Cinque minuti", con la cabina facoltativa (`flags.telefonata`, serve all'Atto V)
-- [ ] Seconda parte: San Donato si riprende la piazza, chi ha parlato, il finale dell'atto
-- [ ] Via Tavo più ricca: panni stesi, balconi abitati, paletti visibili
+- [x] Seconda parte: la corte ripresa e tenuta, la dedica alla radio, il pedinamento di Nando, il nome da dare al Saraceno, la cassa di San Donato coi ponti chiusi, l'alba in Via Tavo
+- [x] Via Tavo più ricca: panni stesi, balconi abitati, paletti; nel 1984 niente più cantiere
+- [x] Rifugi per la borsa (casa, Targa & Vernice), cambio d'auto per confondere le volanti, guida VOLANTE sul telefono
 
 ## Atto III · Soldi di Velluto (1986)
-- [ ] Ospedale Santo Spirito, la scelta su Gettone
+- [ ] Ospedale Santo Spirito, la scelta su Gettone (tenere conto di `flags.nome`, `telefonata`, `cesto`)
+- [ ] Nando e i debiti alla bisca: se è scappato, se è rimasto, chi lo ha coperto
 - [ ] Bisca e trasferta a Roma
 
 - [ ] Aeroporto (richiesta di Nicola): una scena assurda al terminal, qui o nell'Atto IV

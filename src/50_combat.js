@@ -116,7 +116,8 @@ function fighterAI(p,dt){const[px,pz]=ppos(),dx=px-p.x,dz=pz-p.z,d=Math.hypot(dx
  if(!p.alert||!hostileTo(p)){if(p.guardX!=null&&Math.hypot(p.guardX-p.x,p.guardZ-p.z)>0.4)stepPed(p,p.guardX-p.x,p.guardZ-p.z,1.2,dt);else{p.mv=0;p.ang+=Math.sin(performance.now()/1500+p.x)*dt*0.4}return}
  if(p.leash&&Math.hypot(p.x-p.leash[0],p.z-p.leash[1])>p.leash[2]){stepPed(p,p.leash[0]-p.x,p.leash[1]-p.z,p.spd,dt);return}
  const want=w.id==='mani'?0.8:p.team==='cop'&&lvl()<2?0.7:w.id==='lup'?4:5.5;
- if(d>want+0.5||!sees)stepPed(p,dx,dz,p.spd*(d>8?1.1:0.8),dt);else if(d<want-1.5&&w.id!=='mani')stepPed(p,-dx,-dz,p.spd*0.6,dt);else{p.strafe=(p.strafe||(Math.random()<0.5?1:-1));if(Math.random()<dt*0.5)p.strafe*=-1;stepPed(p,-dz*p.strafe,dx*p.strafe,p.spd*0.45,dt);p.ang=Math.atan2(-dx,-dz)}
+ if(p.fiuta&&!sees){const cx=Math.floor(p.x),cz=Math.floor(p.z);let b=inb(cx,cz)?WFIELD[cz*W+cx]:32767,tx=px,tz=pz;for(const[a,c]of DIRS){const X=cx+a,Z=cz+c;if(inb(X,Z)&&WFIELD[Z*W+X]<b){b=WFIELD[Z*W+X];tx=X+.5;tz=Z+.5}}stepPed(p,tx-p.x,tz-p.z,p.spd*1.15,dt)}
+ else if(d>want+0.5||!sees)stepPed(p,dx,dz,p.spd*(d>8?1.1:0.8),dt);else if(d<want-1.5&&w.id!=='mani')stepPed(p,-dx,-dz,p.spd*0.6,dt);else{p.strafe=(p.strafe||(Math.random()<0.5?1:-1));if(Math.random()<dt*0.5)p.strafe*=-1;stepPed(p,-dz*p.strafe,dx*p.strafe,p.spd*0.45,dt);p.ang=Math.atan2(-dx,-dz)}
  p.cd-=dt;const canShoot=p.team!=='cop'||lvl()>=2;if(canShoot&&sees&&p.cd<=0&&d<w.range*(w.id==='mani'?1:0.95)&&(!isTouch||Math.abs(dz)<6.2)) /* sul telefono non ti spara chi è fuori dallo schermo */npcFire(p,dt)}
 /* un incidente non è un delitto: al primo la polizia ti guarda storto, al secondo in mezzo minuto ti cerca */
 let INVEST=false,incT0=-1e9;function incidente(grave){const n=performance.now()/1000,di_nuovo=n-incT0<30;if(n-incT0<1.2)return;incT0=n;if(!policeNear(12))return;

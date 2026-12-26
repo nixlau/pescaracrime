@@ -2,7 +2,7 @@
 import sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-JS="""(aiuto)=>{const P=__pc,S=P.S,J=P.joy;if(P.SET)P.SET.aiuto=aiuto;for(const v of [...P.VEH])if(v!==P.PL.car&&(v.kind==='traffic'||v.kind==='police'||v.kind==='parked')){v.x=-900;v.z=-900}
+JS="""(aiuto)=>{const P=__pc,S=P.S,J=P.joy;P.SET.guida=aiuto?'aiutata':'diretta';for(const v of [...P.VEH])if(v!==P.PL.car&&(v.kind==='traffic'||v.kind==='police'||v.kind==='parked')){v.x=-900;v.z=-900}
  const punta=(x,y,m)=>{J.on=true;J.m=m;J.x=x*m;J.y=y*m},v=P.PL.car,R={};const pulisci=()=>{for(const o of [...P.VEH])if(o!==v){o.x=-900;o.z=-900;o.spd=0}};
  const metti=(x,z,a)=>{v.x=x;v.z=z;v.ang=a;v.vf=v.vl=v.pvx=v.pvz=0;v.hp=v.s.hp};
  const passi=(n)=>{for(let i=0;i<n;i++){pulisci();P.step(1,1/60)}};
@@ -22,4 +22,6 @@ with sync_playwright() as p:
     pg.evaluate("(()=>{const P=__pc;P.S.flags.orderHint=true;const v=P.VEH.find(v=>v.kind==='parked'&&v.id==='giulia')||P.VEH.find(v=>v.kind==='parked'&&v.s.wheelR&&v.s.l<2);P.enter(v)})()")
     print("auto:",pg.evaluate("__pc.PL.car.id"))
     for a in (False,True):print("aiuto" if a else "senza",pg.evaluate(JS,a))
+    print("volante",pg.evaluate('''()=>{const P=__pc,J=P.joy,v=P.PL.car,R={};P.SET.guida='volante';const pul=()=>{for(const o of [...P.VEH])if(o!==v){o.x=-900;o.z=-900;o.spd=0}},pa=n=>{for(let i=0;i<n;i++){pul();P.step(1,1/60)}},put=(x,y)=>{J.on=true;J.x=x;J.y=y;J.m=Math.min(1,Math.hypot(x,y))};
+     v.x=88;v.z=94;v.ang=0;v.vf=v.vl=0;v.hp=v.s.hp;put(0,-1);pa(20);R.su=[+(94-v.z).toFixed(1),+v.vf.toFixed(1)];const a0=v.ang;put(.9,-.4);let t=0;while(Math.abs(v.ang-a0)<1.57&&t<4){pa(1);t+=1/60}R.destra90=+t.toFixed(2);R.verso=v.ang<a0?'destra':'sinistra';v.x=88;v.z=94;v.ang=0;v.vf=v.vl=0;put(0,1);pa(60);R.giu=[+(v.z-94).toFixed(1),+v.vf.toFixed(1)];J.on=false;J.x=J.y=J.m=0;P.SET.guida='aiutata';return R}'''))
     print(e);b.close()

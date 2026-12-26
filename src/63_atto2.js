@@ -1,9 +1,9 @@
-/* ===================== Atto II · Il Ferro di Cavallo (venerdì 15 giugno 1984), prima parte ===================== */
+/* ===================== Atto II · Il Ferro di Cavallo (venerdì 15 giugno 1984), prima parte (la seconda è in 63b_atto2.js) ===================== */
 const A2BACK={n1:'n1',n2:'n2',n3:'n3',n3b:'n3b',n4:'n4'};
 const VT={x:21,z:160};// Via Tavo, davanti all'arco del Ferro di Cavallo
 const GETT={shirt:'#6b7fa8',pants:'#3a3f4a',hair:'#2a1a10',skin:'#e2c3a4'};
 const nearXZ=(x,z,r)=>dist2P(x,z)<r;
-function atto2Mondo(){S.atto=2;YEAR=1984;S.festa=false;S.fineFesta=0;S.loot=0;S.heat=0;S.calmT=0;for(const v of[...VEH])if(v.kind==='traffic'&&v.g.userData.flag)v.g.userData.flag.visible=false}
+function atto2Mondo(){S.atto=2;YEAR=1984;HDX.ferro&&HDX.ferro(1984);S.festa=false;S.fineFesta=0;S.loot=0;S.heat=0;S.calmT=0;for(const v of[...VEH])if(v.kind==='traffic'&&v.g.userData.flag)v.g.userData.flag.visible=false}
 async function atto2Inizio(){if(CARD)return;$('#end').hidden=true;await loadCard('ATTO II · IL FERRO DI CAVALLO','PESCARA · VENERDÌ 15 GIUGNO 1984','Due anni dopo la notte del Mundial. La Banda del Ponte ha le macchine nuove, e in Via Tavo la gente fa la fila davanti a una porta che non è un negozio.',7000,()=>{atto2Mondo();S.day=0;S.clock=22*60;S.dritteN=S.dritteN||0;if(PL.car)exitCarForce();clearMission()});
  $('#title').hidden=true;const q=DOOR('bar_n');placeOnFoot(q.x+.5,q.z+.5);S.wep=0;go('n1')}
 function exitCarForce(){const v=PL.car;if(!v)return;v.vf=v.vl=0;exitCar()}
@@ -62,5 +62,5 @@ STEPS.n4={setup(){cabina();S.wep=0;M.t=180;M.g=6;M.gi=0;M.via=false;M.hp=null;M.
   objAt('ospedale','Santo Spirito, prima possibile · '+T()+(M.cab===1&&nearXZ(CAB.x,CAB.z,24)?' · la cabina è lì':''));
   if(nearPlace('ospedale',5)&&Math.abs(v.vf)<2.5){M.fine=true;S.ph='wait';S.heat=0;for(const o of[...VEH])if(o.kind==='police')killVeh(o);(async()=>{await say(['Lo prendono in due, di corsa, senza chiedere il nome.','Resti nel corridoio con la sua giacca in mano. In tasca c\'è '+(S.flags.telefonata?'un biglietto con un numero di telefono, scritto grande, da una che ci vede poco.':'un gettone del telefono, ancora caldo.')],'SANTO SPIRITO');
    await say(['È vivo. Stanotte.','Lei è un parente?'],'IL MEDICO DI GUARDIA');const c=await choose('',['«Un amico»','«No»','Non rispondere'],'');S.flags.parente=c;await say(c===0?'Allora torni. Che di amici, qui, non ne vengono mai.':'Il medico guarda le tue mani, poi l\'orologio. «Capisco.»',c===0?'IL MEDICO DI GUARDIA':'');S.flags.atto2a=true;clearMission();go('libero',true);atto2Fine()})()}}};
-function atto2Fine(){schedaFine('ATTO II · PRIMA PARTE','Pescara, luglio 1984. Gettone è vivo. Il pacco era il tuo.',[['Lire in tasca',fmtL(S.lire)],['Collezione',S.coll.length+'/'+NMOD]],
- 'Il seguito del Ferro di Cavallo è in lavorazione. Intanto Pescara, estate 1984, è tua: ordini dell\'Autosilo, Baretto, negozi.',[['bEnd','RESTA NEL 1984',()=>{JUKE.stop(1200);chiudiFine()}]])}
+function atto2Fine(){schedaFine('ATTO II · METÀ STRADA','Pescara, luglio 1984. Gettone è vivo. Il pacco era il tuo.',[['Lire in tasca',fmtL(S.lire)],['Collezione',S.coll.length+'/'+NMOD]],
+ 'In Via Tavo sta per succedere qualcosa. Puoi andarci subito, oppure girare la città e riprendere dal Bar Sport quando vuoi.',[['bAvanti','NOVE GIORNI DOPO',()=>{JUKE.stop(1200);chiudiFine();atto2Parte2()}],['bEnd','RESTA NEL 1984',()=>{JUKE.stop(1200);chiudiFine()}]])}

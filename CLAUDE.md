@@ -14,7 +14,7 @@ Gioco di Nicola. Leggere prima `docs/bibbia.md` (la sezione 9 e "Polizia" preval
   - `test/t_fuga.py` inseguimento 3D guidato da solo fino in fondo · `test/t_fallita.py` missione fallita · `test/t_agenti.py` poliziotti a piedi
   - `test/t_caroselli.py` da Casa Volante alla rampa dell'Asse tra i caroselli
   - `test/t_treno.py` treno e passaggi a livello · `test/t_negozi.py` insegne azzurre e tasto con l'auto davanti
-  - `test/t_atto2.py` Atto II e Baretto · `test/t_save2.py` ripresa dall'Atto II · `test/t_freghete.py` tutte le voci del codice segreto
+  - `test/t_atto2.py` Atto II prima parte e Baretto · `test/t_atto2b.py [n5 n6 n7 n8 n9]` seconda parte, pedinamento compreso · `test/t_save2.py` ripresa dall'Atto II · `test/t_freghete.py` tutte le voci del codice segreto
   - `test/t_avvio.py` la schermata di avvio se ne va da sola
   - `test/t_guidatel.py` svolte con la levetta, con e senza aiuto · `test/t_guida.py [levetta|senza]` guidatore distratto in città · `test/t_strettoie.py` passaggi a livello · `test/t_pulizia.py` ingorghi, casa, oggetti · `test/t_grafica.py` menu grafica e FPS
   - `test/t_auto.py` modelli delle auto, costo in disegni
@@ -61,10 +61,14 @@ Ogni schermata deve stare in 640x360 e i pulsanti devono restare sempre in vista
 Le strade stanno a y=0, l'acqua a `HDX.LIVELLO` (−0,75). Il suolo è bucato sulle caselle S e V (`PATCH` di `hd_31_suolo.js`); muri di banchina, solette e pile dei ponti, battigia sotto il mare e pali dei pontili li costruisce `src/08_world_extra.js`. Tutto quello che galleggia, affonda o schizza parte da `HDX.LIVELLO`, mai da 0.
 
 ## Colpi notturni
-`src/64_rapine.js`: Poste di Corso Vittorio e Banca del Litorale (inventata), solo in città libera. `COLPI` ha importi, velocità e secondi prima dell'allarme. I soldi stanno in `S.borsa` finché ci sono volanti addosso; arresto o ospedale la fanno perdere. Un colpo per posto a notte (`notte()`).
+`src/64_rapine.js`: Poste di Corso Vittorio e Banca del Litorale (inventata), solo in città libera. `COLPI` ha importi, velocità e secondi prima dell'allarme. I soldi stanno in `S.borsa`: diventano tuoi se semini le volanti e ti allontani, oppure subito in un rifugio (`RIFUGI`: casa tua se nessuna volante ti vede entrare, Targa & Vernice in auto). Arresto o ospedale la fanno perdere, e il messaggio dice quanto. Un colpo per posto a notte (`notte()`).
 
 ## Guida sul telefono
-`levettaFacile` in `src/70_ui.js` (solo con la levetta, si spegne da Pausa → Guida aiutata): la spinta decide la velocità, frena da sola prima delle curve, segue l'asse della strada, evita gli spigoli e, se chiedi di girare prima dell'incrocio, aspetta l'apertura. Passa `agile` e `presa` a `stepCar`; da tastiera restano 1.
+`levettaFacile` in `src/70_ui.js` (solo con la levetta; da Pausa → Guida si sceglie AIUTATA, LIBERA o VOLANTE, che è `levettaVolante`: destra e sinistra girano, come in GTA 2): la spinta decide la velocità, frena da sola prima delle curve, segue l'asse della strada, evita gli spigoli e, se chiedi di girare prima dell'incrocio, aspetta l'apertura. Passa `agile` e `presa` a `stepCar`; da tastiera restano 1.
 
 ## Grafica sul telefono
 I tre livelli hanno numeri propri per gli schermi tattili (`PATCH` di `hd_10_core.js`): meno pixel, ombre più piccole, meno lampioni veri, MSAA 2. La risoluzione automatica sul telefono punta a 50 fotogrammi.
+
+## Atto II, seconda parte
+`src/63b_atto2.js`: `n5` la corte, `n6` la dedica (tre cabine, indizi dalla radio), `n7` il pedinamento, `n8` il nome, `n9` la cassa e i ponti chiusi, poi `finaleA2`. Scelte salvate in `S.flags`: `difeso`, `corteCivili`, `quaderno`, `nome` (nando, nessuno, gettone), `cesto`, `telefonata`, `gettoni`: servono agli atti dopo.
+`autista(modello, colore, x, z, arrivoX, arrivoZ, velocità)` mette in strada un'auto che va da un punto all'altro rispettando corsie e incroci (`v.rot`, `rotteVerso`). `fiuta:true` su un nemico gli fa girare gli angoli per cercarti. `HDX.ferro(anno)` cambia il Ferro di Cavallo: cantiere nel 1982, panni stesi e balconi dal 1984.

@@ -18,7 +18,7 @@ body.touch #hint{pointer-events:auto}
 .hud{position:fixed;z-index:10;pointer-events:none;text-shadow:0 2px 0 #000,0 0 6px #000}
 #tl{left:calc(env(safe-area-inset-left) + 12px);top:calc(env(safe-area-inset-top) + 10px);font-size:16px;line-height:1.3}
 #tr{right:calc(env(safe-area-inset-right) + 12px);top:calc(env(safe-area-inset-top) + 10px);text-align:right;font-size:16px;line-height:1.3}
-#money{color:#ffd166;font:18px Bungee,sans-serif}
+#money{color:#ffd166;font:18px Bungee,sans-serif}#borsa{color:#8fe39a;font-weight:700}#borsa:empty{display:none}
 #obj{left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 10px);max-width:min(560px,60vw);background:#0d111ae6;border:2px solid #ffd166;border-radius:10px;padding:6px 12px;font-size:14px;text-align:center}
 #obj b{color:#ffd166}
 #side{right:calc(env(safe-area-inset-right) + 12px);top:calc(env(safe-area-inset-top) + 66px);display:flex;flex-direction:column;align-items:flex-end;gap:5px;font-size:13px}
@@ -148,7 +148,7 @@ body.cine #cine>i{transform:none}body.cine #cine{box-shadow:inset 0 0 22vh 4vh #
 <body>
 <div id="gl"><canvas id="c"></canvas></div><div id="vig"></div><div id="hurt"></div>
 <div class="hud" id="tl"><div id="date"></div><div id="clock"></div></div>
-<div class="hud" id="tr"><div id="money"></div><div id="nick"></div></div>
+<div class="hud" id="tr"><div id="money"></div><div id="borsa"></div><div id="nick"></div></div>
 <div class="hud" id="obj" hidden><span id="objt"></span><b id="objd"></b></div>
 <div class="hud" id="tgt" hidden><svg id="tgtA" viewBox="0 0 40 40" width="40" height="40"><path d="M20 3 L35 30 L20 23 L5 30 Z" fill="#ffd166" stroke="#1a1204" stroke-width="3" stroke-linejoin="round"/></svg><span id="tgtD"></span></div>
 <div class="hud" id="side" hidden><div id="sirens"></div><div id="wlab" hidden></div>

@@ -24,9 +24,17 @@ const LANE=(()=>{const N=W*H,inR=(x,z)=>inb(x,z)&&roadOK(x,z);
 // niente auto in sosta a ridosso degli incroci: lì chi svolta ha bisogno di spazio
 for(let i=PARK.length-1;i>=0;i--){const p=PARK[i];let j=false;for(let b=-2;b<=2&&!j;b++)for(let a=-2;a<=2;a++)if(LANE.jAt(p.x+a,p.z+b)){j=true;break}if(j)PARK.splice(i,1)}
 const ARC=Math.PI/2,JOCC=new Map();
+/* percorso guidato: distanza di ogni nodo da un punto della città, seguendo i sensi di marcia. Un'auto con v.rot sceglie sempre la svolta più breve */
+let PRED=null;function rotteVerso(x,z){const N=W*H*4;if(!PRED){PRED=new Map();for(let k=0;k<N;k++)if(LANE.ok[k]){const c=k>>2,s=LANE.succ(c%W,(c/W)|0,k%4);if(s)for(const q of s){const t=LANE.key(q[1],q[2],q[3]);let a=PRED.get(t);if(!a)PRED.set(t,a=[]);a.push(k)}}}
+ const D=new Int32Array(N).fill(-1),Q=[];for(let r=1;r<7&&!Q.length;r++)for(const k of LANE.nodes){const c=k>>2;if(Math.hypot(c%W+.5-x,((c/W)|0)+.5-z)<=r){D[k]=0;Q.push(k)}}
+ for(let h=0;h<Q.length;h++){const a=PRED.get(Q[h]);if(a)for(const p of a)if(D[p]<0){D[p]=D[Q[h]]+1;Q.push(p)}}return D}
+/* auto guidata da qui a lì */
+function autista(id,c,x,z,dx,dz,base){const D=rotteVerso(dx,dz);let b=null,bd=1e9;for(const k of LANE.nodes){if(D[k]<8)continue;const t=k>>2,X=t%W+.5,Z=((t/W)|0)+.5,e=Math.hypot(X-x,Z-z)+D[k]*.02;if(e<bd&&!VEH.some(v=>v.kind!=='traffic'&&Math.hypot(v.x-X,v.z-Z)<1.6)){bd=e;b=k}}if(b==null)return null;
+ for(const v of[...VEH])if(v.kind==='traffic'){const t=b>>2;if(Math.hypot(v.x-t%W-.5,v.z-((t/W)|0)-.5)<2.6)killVeh(v)}
+ const v=addTraffic(b,id);if(c){v.col=c;setCarPaint(v.g,c)}v.rot=D;v.meta=[dx,dz];v.base=base||5;v.mission=true;v.spd=0;return v}
 /* aggiunge un tratto al percorso */
 function planMore(v){const e=v.end;if(!e)return false;const s=LANE.succ(e[0],e[1],e[2]);if(!s){v.path.push({x:e[0]+.5,z:e[1]+.5,d:e[2],t:0,nd:e[2],len:1.5,out:true});v.end=null;return true}
- if(!s.length){v.end=null;return false}let tt=0;const w=s.map(q=>{const k=q[0]===0?4:q[0]===1?1.6:1.2;tt+=k;return k});let r=Math.random()*tt,i=0;while(i<s.length-1&&(r-=w[i])>0)i++;const q=s[i];
+ if(!s.length){v.end=null;return false}let tt=0;const w=s.map(q=>{const k=q[0]===0?4:q[0]===1?1.6:1.2;tt+=k;return k});let r=Math.random()*tt,i=0;while(i<s.length-1&&(r-=w[i])>0)i++;if(v.rot){let b=1e9;s.forEach((c,j)=>{const d=v.rot[LANE.key(c[1],c[2],c[3])];if(d>=0&&d<b){b=d;i=j}})}const q=s[i];
  v.path.push({x:e[0]+.5,z:e[1]+.5,d:e[2],t:q[0],nd:q[3],len:q[0]?ARC:1});v.end=[q[1],q[2],q[3]];return true}
 /* punto e direzione del percorso, a una certa distanza davanti all'auto */
 function railAt(v,dist){let q=v.q+dist,i=0;for(;;){while(i>=v.path.length)if(!planMore(v)){const p=v.path[v.path.length-1];if(!p)return null;q=p.len;i=v.path.length-1;break}const p=v.path[i];if(q<=p.len||(i===v.path.length-1&&!v.end))break;q-=p.len;i++}
@@ -85,7 +93,7 @@ function trafficAI(v,dt){const hl=v.s.l*0.5;
  if(stop&&why){v.stopT+=dt;const fermo=why.kind!=='traffic'&&!(Math.abs(why.vf||0)>0.5);
   if(v.stopT>3.5&&!v.honked&&dist2P(v.x,v.z)<14){v.honked=true;sfx.horn(Math.max(0.2,1-dist2P(v.x,v.z)/14))}
   if(fermo&&v.stopT>1.5&&!v.latT&&dritto()){let ok=true;for(let d=-0.5;d<=6.5&&ok;d+=0.8){const p=at(Math.max(d,-v.q),1);if(!roadOK(Math.floor(p[0]),Math.floor(p[1]))||blockedAt(v,p[0],p[1]))ok=false}if(ok){v.latT=1;v.passT=0;v.q=Math.max(0,v.q-0.25)}}
-  if(v.stopT>10&&fuoriVista(v.x,v.z)){v.gone=true;killVeh(v);return}}
+  if(v.stopT>10&&!v.rot&&fuoriVista(v.x,v.z)){v.gone=true;killVeh(v);return}}
  else{if(!stop){v.stopT=0;v.honked=false}else if((v.waitJ=(v.waitJ||0)+dt)>14){v.waitJ=0;v.ghost=2;const j=LANE.jAt(...railAt(v,hl+0.3));if(j&&dist2P(v.x,v.z)>19)JOCC.delete(j)}}
  v.dbg=why;if(!stop)v.waitJ=0;
  if(v.latT){if(stop&&v.lat<0.7&&v.stopT<6&&!(v.angry>0))stop=false,tg=1.3;let ok=true;for(let d=-1.2;d<=hl+1.6&&ok;d+=0.7){const p=at(Math.max(d,-v.q),0);if(blockedAt(v,p[0],p[1]))ok=false}if(ok||!dritto()&&v.lat>0.9)v.latT=0}

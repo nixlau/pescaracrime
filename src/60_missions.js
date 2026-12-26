@@ -119,7 +119,7 @@ STEPS.m3b={setup(){objAt('bar_n','Torna al Bar Sport per la spartizione');setMus
   else{S.lire+=2000000;S.flags.saraceno=2;await say('Questo sì che è parlare. Il Ponte non se lo scorda.','IL SARACENO')}
   S.loot=0;S.flags.atto1=true;clearMission();go('libero',true);endCard()})()}};
 /* ---------------- città libera: ordini dell'Autosilo, negozi ---------------- */
-STEPS.libero={setup(){setObj('');setMusic('asse84');if(!S.flags.sdGuards)S.flags.sdGuards=true},tick(){if(RAP||GIRO||borsaTick())return;if(S.dritta!=null&&drittaTick())return;freeTick()}};
+STEPS.libero={setup(){setObj('');setMusic('asse84');if(!S.flags.sdGuards)S.flags.sdGuards=true},tick(){comeSiEsce();if(RAP||GIRO||borsaTick())return;if(S.dritta!=null&&drittaTick())return;freeTick()}};
 STEPS.finale={tick(){}};STEPS.wait={};
 /* ---------------- missione fallita: si dice cosa è andato perso e si riparte da un punto preciso, con soldi e armi di allora ---------------- */
 const CKP={};const snap=ph=>{CKP[ph]=JSON.parse(JSON.stringify({lire:S.lire,arm:S.arm,ammo:S.ammo,own:S.own,wep:S.wep,clock:S.clock,festa:S.festa}))};
@@ -145,15 +145,18 @@ let shopCD=0;
 /* dal Bar Sport, a città libera, comincia l'Atto II */
 async function barSport(){const c=await choose('Il Saraceno ha lasciato detto che ha un lavoro. Roba di Rancitelli, estate 1984.',['Comincia l\'Atto II','Non ancora'],'BAR SPORT');if(c===0)atto2Inizio()}
 /* casa: il giorno cambia solo se ci dormi */
-async function casaTua(){if(lvl()>0)return say('Con le volanti sotto casa? Prima seminale, poi sali.','CASA TUA');
+async function casaTua(){if(lvl()>0){if(policeNear(15))return say('Con le volanti sotto casa? Falle allontanare un attimo, poi sali.','CASA TUA');
+  S.heat=0;S.calmT=0;for(const v of[...VEH])if(v.kind==='police')killVeh(v);await say(['Luce spenta, tapparella giù. Le sirene passano sotto e tirano dritto.'].concat(S.borsa>0?['Vuoti la borsa sul letto e conti due volte.']:[]),'CASA TUA')}
+ if(S.borsa>0)incassa('La borsa finisce sotto il letto. Adesso è roba tua.');
  const c=await choose('Una stanza al terzo piano, il ventilatore, la finestra sul cortile. La padrona non fa domande.',['Dormire fino a stasera','Riposare un\'ora','Uscire'],'CASA TUA');if(c===2)return;
  await loadCard(c===0?'DORMI':'TI RIPOSI','CASA TUA · ZANNI',c===0?'Il ventilatore gira, le serrande sono giù. Quando apri gli occhi è di nuovo sera.':'Ti lavi la faccia, ti siedi sul letto, conti i soldi. Tornano sempre meno di quelli che ricordavi.',1800,()=>{S.hp=100;S.calmT=0;S.heat=0;if(c===0){S.festa=false;S.fineFesta=0;S.day=(S.day||0)+1;S.clock=20*60+30;for(const v of VEH)if(v.kind==='traffic'&&v.g.userData.flag)v.g.userData.flag.visible=false}else S.clock=Math.min(29*60,S.clock+60)});
  save();toast('Salute piena. Partita salvata.')}
 function shopsTick(dt){shopCD-=dt;if(busy()||shopCD>0||RAP)return;
  // a piedi
  if(!PL.car){
-  if(S.ph==='libero'&&!GIRO&&nearPlace('casatua',1.3)){if(bussa('Casa tua: dormi e salva')){shopCD=1;casaTua()}return}
+  if(S.ph==='libero'&&!GIRO&&nearPlace('casatua',1.3)){if(bussa(S.borsa>0?'Casa tua: posa la borsa':lvl()>0?'Casa tua: nasconditi':'Casa tua: dormi e salva')){shopCD=1;casaTua()}return}
   if(S.ph==='libero'&&S.flags.atto1&&S.atto!==2&&!GIRO&&nearPlace('bar_n',1.3)){if(bussa('Bar Sport: Atto II')){shopCD=1;barSport()}return}
+  if(S.ph==='libero'&&S.atto===2&&S.flags.atto2a&&!S.flags.atto2&&!GIRO&&nearPlace('bar_n',1.3)){if(bussa('Bar Sport: riprendi l\'Atto II')){shopCD=1;atto2Riprendi()}return}
   if(rapinaOfferta())return;
   if(nearPlace('zio',1.2)){if(bussa('Officina Lo Zio')){shopCD=1;zioMenu()}return}
   if(nearPlace('sarto',1.2)){if(bussa('Sarteria Blindata, giubbotto '+fmtL(800000))){shopCD=1;if(S.arm>=100)toast('Il giubbotto ce l\'hai già.');else if(S.lire<800000)toast('Non hai abbastanza lire.');else{S.lire-=800000;S.arm=100;sfx.jingle();toast('Il sarto ti prende le misure. Giubbotto antiproiettile.')}}return}
@@ -161,8 +164,8 @@ function shopsTick(dt){shopCD-=dt;if(busy()||shopCD>0||RAP)return;
   if(nearPlace('autosilo',1.4)&&S.ph==='libero'){if(bussa('Autosilo Zanni')){shopCD=1;autosiloMenu()}return}}
  // in macchina
  else{const v=PL.car;if(Math.abs(v.vf)>1.5)return;
-  for(const k of['vernice_n','vernice_s'])if(nearPlace(k,2.6)){if(v.mission&&M.alf===v)return;setHint('Targa & Vernice: '+fmtL(500000)+(isTouch?'':' · E'));labB='ENTRA';if(PRESSED('ENTER')){shopCD=1;
-   if(S.lire<500000)toast('Senza 500 mila lire niente vernice.');else{S.lire-=500000;const c=pick(v.s.colors.filter(c=>c!==v.col))||v.col;v.col=c;setCarPaint(v.g,c);v.hp=v.s.hp;S.heat=0;S.calmT=0;sfx.jingle();big('TARGA NUOVA, COLORE NUOVO');toast('Per la Questura sei un\'altra macchina.')}}return}
+  for(const k of['vernice_n','vernice_s'])if(nearPlace(k,2.6)){if(v.mission&&M.alf===v)return;if(S.ph==='n9'){setHint('La serranda è giù. Stanotte niente vernice.');return}setHint('Targa & Vernice: '+fmtL(500000)+(isTouch?'':' · E'));labB='ENTRA';if(PRESSED('ENTER')){shopCD=1;
+   if(S.lire+(S.borsa||0)<500000)toast('Senza 500 mila lire niente vernice.');else{if(S.lire<500000)S.borsa-=500000;else S.lire-=500000;const c=pick(v.s.colors.filter(c=>c!==v.col))||v.col;v.col=c;setCarPaint(v.g,c);v.hp=v.s.hp;S.heat=0;S.calmT=0;sfx.jingle();big('TARGA NUOVA, COLORE NUOVO');toast('Per la Questura sei un\'altra macchina.');if(S.borsa>0)setTimeout(()=>incassa('Il verniciatore non guarda nella borsa. Fa parte del prezzo.'),900)}}return}
   if(nearPlace('autosilo',3)&&S.order&&v.id===S.order.id&&S.ph==='libero'){setHint('Consegna la '+spec(v.id).n+(isTouch?'':' · E'));labB='DAI';if(PRESSED('ENTER')){shopCD=1;const pay=Math.round(S.order.pay*clamp(v.hp/v.s.hp,0.3,1)/1000)*1000;exitCar();killVeh(v);S.lire+=pay;S.orders++;S.order=null;sfx.jingle();big('+ '+fmtL(pay))}return}}}
 function freeTick(){if(!S.order&&S.orders<1&&!S.flags.orderHint){S.flags.orderHint=true;toast('Il ricettatore dell\'Autosilo di Zanni cerca macchine.')}
  if(S.order)setObj('Ordinazione: '+spec(S.order.id).n+' all\'Autosilo di Zanni · '+fmtL(S.order.pay),DOOR('autosilo').x+.5,DOOR('autosilo').z+.5);else setObj('')}
@@ -172,7 +175,7 @@ function busted(){if(S.ph==='dead')return;const prev=S.ph;S.busted++;downT=3;S.p
  setTimeout(()=>respawn('questura','Due ore di Questura, un avvocato di Chieti e una multa salata.',prev),2600)}
 function wasted(){if(S.ph==='dead')return;const prev=S.ph;S.wasted++;S.ph='dead';PL.p.die();big('SEI A TERRA');tone(110,0.8,'sawtooth',0.06);
  setTimeout(()=>respawn('ospedale','Ti hanno ricucito al Santo Spirito. Il conto lo paghi tu.',prev),2600)}
-function respawn(k,msg,prev){if(RAP||S.borsa>0){RAP=null;S.borsa=0;msg+=' La borsa resta a loro.'}if(PL.car){const v=PL.car;exitCar();if(v.mission&&M.alf!==v)killVeh(v)}const q=DOOR(k);PL.p.g.rotation.set(0,0,0);PL.p.g.position.y=0;PL.p=Object.assign(PL.p,{dead:false});
+function respawn(k,msg,prev){if(RAP||S.borsa>0){const b=Math.floor(RAP?RAP.b:S.borsa);RAP=null;S.borsa=0;msg+=' In borsa c\'erano '+fmtL(Math.floor(b/10000)*10000)+': persi, non erano ancora tuoi.'}if(PL.car){const v=PL.car;exitCar();if(v.mission&&M.alf!==v)killVeh(v)}const q=DOOR(k);PL.p.g.rotation.set(0,0,0);PL.p.g.position.y=0;PL.p=Object.assign(PL.p,{dead:false});
  scene.remove(PL.p.g);PL.p=makePerson({shirt:'#c98a2e',pants:'#26344f',hair:'#141414',skin:'#d9a57c'});scene.add(PL.p.g);placeOnFoot(q.x+.5,q.z+.5);
  const fee=k==='ospedale'?1000000:Math.max(1000000,Math.round(S.lire*0.25/1000)*1000);S.lire=Math.max(0,S.lire-fee);S.hp=100;S.arm=0;S.heat=0;S.calmT=0;
  if(k==='questura'){for(const w of WEAPONS)if(w.cost){S.own[w.id]=false;S.ammo[w.id]=0}S.wep=0}

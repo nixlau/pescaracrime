@@ -25,7 +25,7 @@ body.touch #hint{pointer-events:auto}
 .hud{position:fixed;z-index:10;pointer-events:none;text-shadow:0 2px 0 #000,0 0 6px #000}
 #tl{left:calc(env(safe-area-inset-left) + 12px);top:calc(env(safe-area-inset-top) + 10px);font-size:16px;line-height:1.3}
 #tr{right:calc(env(safe-area-inset-right) + 12px);top:calc(env(safe-area-inset-top) + 10px);text-align:right;font-size:16px;line-height:1.3}
-#money{color:#ffd166;font:18px Bungee,sans-serif}
+#money{color:#ffd166;font:18px Bungee,sans-serif}#borsa{color:#8fe39a;font-weight:700}#borsa:empty{display:none}
 #obj{left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 10px);max-width:min(560px,60vw);background:#0d111ae6;border:2px solid #ffd166;border-radius:10px;padding:6px 12px;font-size:14px;text-align:center}
 #obj b{color:#ffd166}
 #side{right:calc(env(safe-area-inset-right) + 12px);top:calc(env(safe-area-inset-top) + 66px);display:flex;flex-direction:column;align-items:flex-end;gap:5px;font-size:13px}
@@ -155,7 +155,7 @@ body.cine #cine>i{transform:none}body.cine #cine{box-shadow:inset 0 0 22vh 4vh #
 <body>
 <div id="gl"><canvas id="c"></canvas></div><div id="vig"></div><div id="hurt"></div>
 <div class="hud" id="tl"><div id="date"></div><div id="clock"></div></div>
-<div class="hud" id="tr"><div id="money"></div><div id="nick"></div></div>
+<div class="hud" id="tr"><div id="money"></div><div id="borsa"></div><div id="nick"></div></div>
 <div class="hud" id="obj" hidden><span id="objt"></span><b id="objd"></b></div>
 <div class="hud" id="tgt" hidden><svg id="tgtA" viewBox="0 0 40 40" width="40" height="40"><path d="M20 3 L35 30 L20 23 L5 30 Z" fill="#ffd166" stroke="#1a1204" stroke-width="3" stroke-linejoin="round"/></svg><span id="tgtD"></span></div>
 <div class="hud" id="side" hidden><div id="sirens"></div><div id="wlab" hidden></div>
@@ -251,7 +251,7 @@ function drawDlg(){const d=$('#dlg');document.body.classList.toggle('talk',!!DLG
  if(DLG.kind==='say'){d.querySelector('.txt').textContent=DLG.lines[DLG.i];d.querySelector('.more').textContent=isTouch?'TOCCA PER CONTINUARE ▶':'▶';d.querySelector('.more').hidden=false}
  else{d.querySelector('.txt').textContent=DLG.q;d.querySelector('.more').hidden=true;DLG.opts.forEach((o,i)=>{const b=document.createElement('button');b.textContent=o;if(i===DLG.sel)b.className='sel';
   b.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();endDlg(i)});ch.appendChild(b)})}}
-function endDlg(v){const r=DLG.res;DLG=null;drawDlg();PRESS.length=0;KEYS.FIRE=false;setTimeout(()=>r(v),0)}
+function endDlg(v){if(!DLG)return;const r=DLG.res;DLG=null;drawDlg();PRESS.length=0;KEYS.FIRE=false;setTimeout(()=>r(v),0)}
 function dlgInput(){if(!DLG)return;while(PRESS.length){const p=PRESS.shift();if(p==='MENU'&&DLG.esc)return endDlg(DLG.escV||0);
  if(DLG.kind==='say'){if(p==='OK'||p==='FIREP'){sfx.blip();if(++DLG.i>=DLG.lines.length)return endDlg();drawDlg()}}
  else{if(p==='U'||p==='L'){DLG.sel=(DLG.sel+DLG.opts.length-1)%DLG.opts.length;drawDlg()}else if(p==='D'||p==='R'){DLG.sel=(DLG.sel+1)%DLG.opts.length;drawDlg()}else if(p==='OK'){sfx.blip();return endDlg(DLG.sel)}}}}
@@ -3125,29 +3125,48 @@ HDX.safe('Pescara Crime: cantieri e segnali', () => {
   const hd = HDX, C = h => hd.col(h), rgb = c => [c.r, c.g, c.b];
   const box = (kind, x0, y0, z0, x1, y1, z1, col) => hd.chunkGB(kind, (x0 + x1) / 2, (z0 + z1) / 2).box(x0, y0, z0, x1, y1, z1, rgb(col));
   /* il Ferro di Cavallo, luglio 1982: ancora in costruzione, ponteggi su tutte le facciate e una gru gialla nella corte */
+  // il cantiere e la vita del palazzo stanno in due gruppi: nel 1982 si vede il primo, dal 1984 il secondo (hd.ferro)
+  const gruppo = () => { const g = {}; return { box: (kind, x0, y0, z0, x1, y1, z1, c) => (g[kind] = g[kind] || new hd.GB({ color: true })).box(x0, y0, z0, x1, y1, z1, rgb(c)), fine: () => { const G = new THREE.Group(); G.userData.hd = 1; for (const k in g) { const m = new THREE.Mesh(g[k].geometry(), hd.kindMat[k]); m.castShadow = m.receiveShadow = true; m.userData.hd = 1; G.add(m); } scene.add(G); return G; } }; };
+  const cant = gruppo(), cbox = cant.box, vita = gruppo();
   const FER = SPECIAL.filter(s => s.id && s.id.startsWith('ferro_'));
   const tubo = C('#9aa0a6'), tavola = C('#a07a4c'), giallo = C('#e9b824');
   for (const s of FER) {
     const b = BUILD.find(q => q.id === s.id); if (!b) continue;
     const X0 = b.x0 - 0.16, X1 = b.x1 + 1.16, Z0 = b.z0 - 0.16, Z1 = b.z1 + 1.16, H = b.fl * FL + 0.35;
-    for (let x = X0; x <= X1 + 1e-3; x += 0.9) for (const z of [Z0, Z1]) box('metal', x - 0.015, 0, z - 0.015, x + 0.015, H, z + 0.015, tubo);
-    for (let z = Z0; z <= Z1 + 1e-3; z += 0.9) for (const x of [X0, X1]) box('metal', x - 0.015, 0, z - 0.015, x + 0.015, H, z + 0.015, tubo);
+    for (let x = X0; x <= X1 + 1e-3; x += 0.9) for (const z of [Z0, Z1]) cbox('metal', x - 0.015, 0, z - 0.015, x + 0.015, H, z + 0.015, tubo);
+    for (let z = Z0; z <= Z1 + 1e-3; z += 0.9) for (const x of [X0, X1]) cbox('metal', x - 0.015, 0, z - 0.015, x + 0.015, H, z + 0.015, tubo);
     for (let y = FL; y <= H; y += FL) {
-      box('trim', X0, y - 0.02, Z0 - 0.06, X1, y, Z0 + 0.06, tavola); box('trim', X0, y - 0.02, Z1 - 0.06, X1, y, Z1 + 0.06, tavola);
-      box('trim', X0 - 0.06, y - 0.02, Z0, X0 + 0.06, y, Z1, tavola); box('trim', X1 - 0.06, y - 0.02, Z0, X1 + 0.06, y, Z1, tavola);
-      box('metal', X0, y + 0.35, Z0 - 0.01, X1, y + 0.37, Z0 + 0.01, tubo); box('metal', X0, y + 0.35, Z1 - 0.01, X1, y + 0.37, Z1 + 0.01, tubo);
+      cbox('trim', X0, y - 0.02, Z0 - 0.06, X1, y, Z0 + 0.06, tavola); cbox('trim', X0, y - 0.02, Z1 - 0.06, X1, y, Z1 + 0.06, tavola);
+      cbox('trim', X0 - 0.06, y - 0.02, Z0, X0 + 0.06, y, Z1, tavola); cbox('trim', X1 - 0.06, y - 0.02, Z0, X1 + 0.06, y, Z1, tavola);
+      cbox('metal', X0, y + 0.35, Z0 - 0.01, X1, y + 0.37, Z0 + 0.01, tubo); cbox('metal', X0, y + 0.35, Z1 - 0.01, X1, y + 0.37, Z1 + 0.01, tubo);
     }
   }
   const fw = BUILD.find(q => q.id === 'ferro_w'), fe = BUILD.find(q => q.id === 'ferro_e');
   if (fw && fe) {
     const cx = (fw.x1 + 1 + fe.x0) / 2, cz = fw.z0 + 3, mh = fw.fl * FL + 3.6;
-    for (let y = 0; y < mh; y += 0.3) { box('metal', cx - 0.16, y, cz - 0.16, cx - 0.12, y + 0.3, cz + 0.16, giallo); box('metal', cx + 0.12, y, cz - 0.16, cx + 0.16, y + 0.3, cz + 0.16, giallo); box('metal', cx - 0.16, y + 0.14, cz - 0.16, cx + 0.16, y + 0.17, cz - 0.12, giallo); }
-    box('metal', cx - 2, mh, cz - 0.1, cx + 6.5, mh + 0.22, cz + 0.1, giallo);
-    box('metal', cx - 2.2, mh - 0.45, cz - 0.3, cx - 1.2, mh, cz + 0.3, C('#5b5f63'));
-    box('metal', cx - 0.25, mh - 0.4, cz - 0.25, cx + 0.25, mh, cz + 0.25, C('#e8e4da'));
-    box('metal', cx + 4.6, mh - 1.6, cz - 0.01, cx + 4.62, mh, cz + 0.01, C('#333'));
-    box('trim', cx + 4.3, mh - 1.9, cz - 0.3, cx + 4.9, mh - 1.6, cz + 0.3, C('#8a8478'));
+    for (let y = 0; y < mh; y += 0.3) { cbox('metal', cx - 0.16, y, cz - 0.16, cx - 0.12, y + 0.3, cz + 0.16, giallo); cbox('metal', cx + 0.12, y, cz - 0.16, cx + 0.16, y + 0.3, cz + 0.16, giallo); cbox('metal', cx - 0.16, y + 0.14, cz - 0.16, cx + 0.16, y + 0.17, cz - 0.12, giallo); }
+    cbox('metal', cx - 2, mh, cz - 0.1, cx + 6.5, mh + 0.22, cz + 0.1, giallo);
+    cbox('metal', cx - 2.2, mh - 0.45, cz - 0.3, cx - 1.2, mh, cz + 0.3, C('#5b5f63'));
+    cbox('metal', cx - 0.25, mh - 0.4, cz - 0.25, cx + 0.25, mh, cz + 0.25, C('#e8e4da'));
+    cbox('metal', cx + 4.6, mh - 1.6, cz - 0.01, cx + 4.62, mh, cz + 0.01, C('#333'));
+    cbox('trim', cx + 4.3, mh - 1.9, cz - 0.3, cx + 4.9, mh - 1.6, cz + 0.3, C('#8a8478'));
   }
+  if (fw && fe) {
+    // 1984: panni stesi tra le due ali, gerani e gente ai balconi, sedie sotto casa
+    const X0 = fw.x1 + 1, X1 = fe.x0, r = hd.rng(1984), PAN = ['#e9e4d6', '#c8475a', '#4a78b0', '#e0b04a', '#6b9a6a', '#f4f1ea', '#8a6bb0'].map(C), filo = C('#c9c9c9');
+    for (const [z, y] of [[fw.z0 + 2.4, 5.2], [fw.z0 + 5.6, 3.7], [fw.z0 + 8.3, 6.1]]) {
+      vita.box('metal', X0, y, z - 0.01, X1, y + 0.02, z + 0.01, filo);
+      for (let x = X0 + 0.5; x < X1 - 0.8;) { const w = 0.28 + r() * 0.42, h = 0.35 + r() * 0.4; if (r() < 0.72) vita.box('cloth', x, y - h, z - 0.015, x + w, y, z + 0.015, PAN[Math.floor(r() * PAN.length)]); x += w + 0.1 + r() * 0.25; }
+    }
+    for (const [x, d] of [[X0, 1], [X1, -1]]) for (let z = fw.z0 + 1.2; z < fw.z1 - 2.5; z += 1.7) for (let f = 1; f < fw.fl; f++) {
+      if (r() < 0.42) continue; const y = f * FL, a = Math.min(x, x + d * 0.42), b = Math.max(x, x + d * 0.42);
+      vita.box('trim', a, y - 0.03, z - 0.5, b, y + 0.03, z + 0.5, C('#b9b2a4')); vita.box('metal', d > 0 ? b - 0.03 : a, y + 0.03, z - 0.5, d > 0 ? b : a + 0.03, y + 0.34, z + 0.5, C('#50565c'));
+      if (r() < 0.6) vita.box('trim', d > 0 ? b - 0.12 : a, y + 0.24, z - 0.36, d > 0 ? b + 0.03 : a + 0.12, y + 0.38, z + 0.1, C(r() < 0.6 ? '#c8372d' : '#3f7a3a'));
+      if (r() < 0.22) { const px = x + d * 0.2, c = PAN[Math.floor(r() * PAN.length)]; vita.box('cloth', px - 0.09, y + 0.03, z + 0.18, px + 0.09, y + 0.42, z + 0.4, c); vita.box('trim', px - 0.07, y + 0.42, z + 0.22, px + 0.07, y + 0.58, z + 0.36, C('#d9a57c')); }
+    }
+    for (const [x, z] of [[X0 + 0.5, fw.z0 + 3.4], [X0 + 0.5, fw.z0 + 4.1], [X1 - 0.5, fw.z0 + 6.6]]) { vita.box('trim', x - 0.14, 0.2, z - 0.14, x + 0.14, 0.24, z + 0.14, C('#d9d4ca')); vita.box('metal', x - 0.14, 0, z - 0.14, x - 0.11, 0.5, z - 0.11, C('#777')); vita.box('metal', x + 0.11, 0, z + 0.11, x + 0.14, 0.2, z + 0.14, C('#777')); }
+  }
+  const gC = cant.fine(), gV = vita.fine(); hd.ferro = anno => { gC.visible = anno < 1984; gV.visible = anno >= 1984; }; hd.ferro(1982);
   /* paletti all'ingresso della corte: passa solo la Vespa */
   if (fw) { const z0 = fw.z0 - 2, ferro = C('#3b3f44'), bianco = C('#e8e4da'); for (const x of [20.2, 21.0, 22.0, 22.8]) { box('metal', x - 0.05, 0, z0 - 0.05, x + 0.05, 0.5, z0 + 0.05, ferro); box('metal', x - 0.055, 0.32, z0 - 0.055, x + 0.055, 0.4, z0 + 0.055, bianco); } }
   /* Ospedale Santo Spirito: croce rossa sul tetto e pensilina del pronto soccorso */
@@ -4172,7 +4191,7 @@ function bfs(sx,sz){FIELD.fill(32767);if(!inb(sx,sz))return;let h=0,t=0;const s0
 const fld=(x,z)=>inb(x,z)?FIELD[z*W+x]:32767;
 /* lo stesso a piedi: serve agli agenti per girare gli angoli invece di spingere contro i muri */
 const WFIELD=new Int16Array(W*H);function bfsW(sx,sz){WFIELD.fill(32767);if(!inb(sx,sz))return;let h=0,t=0;QB[t++]=sz*W+sx;WFIELD[sz*W+sx]=0;while(h<t){const k=QB[h++],x=k%W,z=(k/W)|0,d=WFIELD[k]+1;if(d>60)break;for(let i=0;i<4;i++){const nx=x+DIRS[i][0],nz=z+DIRS[i][1];if(!inb(nx,nz))continue;const nk=nz*W+nx;if(WFIELD[nk]<=d||!walkable(nx,nz))continue;WFIELD[nk]=d;QB[t++]=nk}}}
-const ROADT=[];for(let z=0;z<H;z++)for(let x=0;x<W;x++)if(G[z][x]==='R')ROADT.push([x,z]);
+let ultimaAuto=null;const ROADT=[];for(let z=0;z<H;z++)for(let x=0;x<W;x++)if(G[z][x]==='R')ROADT.push([x,z]);
 const losClear=(x0,z0,x1,z1)=>{const n=Math.ceil(Math.hypot(x1-x0,z1-z0)*3);for(let i=1;i<n;i++){const t=i/n;if(T(Math.floor(x0+(x1-x0)*t),Math.floor(z0+(z1-z0)*t))==='B')return false}return true};
 function spawnPolice(id){const[px,pz]=ppos();for(let t=0;t<60;t++){const[x,z]=pick(ROADT),e=Math.hypot(x+.5-px,z+.5-pz),f=fld(x,z);if(e<16||e>32||f>48)continue;if(VEH.some(v=>Math.abs(v.x-x-.5)<2.5&&Math.abs(v.z-z-.5)<2.5))continue;
  let best=null,bf=f;for(const[dx,dz]of DIRS){const q=fld(x+dx,z+dz);if(q<bf){bf=q;best=[dx,dz]}}return newVeh('police',id,spec(id).colors[0],x+.5,z+.5,best?Math.atan2(-best[0],-best[1]):0,{stuck:0,rev:0,crew:true})}return null}
@@ -4223,9 +4242,12 @@ function freeSpotNear(x,z){for(let r=0;r<6;r++)for(let dz=-r;dz<=r;dz++)for(let 
 function vehAt(x,z,r,skip){for(const v of VEH){if(v===skip||Math.abs(v.x-x)>2.5||Math.abs(v.z-z)>2.5)continue;const fx=-Math.sin(v.ang),fz=-Math.cos(v.ang),t=clamp((x-v.x)*fx+(z-v.z)*fz,-v.s.l*0.36,v.s.l*0.36);if(Math.hypot(v.x+fx*t-x,v.z+fz*t-z)<v.s.w*0.45+r)return v}return null}
 const canStand=(x,z,r,noVeh)=>{for(const[a,b]of[[-r,-r],[r,-r],[-r,r],[r,r]])if(!walkable(Math.floor(x+a),Math.floor(z+b)))return false;return noVeh||!vehAt(x,z,r)};
 function nearestEnterable(){let best=null,bd=1e9;for(const v of VEH){if(v.kind==='wreck'||v.fireT>0||v.sinking)continue;if((v.kind==='traffic'&&v.spd>4)||(v.kind==='police'&&Math.abs(v.vf)>3))continue;const d=Math.hypot(v.x-PL.x,v.z-PL.z),w=v.mission||v.mine?d-3:d; /* tra due auto vicine vince quella della missione */if(d<v.s.l*0.5+0.9&&w<bd){bd=w;best=v}}return best}
+let cambioT=-1e9;
 function enterCar(v){const k=v.patrol&&v.kind==='traffic'?'police':v.kind,id=v.id;v.patrol=false;if((!v.mine||v.mission&&/^m[12]$/.test(S.ph))&&!v.contata){v.contata=true;S.stolen++}
  // un furto fa arrivare le volanti solo se una pattuglia lo vede; chi ruba auto in corsa una dopo l'altra però si fa notare
  const seen=policeNear(12);
+ // salire su un'altra auto dove nessuno ti vede confonde le volanti: un lampeggiante in meno, al massimo ogni venti secondi
+ if(lvl()>0&&S.ph==='libero'&&!RAP&&v!==ultimaAuto&&k!=='police'&&!policeNear(14)&&Math.abs(S.clock-cambioT)>10){cambioT=S.clock;S.heat=Math.max(0,Math.floor(S.heat)-1+(S.heat>=2?.5:0));S.calmT=0;toast('Cercano ancora quella di prima: un lampeggiante in meno.')}ultimaAuto=v;
  if(k==='traffic'){toast(pick(['«Al ladro! AL LADROOO!»','«La macchina di mio cognato!»','«Mannaggia a te, scendi!»']));addHeat(seen?1:matchOn()?0.2:0.4);const dr=spawnCiv(v.x+Math.cos(v.ang)*-0.9,v.z+Math.sin(v.ang)*0.9);if(dr){dr.flee=6}}
  else if(k==='police'){toast('Hai rubato una volante. Sei matto.');addHeat(2)}
  else if(!v.mine&&!v.mission){if(id==='portavalori'){toast('Portavalori: allarme collegato alla Questura!');addHeat(1.5)}else if(EMERG[id]){toast('Un\'ambulanza rubata. Con '+(isTouch?'CLACSON':'H')+' accendi la sirena e il traffico si apre.');addHeat(0.6)}else if(seen){toast('La pattuglia ti ha visto rubarla.');addHeat(1)}else if(Math.random()<0.3){toast(pick(['«Oh! Quella è di mio cognato!»','«Mo\' chiamo il 113!» Ma il telefono è duplex, e sta parlando la vicina.','Qualcuno si affaccia, guarda, e torna alla televisione.']))}}
@@ -4261,9 +4283,17 @@ const LANE=(()=>{const N=W*H,inR=(x,z)=>inb(x,z)&&roadOK(x,z);
 // niente auto in sosta a ridosso degli incroci: lì chi svolta ha bisogno di spazio
 for(let i=PARK.length-1;i>=0;i--){const p=PARK[i];let j=false;for(let b=-2;b<=2&&!j;b++)for(let a=-2;a<=2;a++)if(LANE.jAt(p.x+a,p.z+b)){j=true;break}if(j)PARK.splice(i,1)}
 const ARC=Math.PI/2,JOCC=new Map();
+/* percorso guidato: distanza di ogni nodo da un punto della città, seguendo i sensi di marcia. Un'auto con v.rot sceglie sempre la svolta più breve */
+let PRED=null;function rotteVerso(x,z){const N=W*H*4;if(!PRED){PRED=new Map();for(let k=0;k<N;k++)if(LANE.ok[k]){const c=k>>2,s=LANE.succ(c%W,(c/W)|0,k%4);if(s)for(const q of s){const t=LANE.key(q[1],q[2],q[3]);let a=PRED.get(t);if(!a)PRED.set(t,a=[]);a.push(k)}}}
+ const D=new Int32Array(N).fill(-1),Q=[];for(let r=1;r<7&&!Q.length;r++)for(const k of LANE.nodes){const c=k>>2;if(Math.hypot(c%W+.5-x,((c/W)|0)+.5-z)<=r){D[k]=0;Q.push(k)}}
+ for(let h=0;h<Q.length;h++){const a=PRED.get(Q[h]);if(a)for(const p of a)if(D[p]<0){D[p]=D[Q[h]]+1;Q.push(p)}}return D}
+/* auto guidata da qui a lì */
+function autista(id,c,x,z,dx,dz,base){const D=rotteVerso(dx,dz);let b=null,bd=1e9;for(const k of LANE.nodes){if(D[k]<8)continue;const t=k>>2,X=t%W+.5,Z=((t/W)|0)+.5,e=Math.hypot(X-x,Z-z)+D[k]*.02;if(e<bd&&!VEH.some(v=>v.kind!=='traffic'&&Math.hypot(v.x-X,v.z-Z)<1.6)){bd=e;b=k}}if(b==null)return null;
+ for(const v of[...VEH])if(v.kind==='traffic'){const t=b>>2;if(Math.hypot(v.x-t%W-.5,v.z-((t/W)|0)-.5)<2.6)killVeh(v)}
+ const v=addTraffic(b,id);if(c){v.col=c;setCarPaint(v.g,c)}v.rot=D;v.meta=[dx,dz];v.base=base||5;v.mission=true;v.spd=0;return v}
 /* aggiunge un tratto al percorso */
 function planMore(v){const e=v.end;if(!e)return false;const s=LANE.succ(e[0],e[1],e[2]);if(!s){v.path.push({x:e[0]+.5,z:e[1]+.5,d:e[2],t:0,nd:e[2],len:1.5,out:true});v.end=null;return true}
- if(!s.length){v.end=null;return false}let tt=0;const w=s.map(q=>{const k=q[0]===0?4:q[0]===1?1.6:1.2;tt+=k;return k});let r=Math.random()*tt,i=0;while(i<s.length-1&&(r-=w[i])>0)i++;const q=s[i];
+ if(!s.length){v.end=null;return false}let tt=0;const w=s.map(q=>{const k=q[0]===0?4:q[0]===1?1.6:1.2;tt+=k;return k});let r=Math.random()*tt,i=0;while(i<s.length-1&&(r-=w[i])>0)i++;if(v.rot){let b=1e9;s.forEach((c,j)=>{const d=v.rot[LANE.key(c[1],c[2],c[3])];if(d>=0&&d<b){b=d;i=j}})}const q=s[i];
  v.path.push({x:e[0]+.5,z:e[1]+.5,d:e[2],t:q[0],nd:q[3],len:q[0]?ARC:1});v.end=[q[1],q[2],q[3]];return true}
 /* punto e direzione del percorso, a una certa distanza davanti all'auto */
 function railAt(v,dist){let q=v.q+dist,i=0;for(;;){while(i>=v.path.length)if(!planMore(v)){const p=v.path[v.path.length-1];if(!p)return null;q=p.len;i=v.path.length-1;break}const p=v.path[i];if(q<=p.len||(i===v.path.length-1&&!v.end))break;q-=p.len;i++}
@@ -4322,7 +4352,7 @@ function trafficAI(v,dt){const hl=v.s.l*0.5;
  if(stop&&why){v.stopT+=dt;const fermo=why.kind!=='traffic'&&!(Math.abs(why.vf||0)>0.5);
   if(v.stopT>3.5&&!v.honked&&dist2P(v.x,v.z)<14){v.honked=true;sfx.horn(Math.max(0.2,1-dist2P(v.x,v.z)/14))}
   if(fermo&&v.stopT>1.5&&!v.latT&&dritto()){let ok=true;for(let d=-0.5;d<=6.5&&ok;d+=0.8){const p=at(Math.max(d,-v.q),1);if(!roadOK(Math.floor(p[0]),Math.floor(p[1]))||blockedAt(v,p[0],p[1]))ok=false}if(ok){v.latT=1;v.passT=0;v.q=Math.max(0,v.q-0.25)}}
-  if(v.stopT>10&&fuoriVista(v.x,v.z)){v.gone=true;killVeh(v);return}}
+  if(v.stopT>10&&!v.rot&&fuoriVista(v.x,v.z)){v.gone=true;killVeh(v);return}}
  else{if(!stop){v.stopT=0;v.honked=false}else if((v.waitJ=(v.waitJ||0)+dt)>14){v.waitJ=0;v.ghost=2;const j=LANE.jAt(...railAt(v,hl+0.3));if(j&&dist2P(v.x,v.z)>19)JOCC.delete(j)}}
  v.dbg=why;if(!stop)v.waitJ=0;
  if(v.latT){if(stop&&v.lat<0.7&&v.stopT<6&&!(v.angry>0))stop=false,tg=1.3;let ok=true;for(let d=-1.2;d<=hl+1.6&&ok;d+=0.7){const p=at(Math.max(d,-v.q),0);if(blockedAt(v,p[0],p[1]))ok=false}if(ok||!dritto()&&v.lat>0.9)v.latT=0}
@@ -4494,7 +4524,8 @@ function fighterAI(p,dt){const[px,pz]=ppos(),dx=px-p.x,dz=pz-p.z,d=Math.hypot(dx
  if(!p.alert||!hostileTo(p)){if(p.guardX!=null&&Math.hypot(p.guardX-p.x,p.guardZ-p.z)>0.4)stepPed(p,p.guardX-p.x,p.guardZ-p.z,1.2,dt);else{p.mv=0;p.ang+=Math.sin(performance.now()/1500+p.x)*dt*0.4}return}
  if(p.leash&&Math.hypot(p.x-p.leash[0],p.z-p.leash[1])>p.leash[2]){stepPed(p,p.leash[0]-p.x,p.leash[1]-p.z,p.spd,dt);return}
  const want=w.id==='mani'?0.8:p.team==='cop'&&lvl()<2?0.7:w.id==='lup'?4:5.5;
- if(d>want+0.5||!sees)stepPed(p,dx,dz,p.spd*(d>8?1.1:0.8),dt);else if(d<want-1.5&&w.id!=='mani')stepPed(p,-dx,-dz,p.spd*0.6,dt);else{p.strafe=(p.strafe||(Math.random()<0.5?1:-1));if(Math.random()<dt*0.5)p.strafe*=-1;stepPed(p,-dz*p.strafe,dx*p.strafe,p.spd*0.45,dt);p.ang=Math.atan2(-dx,-dz)}
+ if(p.fiuta&&!sees){const cx=Math.floor(p.x),cz=Math.floor(p.z);let b=inb(cx,cz)?WFIELD[cz*W+cx]:32767,tx=px,tz=pz;for(const[a,c]of DIRS){const X=cx+a,Z=cz+c;if(inb(X,Z)&&WFIELD[Z*W+X]<b){b=WFIELD[Z*W+X];tx=X+.5;tz=Z+.5}}stepPed(p,tx-p.x,tz-p.z,p.spd*1.15,dt)}
+ else if(d>want+0.5||!sees)stepPed(p,dx,dz,p.spd*(d>8?1.1:0.8),dt);else if(d<want-1.5&&w.id!=='mani')stepPed(p,-dx,-dz,p.spd*0.6,dt);else{p.strafe=(p.strafe||(Math.random()<0.5?1:-1));if(Math.random()<dt*0.5)p.strafe*=-1;stepPed(p,-dz*p.strafe,dx*p.strafe,p.spd*0.45,dt);p.ang=Math.atan2(-dx,-dz)}
  p.cd-=dt;const canShoot=p.team!=='cop'||lvl()>=2;if(canShoot&&sees&&p.cd<=0&&d<w.range*(w.id==='mani'?1:0.95)&&(!isTouch||Math.abs(dz)<6.2)) /* sul telefono non ti spara chi è fuori dallo schermo */npcFire(p,dt)}
 /* un incidente non è un delitto: al primo la polizia ti guarda storto, al secondo in mezzo minuto ti cerca */
 let INVEST=false,incT0=-1e9;function incidente(grave){const n=performance.now()/1000,di_nuovo=n-incT0<30;if(n-incT0<1.2)return;incT0=n;if(!policeNear(12))return;
@@ -4917,7 +4948,7 @@ STEPS.m3b={setup(){objAt('bar_n','Torna al Bar Sport per la spartizione');setMus
   else{S.lire+=2000000;S.flags.saraceno=2;await say('Questo sì che è parlare. Il Ponte non se lo scorda.','IL SARACENO')}
   S.loot=0;S.flags.atto1=true;clearMission();go('libero',true);endCard()})()}};
 /* ---------------- città libera: ordini dell'Autosilo, negozi ---------------- */
-STEPS.libero={setup(){setObj('');setMusic('asse84');if(!S.flags.sdGuards)S.flags.sdGuards=true},tick(){if(RAP||GIRO||borsaTick())return;if(S.dritta!=null&&drittaTick())return;freeTick()}};
+STEPS.libero={setup(){setObj('');setMusic('asse84');if(!S.flags.sdGuards)S.flags.sdGuards=true},tick(){comeSiEsce();if(RAP||GIRO||borsaTick())return;if(S.dritta!=null&&drittaTick())return;freeTick()}};
 STEPS.finale={tick(){}};STEPS.wait={};
 /* ---------------- missione fallita: si dice cosa è andato perso e si riparte da un punto preciso, con soldi e armi di allora ---------------- */
 const CKP={};const snap=ph=>{CKP[ph]=JSON.parse(JSON.stringify({lire:S.lire,arm:S.arm,ammo:S.ammo,own:S.own,wep:S.wep,clock:S.clock,festa:S.festa}))};
@@ -4943,15 +4974,18 @@ let shopCD=0;
 /* dal Bar Sport, a città libera, comincia l'Atto II */
 async function barSport(){const c=await choose('Il Saraceno ha lasciato detto che ha un lavoro. Roba di Rancitelli, estate 1984.',['Comincia l\'Atto II','Non ancora'],'BAR SPORT');if(c===0)atto2Inizio()}
 /* casa: il giorno cambia solo se ci dormi */
-async function casaTua(){if(lvl()>0)return say('Con le volanti sotto casa? Prima seminale, poi sali.','CASA TUA');
+async function casaTua(){if(lvl()>0){if(policeNear(15))return say('Con le volanti sotto casa? Falle allontanare un attimo, poi sali.','CASA TUA');
+  S.heat=0;S.calmT=0;for(const v of[...VEH])if(v.kind==='police')killVeh(v);await say(['Luce spenta, tapparella giù. Le sirene passano sotto e tirano dritto.'].concat(S.borsa>0?['Vuoti la borsa sul letto e conti due volte.']:[]),'CASA TUA')}
+ if(S.borsa>0)incassa('La borsa finisce sotto il letto. Adesso è roba tua.');
  const c=await choose('Una stanza al terzo piano, il ventilatore, la finestra sul cortile. La padrona non fa domande.',['Dormire fino a stasera','Riposare un\'ora','Uscire'],'CASA TUA');if(c===2)return;
  await loadCard(c===0?'DORMI':'TI RIPOSI','CASA TUA · ZANNI',c===0?'Il ventilatore gira, le serrande sono giù. Quando apri gli occhi è di nuovo sera.':'Ti lavi la faccia, ti siedi sul letto, conti i soldi. Tornano sempre meno di quelli che ricordavi.',1800,()=>{S.hp=100;S.calmT=0;S.heat=0;if(c===0){S.festa=false;S.fineFesta=0;S.day=(S.day||0)+1;S.clock=20*60+30;for(const v of VEH)if(v.kind==='traffic'&&v.g.userData.flag)v.g.userData.flag.visible=false}else S.clock=Math.min(29*60,S.clock+60)});
  save();toast('Salute piena. Partita salvata.')}
 function shopsTick(dt){shopCD-=dt;if(busy()||shopCD>0||RAP)return;
  // a piedi
  if(!PL.car){
-  if(S.ph==='libero'&&!GIRO&&nearPlace('casatua',1.3)){if(bussa('Casa tua: dormi e salva')){shopCD=1;casaTua()}return}
+  if(S.ph==='libero'&&!GIRO&&nearPlace('casatua',1.3)){if(bussa(S.borsa>0?'Casa tua: posa la borsa':lvl()>0?'Casa tua: nasconditi':'Casa tua: dormi e salva')){shopCD=1;casaTua()}return}
   if(S.ph==='libero'&&S.flags.atto1&&S.atto!==2&&!GIRO&&nearPlace('bar_n',1.3)){if(bussa('Bar Sport: Atto II')){shopCD=1;barSport()}return}
+  if(S.ph==='libero'&&S.atto===2&&S.flags.atto2a&&!S.flags.atto2&&!GIRO&&nearPlace('bar_n',1.3)){if(bussa('Bar Sport: riprendi l\'Atto II')){shopCD=1;atto2Riprendi()}return}
   if(rapinaOfferta())return;
   if(nearPlace('zio',1.2)){if(bussa('Officina Lo Zio')){shopCD=1;zioMenu()}return}
   if(nearPlace('sarto',1.2)){if(bussa('Sarteria Blindata, giubbotto '+fmtL(800000))){shopCD=1;if(S.arm>=100)toast('Il giubbotto ce l\'hai già.');else if(S.lire<800000)toast('Non hai abbastanza lire.');else{S.lire-=800000;S.arm=100;sfx.jingle();toast('Il sarto ti prende le misure. Giubbotto antiproiettile.')}}return}
@@ -4959,8 +4993,8 @@ function shopsTick(dt){shopCD-=dt;if(busy()||shopCD>0||RAP)return;
   if(nearPlace('autosilo',1.4)&&S.ph==='libero'){if(bussa('Autosilo Zanni')){shopCD=1;autosiloMenu()}return}}
  // in macchina
  else{const v=PL.car;if(Math.abs(v.vf)>1.5)return;
-  for(const k of['vernice_n','vernice_s'])if(nearPlace(k,2.6)){if(v.mission&&M.alf===v)return;setHint('Targa & Vernice: '+fmtL(500000)+(isTouch?'':' · E'));labB='ENTRA';if(PRESSED('ENTER')){shopCD=1;
-   if(S.lire<500000)toast('Senza 500 mila lire niente vernice.');else{S.lire-=500000;const c=pick(v.s.colors.filter(c=>c!==v.col))||v.col;v.col=c;setCarPaint(v.g,c);v.hp=v.s.hp;S.heat=0;S.calmT=0;sfx.jingle();big('TARGA NUOVA, COLORE NUOVO');toast('Per la Questura sei un\'altra macchina.')}}return}
+  for(const k of['vernice_n','vernice_s'])if(nearPlace(k,2.6)){if(v.mission&&M.alf===v)return;if(S.ph==='n9'){setHint('La serranda è giù. Stanotte niente vernice.');return}setHint('Targa & Vernice: '+fmtL(500000)+(isTouch?'':' · E'));labB='ENTRA';if(PRESSED('ENTER')){shopCD=1;
+   if(S.lire+(S.borsa||0)<500000)toast('Senza 500 mila lire niente vernice.');else{if(S.lire<500000)S.borsa-=500000;else S.lire-=500000;const c=pick(v.s.colors.filter(c=>c!==v.col))||v.col;v.col=c;setCarPaint(v.g,c);v.hp=v.s.hp;S.heat=0;S.calmT=0;sfx.jingle();big('TARGA NUOVA, COLORE NUOVO');toast('Per la Questura sei un\'altra macchina.');if(S.borsa>0)setTimeout(()=>incassa('Il verniciatore non guarda nella borsa. Fa parte del prezzo.'),900)}}return}
   if(nearPlace('autosilo',3)&&S.order&&v.id===S.order.id&&S.ph==='libero'){setHint('Consegna la '+spec(v.id).n+(isTouch?'':' · E'));labB='DAI';if(PRESSED('ENTER')){shopCD=1;const pay=Math.round(S.order.pay*clamp(v.hp/v.s.hp,0.3,1)/1000)*1000;exitCar();killVeh(v);S.lire+=pay;S.orders++;S.order=null;sfx.jingle();big('+ '+fmtL(pay))}return}}}
 function freeTick(){if(!S.order&&S.orders<1&&!S.flags.orderHint){S.flags.orderHint=true;toast('Il ricettatore dell\'Autosilo di Zanni cerca macchine.')}
  if(S.order)setObj('Ordinazione: '+spec(S.order.id).n+' all\'Autosilo di Zanni · '+fmtL(S.order.pay),DOOR('autosilo').x+.5,DOOR('autosilo').z+.5);else setObj('')}
@@ -4970,7 +5004,7 @@ function busted(){if(S.ph==='dead')return;const prev=S.ph;S.busted++;downT=3;S.p
  setTimeout(()=>respawn('questura','Due ore di Questura, un avvocato di Chieti e una multa salata.',prev),2600)}
 function wasted(){if(S.ph==='dead')return;const prev=S.ph;S.wasted++;S.ph='dead';PL.p.die();big('SEI A TERRA');tone(110,0.8,'sawtooth',0.06);
  setTimeout(()=>respawn('ospedale','Ti hanno ricucito al Santo Spirito. Il conto lo paghi tu.',prev),2600)}
-function respawn(k,msg,prev){if(RAP||S.borsa>0){RAP=null;S.borsa=0;msg+=' La borsa resta a loro.'}if(PL.car){const v=PL.car;exitCar();if(v.mission&&M.alf!==v)killVeh(v)}const q=DOOR(k);PL.p.g.rotation.set(0,0,0);PL.p.g.position.y=0;PL.p=Object.assign(PL.p,{dead:false});
+function respawn(k,msg,prev){if(RAP||S.borsa>0){const b=Math.floor(RAP?RAP.b:S.borsa);RAP=null;S.borsa=0;msg+=' In borsa c\'erano '+fmtL(Math.floor(b/10000)*10000)+': persi, non erano ancora tuoi.'}if(PL.car){const v=PL.car;exitCar();if(v.mission&&M.alf!==v)killVeh(v)}const q=DOOR(k);PL.p.g.rotation.set(0,0,0);PL.p.g.position.y=0;PL.p=Object.assign(PL.p,{dead:false});
  scene.remove(PL.p.g);PL.p=makePerson({shirt:'#c98a2e',pants:'#26344f',hair:'#141414',skin:'#d9a57c'});scene.add(PL.p.g);placeOnFoot(q.x+.5,q.z+.5);
  const fee=k==='ospedale'?1000000:Math.max(1000000,Math.round(S.lire*0.25/1000)*1000);S.lire=Math.max(0,S.lire-fee);S.hp=100;S.arm=0;S.heat=0;S.calmT=0;
  if(k==='questura'){for(const w of WEAPONS)if(w.cost){S.own[w.id]=false;S.ammo[w.id]=0}S.wep=0}
@@ -5063,12 +5097,12 @@ let busta=null;function drittaTick(){const D=DRITTE[S.dritta];if(!D){S.dritta=nu
  if(!busta&&dist2P(q.x,q.z)<30){const[x,z]=freeSpotNear(q.x+.5,q.z+.5);busta=addPick('cash',x,z,D.v,{life:Infinity})}if(busta){OBJ.x=busta.x;OBJ.z=busta.z;if(!PICKS.includes(busta)){busta=null;S.dritta=null;setObj('');const p=D.v*0.1;S.lire-=p;toast('Il dieci per cento va a Natasha: '+fmtL(p)+'.')}}return true}
 
 /* ======== src/63_atto2.js ======== */
-/* ===================== Atto II · Il Ferro di Cavallo (venerdì 15 giugno 1984), prima parte ===================== */
+/* ===================== Atto II · Il Ferro di Cavallo (venerdì 15 giugno 1984), prima parte (la seconda è in 63b_atto2.js) ===================== */
 const A2BACK={n1:'n1',n2:'n2',n3:'n3',n3b:'n3b',n4:'n4'};
 const VT={x:21,z:160};// Via Tavo, davanti all'arco del Ferro di Cavallo
 const GETT={shirt:'#6b7fa8',pants:'#3a3f4a',hair:'#2a1a10',skin:'#e2c3a4'};
 const nearXZ=(x,z,r)=>dist2P(x,z)<r;
-function atto2Mondo(){S.atto=2;YEAR=1984;S.festa=false;S.fineFesta=0;S.loot=0;S.heat=0;S.calmT=0;for(const v of[...VEH])if(v.kind==='traffic'&&v.g.userData.flag)v.g.userData.flag.visible=false}
+function atto2Mondo(){S.atto=2;YEAR=1984;HDX.ferro&&HDX.ferro(1984);S.festa=false;S.fineFesta=0;S.loot=0;S.heat=0;S.calmT=0;for(const v of[...VEH])if(v.kind==='traffic'&&v.g.userData.flag)v.g.userData.flag.visible=false}
 async function atto2Inizio(){if(CARD)return;$('#end').hidden=true;await loadCard('ATTO II · IL FERRO DI CAVALLO','PESCARA · VENERDÌ 15 GIUGNO 1984','Due anni dopo la notte del Mundial. La Banda del Ponte ha le macchine nuove, e in Via Tavo la gente fa la fila davanti a una porta che non è un negozio.',7000,()=>{atto2Mondo();S.day=0;S.clock=22*60;S.dritteN=S.dritteN||0;if(PL.car)exitCarForce();clearMission()});
  $('#title').hidden=true;const q=DOOR('bar_n');placeOnFoot(q.x+.5,q.z+.5);S.wep=0;go('n1')}
 function exitCarForce(){const v=PL.car;if(!v)return;v.vf=v.vl=0;exitCar()}
@@ -5127,8 +5161,150 @@ STEPS.n4={setup(){cabina();S.wep=0;M.t=180;M.g=6;M.gi=0;M.via=false;M.hp=null;M.
   objAt('ospedale','Santo Spirito, prima possibile · '+T()+(M.cab===1&&nearXZ(CAB.x,CAB.z,24)?' · la cabina è lì':''));
   if(nearPlace('ospedale',5)&&Math.abs(v.vf)<2.5){M.fine=true;S.ph='wait';S.heat=0;for(const o of[...VEH])if(o.kind==='police')killVeh(o);(async()=>{await say(['Lo prendono in due, di corsa, senza chiedere il nome.','Resti nel corridoio con la sua giacca in mano. In tasca c\'è '+(S.flags.telefonata?'un biglietto con un numero di telefono, scritto grande, da una che ci vede poco.':'un gettone del telefono, ancora caldo.')],'SANTO SPIRITO');
    await say(['È vivo. Stanotte.','Lei è un parente?'],'IL MEDICO DI GUARDIA');const c=await choose('',['«Un amico»','«No»','Non rispondere'],'');S.flags.parente=c;await say(c===0?'Allora torni. Che di amici, qui, non ne vengono mai.':'Il medico guarda le tue mani, poi l\'orologio. «Capisco.»',c===0?'IL MEDICO DI GUARDIA':'');S.flags.atto2a=true;clearMission();go('libero',true);atto2Fine()})()}}};
-function atto2Fine(){schedaFine('ATTO II · PRIMA PARTE','Pescara, luglio 1984. Gettone è vivo. Il pacco era il tuo.',[['Lire in tasca',fmtL(S.lire)],['Collezione',S.coll.length+'/'+NMOD]],
- 'Il seguito del Ferro di Cavallo è in lavorazione. Intanto Pescara, estate 1984, è tua: ordini dell\'Autosilo, Baretto, negozi.',[['bEnd','RESTA NEL 1984',()=>{JUKE.stop(1200);chiudiFine()}]])}
+function atto2Fine(){schedaFine('ATTO II · METÀ STRADA','Pescara, luglio 1984. Gettone è vivo. Il pacco era il tuo.',[['Lire in tasca',fmtL(S.lire)],['Collezione',S.coll.length+'/'+NMOD]],
+ 'In Via Tavo sta per succedere qualcosa. Puoi andarci subito, oppure girare la città e riprendere dal Bar Sport quando vuoi.',[['bAvanti','NOVE GIORNI DOPO',()=>{JUKE.stop(1200);chiudiFine();atto2Parte2()}],['bEnd','RESTA NEL 1984',()=>{JUKE.stop(1200);chiudiFine()}]])}
+
+/* ======== src/63b_atto2.js ======== */
+/* ===================== Atto II · Il Ferro di Cavallo, seconda parte (luglio 1984) =====================
+   San Donato si prende la corte, qualcuno ha detto l'ora, e bisogna decidere che cosa raccontare al Saraceno. */
+Object.assign(A2BACK,{n5:'n5',n6:'n6',n7:'n7',n8:'n8',n9:'n9'});
+Object.assign(HEATCAP,{n5:1.9,n6:1.9,n7:1.9,n8:1.9});
+const MARCHI=[];// segni in più sulla minimappa
+const SARA={shirt:'#7c1d1d',pants:'#111',hair:'#1a1a1a'},PONTE={shirt:'#3b2f2a',pants:'#1f2937'},NANDO={shirt:'#c9c4b4',pants:'#4a4438',hair:'#6b6256',sleeve:'#c9c4b4'};
+const RADIO=()=>PLACES.radio,BST=()=>PLACES.bar_sd;
+const saraceno=(x,z)=>spawnPed('gang',x,z,{keep:true,look:SARA,wep:'pist',hostile:false,guardX:x,guardZ:z});
+const aPiedi=()=>!PL.car;
+/* pulizia tra una missione e l'altra: via comparse e segni, le auto della missione diventano auto qualsiasi */
+function sgombra(auto){MARCHI.length=0;for(const k in M){const v=M[k];if(Array.isArray(v)){for(const p of v)if(p&&p.g&&VEH.includes(p))killVeh(p);else if(p&&p.sp&&PICKS.includes(p))takePick(p);else if(p&&p.p&&PEDS.includes(p)){if(p.dead)p.keep=false;else removePed(p)}}else if(v&&v.p&&PEDS.includes(v))removePed(v);else if(v&&v.g&&VEH.includes(v)){if(auto&&v!==PL.car)killVeh(v);else v.mission=false}delete M[k]}cabineVia()}
+/* quando va storta: si dice perché e si riparte da un punto preciso */
+async function rifaiQui(testo,ph,x,z){if(M.failing)return;M.failing=true;S.ph='wait';big('MISSIONE FALLITA');await new Promise(r=>setTimeout(r,1700));await choose(testo,['Riprova'],'MISSIONE FALLITA');if(PL.car)exitCarForce();sgombra(true);S.hp=Math.max(S.hp,80);S.heat=0;S.calmT=0;for(const v of[...VEH])if(v.kind==='police')killVeh(v);placeOnFoot(...freeSpotNear(x,z));go(ph)}
+function atto2Parte2(){return(async()=>{await loadCard('NOVE GIORNI DOPO','PESCARA · LUGLIO 1984','San Donato si è preso la corte del Ferro di Cavallo in mezz\'ora, alle undici in punto, nell\'unico momento in cui sotto l\'arco non c\'era nessuno. Il Saraceno non crede ai momenti.',5600,()=>{if(PL.car)exitCarForce();sgombra(true);S.heat=0;S.calmT=0;S.hp=100;S.day=Math.max(S.day||0,30);S.clock=22*60+20;placeOnFoot(...freeSpotNear(27.5,157.5))});go('n5')})()}
+async function atto2Riprendi(){const c=await choose('Il telefono del bar ha squillato tre volte in un\'ora. Cercano te, da Rancitelli.',['Vai a Rancitelli','Non ancora'],'BAR SPORT');if(c===0)atto2Parte2()}
+
+/* ---------------------------------------------------------------- N5 · La corte: riprenderla e tenerla */
+const nellaCorte=(x,z)=>x>16.5&&x<26&&z>160&&z<172;
+function alleati(dt){for(const a of M.ami||[]){if(a.dead)continue;a.sp=(a.sp==null?1+Math.random():a.sp)-dt;if(a.sp>0)continue;let b=null,bd=10;for(const p of M.nem||[]){if(p.dead)continue;const d=Math.hypot(p.x-a.x,p.z-a.z);if(d<bd&&losClear(a.x,a.z,p.x,p.z)){bd=d;b=p}}a.sp=b?.9+Math.random()*.7:.3;if(!b)continue;
+  a.ang=Math.atan2(-(b.x-a.x),-(b.z-a.z));a.p.aim=.5;sfx.gun('pist',.35);const ok=Math.random()<.45,j=()=>ok?0:(Math.random()-.5)*1.4;TRC.add(a.x,a.z,b.x+j(),b.z+j());if(ok)pedHurt(b,13,false,[(b.x-a.x)/bd,(b.z-a.z)/bd])}}
+STEPS.n5={setup(){M.f=S.flags.n5vista?1:0;M.civ0=S.civ||0;M.nem=[];M.bfs=0;setMusic('ferro78');
+  M.sar=saraceno(28.6,157.5);M.ami=[[27.4,160.5],[29.4,160.4]].map(([x,z])=>spawnPed('gang',x,z,{keep:true,look:PONTE,wep:'pist',hostile:false,guardX:x,guardZ:z}));
+  for(const[x,z,t]of[[18.6,164.6,'sd'],[24.4,165.4,'sd'],[19.4,168.8,'sd'],[23.6,169.4,'sd'],[21.4,170.6,'sd_boss']])M.nem.push(spawnPed(t,x,z,{keep:true,guardX:x,guardZ:z,leash:[21.5,166.5,8.5]}));
+  for(const p of[...PICKS])if(p.a2)takePick(p);M.cura=[addPick('hp',17.6,171.3,0,{life:Infinity,a2:1}),addPick('arm',25.4,171.3,0,{life:Infinity,a2:1})];
+  if(!VEH.some(v=>v.mission))vicino('fiat131','#8a1c1c',31,157.5);setObj('Via Tavo: parla con il Saraceno',M.sar.x,M.sar.z);big('LA CORTE È LORO')},
+ tick(dt){if(busy())return;const vivi=alive(M.nem);
+  if(M.f===0){setObj('Via Tavo: parla con il Saraceno',M.sar.x,M.sar.z);if(M.t||!aPiedi()||!nearXZ(M.sar.x,M.sar.z,2))return;M.t=true;(async()=>{
+    await say(['Alle undici cambia il palo. Tre minuti, e sotto l\'arco non c\'è nessuno. San Donato è entrato in quei tre minuti.','Stanotte la corte torna del Ponte. Sono in cinque, armati, e là sopra ci abita la gente: guarda dove spari.'],'IL SARACENO');
+    const c=await choose('Entri per primo tu.',['«E gli altri?»','«Lo sapevano, a che ora»','Andare'],'IL SARACENO');await say(c===0?'Gli altri stanno sull\'arco e ti coprono. Gli altri hanno famiglia.':c===1?'Lo sapevano. Una cosa alla volta: prima la corte, poi la lingua.':'Così mi piaci.','IL SARACENO');
+    if(!(S.ammo.pist>40)){giveWeapon('pist',60);toast('Ricevuto: BERETTA 9MM · 60 colpi')}S.flags.n5vista=true;M.f=1;save()})();return}
+  // il fronte: gli uomini del Ponte avanzano fin sotto l'arco quando entri
+  if((M.bfs-=dt)<=0){M.bfs=.5;const[px,pz]=ppos();bfsW(Math.floor(px),Math.floor(pz))}
+  if(M.f>=1&&!M.av&&nearXZ(21.5,161,5)){M.av=true;M.ami.forEach((a,i)=>{a.guardX=20.4+i*2.2;a.guardZ=161.6})}
+  if(M.av)alleati(dt);
+  if(M.f===1){const n=vivi.length;setObj(n?'Riprendi la corte: '+n+(n===1?' rimasto':' rimasti'):'',21.5,167);if(nellaCorte(PL.x,PL.z)&&aPiedi()&&!M.al){M.al=true;for(const p of vivi)if(Math.hypot(p.x-PL.x,p.z-PL.z)<9)p.alert=true;setMusic('questura')}
+   if(!n){M.f=2;M.at=5;toast('Alle finestre si spengono le luci, una dopo l\'altra. Nella corte resta solo l\'odore.');setObj('Resta nella corte: tornano',21.5,167)}return}
+  // due ondate, una per lato della Tiburtina: arrivano in macchina e scendono all'arco
+  if(M.f===2||M.f===3){const w=M.f===2?0:1;setObj(vivi.length?'Tieni la corte: '+vivi.length+' ancora in piedi':'Tieni la corte: arrivano da '+(w?'Portanuova':'San Donato'),21.5,167);
+   if(M.at>0){if((M.at-=dt)<=0){big(w?'ANCORA LORO':'ARRIVANO GLI ALTRI');M.auto=autista(w?'fiat238':'fiat131',w?'#3f5a45':'#1f7a4d',w?6:50,158.5,w?17:26,158.6,6.6);M.arr=13}return}
+   if(M.arr>0){M.arr-=dt;const v=M.auto,ok=v&&VEH.includes(v),qui=ok&&Math.hypot(v.x-21.5,v.z-158.6)<8;if(qui||M.arr<=0||!ok){M.arr=0;let x=w?16:27,z=158.6;if(ok){x=v.x;z=v.z;v.kind='parked';v.rot=null;v.vf=v.vl=0;v.J=0}
+     for(let i=0;i<(w?4:3);i++){const[a,b]=freeSpotNear(x+(i%2?1.4:-1.4),z+1.4+(i>1?.8:0));M.nem.push(spawnPed(i===3?'sd_boss':'sd',a,b,{keep:true,alert:true,fiuta:true}))}}return}
+   if(!vivi.length){if(!w){M.f=3;M.at=6;toast('Dieci secondi di silenzio. Qualcuno al terzo piano rimette a posto i gerani.')}else M.f=4}
+   else if(!nearXZ(21.5,166,30)){M.fuga=(M.fuga||0)+dt;if(M.fuga>1)setHint('Torna nella corte, o se la riprendono');if(M.fuga>14)return rifaiQui('Hai lasciato la corte. San Donato ci ha messo due minuti, stavolta senza bisogno dell\'orologio.','n5',30,157.5)}else M.fuga=0;return}
+  if(M.f===4){const v=M.auto&&VEH.includes(M.auto)?M.auto:{x:17,z:158.6};setObj('Una radio è rimasta accesa: vai all\'auto di San Donato',v.x,v.z);if(!nearXZ(v.x,v.z,2.6)||M.t2)return;M.t2=true;(async()=>{
+    await say(['Il quadro è acceso. Radio Libera, le dediche della notte.','«...e questa, come ogni notte, è per gli amici di Via Tavo. Alle undici in punto. Da chi vi vuole bene.»'],'L\'AUTORADIO');
+    await say(['Hai capito come glielo dicono? Con le dediche. Come i fidanzati.','E io so pure chi. Il ragazzo del gettone, che sta in ospedale con la bocca aperta e niente da fare.'],'IL SARACENO');
+    const c=await choose('Ti guarda. Aspetta che tu dica di sì.',['«Gettone dorme da nove giorni»','«Trovo io chi parla»','Non dire niente'],'IL SARACENO');S.flags.difeso=c;
+    await say(c===0?'Uno che dorme non fa telefonate. Forse. Portami un nome migliore, allora.':c===1?'Hai tempo fino a domani notte. Poi un nome lo trovo io, e il suo è già scritto.':'Chi sta zitto è già d\'accordo. Però vai a sentire, alla radio. Voglio essere educato.','IL SARACENO');
+    const g=(S.civ||0)-M.civ0;S.flags.corteCivili=g;if(g>0)await say('E hai preso uno che abitava qui. Quello non me lo chiede San Donato: me lo chiede sua moglie.','IL SARACENO');
+    S.lire+=3000000;big('+ L. 3.000.000');const q=freeSpotNear(31,157.5);sgombra(false);vicino('a112','#f2c230',q[0],q[1]);go('n6')})()}}};
+
+/* ---------------------------------------------------------------- N6 · La dedica: una voce al telefono, tre cabine */
+const CABT=[],CABD=[
+ {k:'staz',n:'la stazione',x:79.5,z:78.8,i:['«Scusa, parla più forte, qui c\'è un chiasso.»','Sotto la voce c\'è una campanella che non smette, e poi un treno. La stazione.']},
+ {k:'lung',n:'il lungomare',x:119.2,z:109.5,i:['«C\'è un vento che mi porta via le parole.»','Sotto la voce c\'è il mare, e un juke-box di stabilimento. Il lungomare.']},
+ {k:'piaz',n:'Piazza Salotto',x:90.5,z:90.5,i:['«Aspetta, c\'è gente che passa.»','Sotto la voce ci sono bambini, un pallone, un cameriere che chiama i tavoli. Piazza Salotto.']}];
+function cabineVia(){for(const c of CABT)scene.remove(c.g);CABT.length=0;MARCHI.length=0}
+function cabine(){cabineVia();for(const d of CABD){const[x,z]=freeSpotNear(d.x,d.z),g=new THREE.Group(),b=(w,h,p,y,c,e)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,p),new THREE.MeshStandardMaterial({color:c,roughness:.5,emissive:e||0,emissiveIntensity:e?.9:0,transparent:!!e,opacity:e?.55:1}));m.position.y=y;m.castShadow=true;g.add(m)};
+  b(.86,.1,.86,.05,0x8c8f94);b(.78,1.75,.78,.97,0xbfd8e6,0x4a6a78);b(.88,.2,.88,1.94,0xd9a520);
+  const cv=canvas(256,72),q=cv.getContext('2d');q.font='34px Bungee,sans-serif';q.fillStyle='rgba(8,12,22,.92)';q.fillRect(28,6,200,58);q.strokeStyle='#ffd166';q.lineWidth=4;q.strokeRect(28,6,200,58);q.fillStyle='#ffd166';q.textAlign='center';q.textBaseline='middle';q.fillText('CABINA',128,36);
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tex(cv),transparent:true,depthTest:false,depthWrite:false,toneMapped:false}));s.scale.set(3.4,.96,1);s.position.y=3;s.renderOrder=20;g.add(s);g.position.set(x,0,z);scene.add(g);CABT.push({d,x,z,g,s,visto:false})}}
+STEPS.n6={setup(){sgombraPed();cabineVia();M.f=S.flags.n6vista?1:0;const q=RADIO();setMusic('londraNoir');if(!M.lor||!PEDS.includes(M.lor))M.lor=spawnPed('gett',q.x+.5,q.z-.4,{keep:true,guardX:q.x+.5,guardZ:q.z-.4,look:{shirt:'#d8566a',pants:'#22304a',hair:'#2a1712'}});big('LA DEDICA');objAt('radio','Radio Libera, sui Colli: chiedi chi manda le dediche')},
+ tick(dt){if(busy())return;const L=M.lor;if(M.f<2){objAt('radio',M.f?'Torna a Radio Libera: la telefonata sta per arrivare':'Radio Libera, sui Colli: chiedi chi manda le dediche');if(M.t||!aPiedi()||!nearXZ(L.x,L.z,2))return;M.t=true;(async()=>{
+    if(!S.flags.n6vista){await say(['Se sei della SIAE non c\'è nessuno. Se sei uno che chiede le dediche, siamo pieni fino ad agosto.'],'LOREDANA');const c=await choose('Ha trent\'anni, le cuffie al collo e un mixer tenuto insieme col nastro.',['«Chi chiama per Via Tavo?»','«C\'è gente che si è fatta male»'],'LOREDANA');
+     await say(c===0?'Uno educato. Chiama ogni notte, dice due parole e riattacca. Io leggo quello che mi dicono, non faccio la spia.':'...Io pensavo che fosse una storia d\'amore. Giuro.','LOREDANA')}
+    await say(['Chiama sempre da una cabina, mai la stessa: si sente la moneta che cade. In giro ce ne sono tre: stazione, lungomare, Piazza Salotto.','Tra un minuto telefona. Io lo tengo in linea quanto posso, tu ascolta la radio e corri. Dai rumori si capisce dov\'è.'],'LOREDANA');
+    S.flags.n6vista=true;save();cabine();for(const c of CABT)MARCHI.push({x:c.x,z:c.z,t:'T',col:'#ffd166',c});M.giusta=CABT[Math.floor(Math.random()*3)];M.t0=0;M.f=2;M.tm=150;if(!PL.car&&!VEH.some(v=>v.mission&&dist2P(v.x,v.z)<25))vicino('a112','#f2c230',PL.x,PL.z);big('È IN LINEA')})();return}
+  M.t0+=dt;M.tm-=dt;const s=Math.max(0,Math.ceil(M.tm)),T=Math.floor(s/60)+':'+String(s%60).padStart(2,'0'),I=M.giusta.d.i;
+  if(M.t0>5&&!M.i1){M.i1=true;toast('Radio Libera, la voce al telefono: '+I[0])}if(M.t0>24&&!M.i2){M.i2=true;toast(I[1])}
+  if(M.t0>58&&!M.i3){M.i3=true;toast('Loredana, in onda: «E dimmi, com\'è la serata lì da te?» La voce ride, ma ha fretta.')}
+  setObj('Trova la cabina prima che riattacchi · '+T+(M.i2?' · '+M.giusta.d.n:' · ascolta la radio'),M.i2?M.giusta.x:null,M.i2?M.giusta.z:null);
+  if(M.tm<=0){const q=RADIO();return rifaiQui('Ha riattaccato. Loredana ha messo su un lento, che dura quattro minuti e non serve a niente.','n6',q.x-2,q.z)}
+  for(const c of CABT)if(!c.visto&&nearXZ(c.x,c.z,4.2)){if(c!==M.giusta){c.visto=true;c.s.visible=false;MARCHI.splice(MARCHI.findIndex(m=>m.c===c),1);toast('La cornetta è al suo posto. Qui stasera non ha chiamato nessuno.');continue}
+   S.flags.cab=c.d.k;(async()=>{S.ph='wait';M.con=spawnPed('gett',c.x+.9,c.z+.3,{keep:true,look:NANDO,guardX:c.x+.9,guardZ:c.z+.3});await say(['Un uomo in camicia chiara riattacca, conta le monete rimaste e se le rimette in tasca una per una.','Lo conosci. È Nando, quello che tiene i conti del Saraceno. Dodici anni di quaderni senza una macchia.'],'');removePed(M.con);M.con=null;cabineVia();go('n7')})();return}}};
+function sgombraPed(){for(const k of['sar','get','lor','con']){const p=M[k];if(p&&p.p&&PEDS.includes(p))removePed(p);if(k!=='lor')delete M[k]}for(const k of['ami','nem'])if(M[k]){for(const p of M[k])if(PEDS.includes(p)){if(p.dead)p.keep=false;else removePed(p)}delete M[k]}}
+
+/* ---------------------------------------------------------------- N7 · Il ragioniere: seguirlo senza farsi vedere */
+const postoCab=()=>{const d=CABD.find(c=>c.k===S.flags.cab)||CABD[0];return[d.x,d.z]};
+STEPS.n7={setup(){const[x,z]=postoCab();sgombraPed();if(M.merc&&VEH.includes(M.merc)&&M.merc!==PL.car)killVeh(M.merc);M.sosp=0;M.perso=0;M.via=false;M.fr=0;setMusic('londraNoir');
+   M.giri=[[37,185.5]];M.t0=0;M.merc=autista('mercedes','#1f3a5f',x,z,117.5,126,4.9);if(M.merc){M.merc.kind='parked';M.merc.hp0=M.merc.hp}
+   if(!PL.car&&!VEH.some(v=>v!==M.merc&&v.mine&&dist2P(v.x,v.z)<22))vicino('a112','#f2c230',PL.x,PL.z);big('IL RAGIONIERE')},
+ tick(dt){const v=M.merc;if(busy())return;if(!v||!VEH.includes(v)||v.kind==='wreck'||v.kind==='player')return rifaiQui('Nando non arriva da nessuna parte, così. E tu non saprai mai dove stava andando.','n7',...postoCab());
+  const d=dist2P(v.x,v.z);if(M.via&&v.rot&&v.end&&M.giri.length&&v.rot[LANE.key(...v.end)]<=1){v.rot=rotteVerso(...M.giri.shift());toast('Allunga dal lungomare. O gli piace il mare, o controlla se qualcuno lo segue.')}
+  if(!M.via){setObj(PL.car?'Avvicinati alla Mercedes blu di Nando':'Prendi una macchina: Nando sta per partire',v.x,v.z);if(PL.car&&d<17&&(M.att=(M.att||0)+dt)>1.2){M.via=true;v.kind='traffic';v.spd=0;toast('Parte. Stagli dietro, ma non addosso: guarda sempre lo specchietto.')}return}
+  if(v.kind==='parked'&&!M.arr)return rifaiQui('L\'hai tamponato. Nando è sceso, ti ha guardato in faccia, e domani lo sa anche il Saraceno.','n7',...postoCab());
+  if(v.hp<v.hp0-3){v.hp0=v.hp;M.sosp+=.45;toast('L\'hai toccato. Nando ha alzato gli occhi allo specchietto.')}
+  M.t0+=dt;if(M.t0<6);else if(PL.car&&d<4.6)M.sosp+=dt*.22;else if(d<6.5)M.sosp+=dt*.03;else M.sosp=Math.max(0,M.sosp-dt*.08);if(lvl()>0)M.sosp+=dt*.05;
+  if(d>30)M.perso+=dt;else M.perso=Math.max(0,M.perso-dt*2);
+  const st=d<4.6?'troppo vicino':d>24?'lo stai perdendo':'distanza giusta';setObj('Segui Nando: '+st+(M.sosp>.35?' · sospetto '+Math.min(99,Math.round(M.sosp*100))+'%':''),v.x,v.z);
+  if(M.sosp>=1)return rifaiQui('Ha fatto tre volte il giro dello stesso isolato e poi è tornato a casa. Ti ha visto.','n7',...postoCab());
+  if(M.perso>9)return rifaiQui('Hai perso la Mercedes. Ce n\'è una uguale ogni due medici.','n7',...postoCab());
+  const F=[[75,'Guida come tiene i conti: piano, dritto, senza un errore.'],[45,'Portanuova finisce qui. Casa sua era due strade fa.'],[20,'San Donato. Uno del Ponte, qui, di notte, da solo.']],r=v.end?v.rot[LANE.key(...v.end)]:0;if(!M.giri.length&&M.fr<F.length&&r>=0&&r<F[M.fr][0]){toast(F[M.fr][1]);M.fr++}
+  if(!M.giri.length&&Math.hypot(v.x-37,v.z-185.5)<4.5&&!M.arr){M.arr=true;v.kind='parked';v.rot=null;v.vf=v.vl=0;v.J=0;S.ph='wait';if(PL.car)PL.car.vf=0;(async()=>{
+    await say(['Si ferma davanti al Bar Totocalcio. Scende con una busta sotto il braccio.','Sulla porta c\'è Zi\' Rocco, che a San Donato non si alza in piedi per nessuno. Stasera s\'è alzato.'],'SAN DONATO');
+    await say(['La Mercedes è rimasta aperta. Sul sedile c\'è un quaderno: di qua i turni di Via Tavo, con gli orari. Di là, tre pagine di debiti alla bisca del lungofiume.','In fondo, un\'altra calligrafia: «Comprato tutto noi. San Donato.»'],'IL QUADERNO');
+    const c=await choose('Dodici anni di quaderni, e l\'ultimo è questo.',['Prendere il quaderno','Lasciarlo dov\'è'],'');S.flags.quaderno=c===0;await say(c===0?'Pesa come un quaderno di scuola.':'Un uomo così non ha bisogno che gli si rubi anche questo.','');
+    const p=[v.x,v.z];M.merc=null;v.mission=false;S.flags.n8vista=false;sgombra(false);go('n8')})()}}};
+
+/* ---------------------------------------------------------------- N8 · Un nome: cosa si racconta al Saraceno, sul molo */
+const MOLO=[125.5,151.6];
+STEPS.n8={setup(){sgombraPed();M.sar=saraceno(...MOLO);setMusic('ferro78');setObj('Il Saraceno ti aspetta sul molo nord, al trabocco',...MOLO);if(!PL.car&&!VEH.some(v=>v.mine&&dist2P(v.x,v.z)<20))vicino('fiat131','#8a1c1c',PL.x,PL.z);if(!S.flags.n8vista){S.flags.n8vista=true;toast('Il Saraceno mangia sul molo, al trabocco. Vuole un nome prima del secondo.')}},
+ tick(){if(busy())return;setObj('Il Saraceno ti aspetta sul molo nord, al trabocco',M.sar.x,M.sar.z);if(M.t||!aPiedi()||!nearXZ(M.sar.x,M.sar.z,2))return;if(lvl()>0){setHint('Con una volante dietro no: prima seminala');return}M.t=true;(async()=>{
+   await say(['Siediti. Le vongole sono finite, ma il vino no.','Allora. Chi è che manda le dediche?'],'IL SARACENO');
+   const o=['«Nando.»','«Non l\'ho trovato.»','«Gettone.»'],c=await choose(S.flags.quaderno?'Il quaderno è nella tua giacca. Lui non lo sa.':'La bisca, i debiti, Zi\' Rocco sulla porta. Lo sai solo tu.',o,'IL SARACENO');S.flags.nome=['nando','nessuno','gettone'][c];
+   if(c===0){await say(S.flags.quaderno?['Sfoglia. Legge le tre pagine, piano, fino in fondo. Poi chiude.','Dodici anni. Mi ha tenuto a battesimo la femmina.']:['Nando. Mi ha tenuto a battesimo la femmina.','Se me lo dici senza un pezzo di carta, me lo dici sulla tua faccia. Va bene. Ci metto la tua faccia.'],'IL SARACENO')}
+   else if(c===1)await say(['Non l\'hai trovato. Tu, che hai trovato una Spider sotto un telo.','Allora per adesso il nome resta quello che avevo io. Un letto d\'ospedale non scappa.'],'IL SARACENO');
+   else await say(['Non chiede niente. Si versa il vino e annuisce, come uno che aveva ragione da nove giorni.','Bravo. Quando esce ne parliamo. Se esce.'],'IL SARACENO');
+   await say(['Adesso San Donato. Al Bar Totocalcio tengono la cassa della settimana: venti milioni, in un borsone da calcio.','Li prendi stanotte. Non per i soldi: per l\'orologio. Voglio che anche loro si chiedano chi ha parlato.'],'IL SARACENO');
+   if(!(S.ammo.mitra>30)){giveWeapon('mitra',84);toast('Ricevuto: MITRA · 84 colpi')}M.sar.keep=false;delete M.sar;go('n9')})()}};
+
+/* ---------------------------------------------------------------- N9 · La cassa di San Donato e i ponti chiusi */
+const PONTI=[[81.5,144.5],[68.5,144.5]];
+STEPS.n9={setup(){sgombraPed();sgombra(false);for(const v of[...VEH])if(v.bloc)killVeh(v);S.loot=0;M.f=0;M.nem=[];M.bfs=0;const q=BST();
+   for(const[x,z,t]of[[40.6,185.6,'sd'],[44.6,186.4,'sd'],[43.4,187.4,'sd'],[39.4,187.3,'sd'],[42.6,185.5,'sd_boss']])M.nem.push(spawnPed(t,x,z,{keep:true,guardX:x,guardZ:z,leash:[42,186,9],look:t==='sd_boss'?{shirt:'#e6dcc6',pants:'#2a2a2a',hair:'#bdbdbd'}:undefined}));
+   if(!PL.car&&!VEH.some(v=>v.mine&&dist2P(v.x,v.z)<20))vicino('alfetta','#2b2f38',PL.x,PL.z);setMusic('questura');big('LA CASSA');objAt('bar_sd','Bar Totocalcio, San Donato: prendi il borsone con la cassa')},
+ tick(dt){if(busy())return;const q=BST(),vivi=alive(M.nem);if((M.bfs-=dt)<=0){M.bfs=.5;const[px,pz]=ppos();if(nearPlace('bar_sd',40))bfsW(Math.floor(px),Math.floor(pz))}
+  if(M.f===0){if(!M.al&&nearPlace('bar_sd',9)){M.al=true;for(const p of vivi)p.alert=true;toast('«Quello è del Ponte! Rocco, è del Ponte!»')}
+   objAt('bar_sd',vivi.length>1?'Bar Totocalcio: '+vivi.length+' di San Donato in piedi':'Prendi il borsone davanti alla porta del bar');
+   if(!aPiedi()||!nearPlace('bar_sd',1.5))return;if(vivi.length>1){setHint('Troppi, qui davanti: prima fai spazio');return}
+   setHint(isTouch?'Tocca ENTRA: prendi il borsone':'Prendi il borsone · E');labB='PRENDI';if(!PRESSED('ENTER'))return;
+   M.f=1;S.loot=20000000;sfx.jingle();big('BLOCCO STRADALE');addHeat(Math.max(0,3-S.heat));spawnCD=4;toast('Un borsone da calcio, venti milioni e una maglia sudata. Qualcuno, da una finestra, ha chiamato i Carabinieri.');
+   setTimeout(()=>{if(S&&S.ph==='n9')toast('Hanno chiuso il ponte del Corso e quello della stazione. Per passare il fiume restano i ponti dell\'ovest, o il porto. Le carrozzerie stanotte hanno la serranda giù.')},5200);
+   M.blc=[];for(const[x,z]of PONTI)for(const[dx,id]of[[-.6,'pantera'],[.9,'gazzella']]){const v=newVeh('parked',id,null,x+dx,z+dx*.9,1.35);v.mission=v.bloc=true;M.blc.push(v)}return}
+  // si torna a Zanni: l'Autosilo apre anche con le volanti in giro, purché nessuna ti veda entrare
+  const v=PL.car,qui=nearPlace('autosilo',4);
+  setObj('Porta la cassa all\'Autosilo di Zanni'+(lvl()>0?' senza volanti addosso':''),DOOR('autosilo').x+.5,DOOR('autosilo').z+.5);
+  if(!qui||v&&Math.abs(v.vf)>1.5||M.fine)return;if(lvl()>0&&policeNear(11)){setHint('Ti vedono entrare: portale via di qui e torna');return}
+  M.fine=true;S.ph='wait';S.heat=0;for(const o of[...VEH])if(o.kind==='police')killVeh(o);for(const p of[...PEDS])if(p.team==='cop')removePed(p);(async()=>{
+   await say(['La serranda scende dietro di te. Le sirene passano, rallentano, vanno via.','Venti milioni. E una maglia col sette. Questa la tieni tu.'],'IL SARACENO');S.loot=0;S.lire+=8000000;big('+ L. 8.000.000');
+   const N=S.flags.nome;await say(N==='nando'?['Nando stasera non è venuto a chiudere i conti. Ha lasciato le chiavi e gli occhiali. Ho mandato uno a casa sua: c\'era il caffè sul fuoco.','Se n\'è andato con le sue gambe. Dodici anni valgono questo. Uno di più, no.']:N==='nessuno'?['Nando dice che i conti tornano. Dice che non ha mai visto una settimana così pulita.','Lo ascolti parlare. Ti guarda una volta sola, e sorride come uno che ha visto una Mercedes nello specchietto.']:['Nando chiude il quaderno nuovo e dice che i conti tornano.','Il Saraceno ha chiesto a qualcuno il numero della stanza, al Santo Spirito. Così, per mandare dei fiori.'],N==='nando'?'IL SARACENO':'AUTOSILO ZANNI');
+   await finaleA2()})()}};
+async function finaleA2(){await loadCard('L\'ALBA','RANCITELLI · VIA TAVO','Alle cinque e mezza i lampioni si spengono tutti insieme. Sotto l\'arco c\'è già qualcuno.',3800,()=>{if(PL.car)exitCarForce();sgombra(true);S.heat=0;S.clock=29*60;S.hp=100;setObj('');placeOnFoot(22.2,162.8);
+   M.fila=[];[{shirt:'#5b6472'},{shirt:'#7b5a44'},{shirt:'#3f5d4d'},{shirt:'#8a8f98'},{shirt:'#54476b'},{shirt:'#6b4a3a'},{shirt:'#4a5a6b'}].forEach((l,i)=>{const p=spawnPed('gett',24.4,162.6+i*.85,{keep:true,guardX:24.4,guardZ:162.6+i*.85,look:Object.assign({pants:'#2b2f38'},l)});p.ang=Math.PI;M.fila.push(p)})});
+ await say(['La corte è del Ponte. L\'hai ripresa tu.','La fila c\'è ancora. Ha solo cambiato portone.'],'VIA TAVO');
+ await say(S.flags.telefonata?['Dal balcone coi gerani una donna ti chiede se sei quello dell\'ospedale. Il figlio le ha telefonato, dice. Una volta. Si sentiva che sorrideva.']:['Dal balcone coi gerani una donna ti chiede se conosci Tonino. È da maggio che non chiama. Dici che adesso c\'è un telefono, nel corridoio dove sta.'],'LA MADRE DI GETTONE');
+ const c=await choose('In tasca hai otto milioni.',['Lasciarle una parte nel cesto','Darle solo un gettone','Andare via'],'');S.flags.cesto=c;
+ if(c===0){S.lire=Math.max(0,S.lire-2000000);await say('Il cesto sale piano. Lei guarda dentro, poi guarda te. Non ringrazia, e fa bene.','')}else if(c===1){S.flags.gettoni=(S.flags.gettoni||0)+1;await say('«E mo\' a chi lo chiamo?» Però lo stringe.','LA MADRE DI GETTONE')}else await say('Arrivi all\'arco. Nella fila qualcuno si sposta per farti passare, come si fa con quelli importanti.','');
+ S.flags.atto2=true;sgombra(true);go('libero',true);S.clock=29*60;const N={nando:'Hai fatto il nome di Nando.',nessuno:'Non hai fatto nomi.',gettone:'Hai fatto il nome di Gettone.'}[S.flags.nome]||'';
+ schedaFine('ATTO II · IL FERRO DI CAVALLO','Pescara, luglio 1984. La corte è tornata al Ponte e la cassa di San Donato ha cambiato quartiere. '+N,[['Lire in tasca',fmtL(S.lire)],['Gettoni dati',S.flags.gettoni||0],['Collezione',S.coll.length+'/'+NMOD],['Arresti · Ricoveri',S.busted+' · '+S.wasted]],
+  'L\'Atto III sarà nel 1986: il corridoio del Santo Spirito, la bisca del lungofiume e un conto da pagare. Le tue scelte restano nel salvataggio. Intanto Pescara, estate 1984, è tua.',[['bEnd','RESTA NEL 1984',()=>{JUKE.stop(1200);chiudiFine()}]])}
 
 /* ======== src/64_rapine.js ======== */
 /* ===================== COLPI NOTTURNI: le Poste di Corso Vittorio e la Banca del Litorale =====================
@@ -5149,13 +5325,20 @@ function rapinaTick(dt){const R=RAP,C=COLPI[R.k];if(S.ph!=='libero')return rapin
  const l=R.t>C.al+15?3:R.t>C.al+7.5?2:R.t>C.al?1:0;if(l>R.al){R.al=l;addHeat(Math.max(0,l-S.heat));if(l===1)big('ALLARME')}
  if(R.al&&(R.bip-=dt)<=0){R.bip=.42;R.su=!R.su;tone(R.su?980:760,.2,'square',.02)}
  setObj((piena?'La borsa è piena: ':'Riempi la borsa: ')+fmtL(Math.floor(R.b/10000)*10000)+(R.al?' · suona l\'allarme':''));
- setHint(isTouch?'Tocca ENTRA per uscire con la borsa':'Esci con la borsa · E');labB='ESCI';
- if(PRESSED('ENTER')&&R.t>.6){S.borsa=Math.floor(R.b/10000)*10000;S.borsaDa=R.k;rapinaVia();shopCD=1;toast(lvl()>0?'Fuori. Adesso seminali: i soldi sono tuoi solo quando smettono di cercarti.':'Fuori, e non se n\'è accorto nessuno. Allontanati con calma.')}}
+ setHint(isTouch?'Tocca ESCI per uscire con la borsa':'Esci con la borsa · E');labB='ESCI';
+ if(PRESSED('ENTER')&&R.t>.6){S.borsa=Math.floor(R.b/10000)*10000;S.borsaDa=R.k;rapinaVia();shopCD=1;toast(lvl()>0?'Fuori. Adesso seminali: oppure porta la borsa in un rifugio.':'Fuori, e non se n\'è accorto nessuno. Allontanati con calma.')}}
 function rapinaVia(){RAP=null;PL.p.g.visible=!PL.car;setObj('')}
-/* con la borsa in mano: niente volanti addosso e lontano dal posto → incassa */
-function borsaTick(){if(!(S.borsa>0))return false;const q=PLACES[S.borsaDa],[x,z]=ppos(),via=!q||Math.hypot(x-q.x,z-q.z)>32;
- if(lvl()<1&&via){const b=S.borsa;S.borsa=0;S.lire+=b;setObj('');sfx.jingle();big('+ '+fmtL(b));toast(S.borsaDa==='banca'?'Domani il direttore dirà ai giornali che mancava il doppio.':'Domani mezza Pescara aspetterà il vaglia. E tu lo sai dov\'è.');return false}
- setObj((lvl()>0?'Semina le volanti':'Allontanati dal posto')+' · in borsa '+fmtL(S.borsa));return true}
+/* con la borsa in mano i soldi diventano tuoi in due modi: li semini e ti allontani, oppure la posi in un rifugio (casa tua, Targa & Vernice) */
+const RIFUGI={casatua:'casa tua',vernice_n:'Targa & Vernice di Zanni',vernice_s:'Targa & Vernice di San Donato'};
+function rifugio(){let k0='casatua',bd=1e9;for(const k in RIFUGI){const q=PLACES[k],d=dist2P(q.x+.5,q.z+.5);if(d<bd){bd=d;k0=k}}return k0}
+function incassa(testo){const b=S.borsa;if(!(b>0))return;S.borsa=0;S.lire+=b;setObj('');sfx.jingle();big('+ '+fmtL(b));toast(testo||(S.borsaDa==='banca'?'Domani il direttore dirà ai giornali che mancava il doppio.':'Domani mezza Pescara aspetterà il vaglia. E tu lo sai dov\'è.'))}
+function borsaTick(){if(!(S.borsa>0))return false;const q=PLACES[S.borsaDa],via=!q||dist2P(q.x,q.z)>32;
+ if(lvl()<1&&via){incassa();return false}
+ const k=rifugio(),r=PLACES[k];setObj(lvl()>0?'Semina le volanti, oppure rifugiati: '+RIFUGI[k]:'Allontanati dal posto con la borsa',lvl()>0?r.x+.5:null,lvl()>0?r.z+.5:null);
+ if(lvl()>0&&!S.flags.dettoRifugi){S.flags.dettoRifugi=true;toast('Con la borsa hai due rifugi. Targa & Vernice ti cambia faccia all\'auto e spegne la caccia. Casa tua vale se nessuna volante ti vede entrare.')}
+ return true}
+/* quando la caccia si fa seria, una volta sola: come se ne esce */
+function comeSiEsce(){if(S.flags.dettoFuga||lvl()<2||S.borsa>0||S.ph!=='libero')return;S.flags.dettoFuga=true;toast('Per farti dimenticare: sparisci dalla loro vista, cambia auto dove non ti vedono, passa da Targa & Vernice, o chiedi un alibi a Natasha.')}
 
 /* ======== src/70_ui.js ======== */
 /* ===================== interfaccia, telecamera, ciclo principale ===================== */
@@ -5165,7 +5348,7 @@ function vehiclesTick(dt){const[px,pz]=ppos(),now=performance.now()/1000;let sir
  for(let i=VEH.length-1;i>=0;i--){const v=VEH[i];const d=Math.hypot(v.x-px,v.z-pz);v.hitCD-=dt;v.heatCD=(v.heatCD||0)-dt;
   if(v.sinking!=null&&v.sinking!==false){v.sinking-=dt*0.45;const[tx,tz]=v.sinkTo;v.x+=(tx-v.x)*Math.min(1,dt*1.5);v.z+=(tz-v.z)*Math.min(1,dt*1.5);v.g.position.set(v.x,-(1-Math.max(0,v.sinking))*2,v.z);v.g.rotation.z=(1-v.sinking)*0.25;
    if(Math.random()<dt*20)sp3(v.x+rnd(-.6,.6),HDX.LIVELLO,v.z+rnd(-.6,.6),0,0.6,0,0.75,0.85,0.95,0.15,0.6,1);if(v.sinking<=0)killVeh(v);continue}
-  if(v.kind==='traffic'&&d>42){killVeh(v);continue}
+  if(v.kind==='traffic'&&d>42&&!v.rot){killVeh(v);continue}
   if(v.kind==='wreck'){v.wreckT=(v.wreckT||0)+dt;if(v.wreckT>45&&d>30||v.wreckT>10&&!v.mission&&fuoriVista(v.x,v.z)){killVeh(v);continue}}
   if(v.fireT>0){v.fireT-=dt;if(v.fireT<=0){explodeVeh(v);continue}}
   // finché siete uno dentro l'altro il permesso di passare non scade
@@ -5196,14 +5379,17 @@ let spX=0,spZ=0;function spingi(v,gas,dt){if(Math.abs(gas)<0.3||Math.hypot(v.x-s
  if(v.incT>1.6)for(const o of VEH)if(o.kind==='police'&&Math.hypot(o.x-v.x,o.z-v.z)<3)o.passa=1.6}
 /* muso contro lo spigolo: dopo mezzo secondo l'auto scivola attorno all'ostacolo verso dove vuoi andare, girandosi quel tanto che serve */
 function aggira(v,gas,steer,dt){if(!(v.incT>0.55)||Math.abs(gas)<0.3)return;let dx,dz;
- if(JOY.on&&JOY.m>0.15){const m=Math.hypot(JOY.x,JOY.y)||1;dx=JOY.x/m;dz=JOY.y/m}else{const a=v.ang+steer*0.7*Math.sign(gas),s=Math.sign(gas);dx=-Math.sin(a)*s;dz=-Math.cos(a)*s}
+ if(JOY.on&&JOY.m>0.15&&guidaTel()!=='volante'){const m=Math.hypot(JOY.x,JOY.y)||1;dx=JOY.x/m;dz=JOY.y/m}else{const a=v.ang+steer*0.7*Math.sign(gas),s=Math.sign(gas);dx=-Math.sin(a)*s;dz=-Math.cos(a)*s}
  const k=Math.min(2.6,1.2+v.incT*0.5)*dt,w=Math.atan2(-dx,-dz);let da=wrapA(w-v.ang);if(Math.abs(da)>Math.PI/2)da=wrapA(da+Math.PI);const g=clamp(da,-1.6*dt,1.6*dt);
  if(v.agLato==null||!(v.agT>0)){v.agLato=v.agLato===1?-1:1;v.agT=0.9}v.agT-=dt;
  for(const o of[0,.5,-.5,1,-1,1.5,-1.5,2.1,-2.1]){const r=o*v.agLato,c=Math.cos(r),s=Math.sin(r),x=v.x+(dx*c-dz*s)*k,z=v.z+(dx*s+dz*c)*k;for(const a of[v.ang+g,v.ang,v.ang-g])if(fitsV(v,x,z,a)){v.x=x;v.z=z;v.ang=wrapA(a);return}}
  if(fitsV(v,v.x,v.z,v.ang+g))v.ang=wrapA(v.ang+g)}
 /* guida aiutata, solo con la levetta: la spinta decide la velocità, prima delle curve si frena da sola, la strada fa da binario e gli spigoli si evitano.
    Se chiedi di girare prima dell'incrocio, l'auto aspetta l'apertura e svolta lì. Si spegne dalla pausa. */
-const aiutata=()=>SET.aiuto!==false;
+const guidaTel=()=>SET.guida||(SET.aiuto===false?'diretta':'aiutata'),aiutata=()=>guidaTel()==='aiutata';
+const GUIDE_TEL={aiutata:'AIUTATA',diretta:'LIBERA',volante:'VOLANTE'},guidaCambia=()=>{const K=Object.keys(GUIDE_TEL);SET.guida=K[(K.indexOf(guidaTel())+1)%3];saveSet();toast({aiutata:'Punta dove vuoi andare: l\'auto segue la strada e frena nelle curve.',diretta:'Punta dove vuoi andare: l\'auto ci va senza aiuti.',volante:'Come in GTA 2: destra e sinistra girano il volante, su accelera, giù frena e fa retromarcia.'}[SET.guida])};
+/* la levetta fa da volante: conta il muso dell'auto, non lo schermo */
+function levettaVolante(v,hand){const x=JOY.x,y=JOY.y,su=y<.45||Math.abs(x)>y*1.6;const gas=su?clamp(JOY.m*1.15,0,1)*(Math.abs(x)>.8&&y>-.25?.75:1):-clamp((y-.2)*1.6,0,1),s=Math.abs(x)<.14?0:Math.sign(x)*Math.pow((Math.abs(x)-.14)/.86,1.35);return{gas,steer:-s,agile:hand?1.1:1.45,presa:hand?1:1.8}}
 function viaLibera(v,a,L){for(const k of[.35,.7,1]){const x=v.x-Math.sin(a)*L*k,z=v.z-Math.cos(a)*L*k;if(!fitsV(v,x,z,a))return false}return true}
 function levettaFacile(v,ta,hand){const m=JOY.m,fretta=lvl()>0||S.ph==='m2fuga';let da=wrapA(ta-v.ang);
  // una levetta quasi dritta segue l'asse della strada
@@ -5215,7 +5401,8 @@ function levettaFacile(v,ta,hand){const m=JOY.m,fretta=lvl()>0||S.ph==='m2fuga';
  const gas=v.vf<vt?clamp((vt-v.vf)/2.5,.12,1)*(fretta?.85:.6):v.vf>vt+.8?-clamp((v.vf-vt)/5,.15,1):.05;
  return{gas,steer:clamp(da*3,-1,1),agile:hand?1.15:1.95,presa:hand?1:2.6}}
 function carControl(v,dt){let gas=0,steer=0,agile=1,presa=1;const hand=held('RUN');
- if(JOY.on&&JOY.m>0.15){const ta=Math.atan2(-JOY.x,-JOY.y),da=wrapA(ta-v.ang);
+ if(JOY.on&&JOY.m>0.15&&guidaTel()==='volante'){({gas,steer,agile,presa}=levettaVolante(v,hand))}
+ else if(JOY.on&&JOY.m>0.15){const ta=Math.atan2(-JOY.x,-JOY.y),da=wrapA(ta-v.ang);
   v.retro=Math.abs(da)>(v.retro?1.7:2.2)&&v.vf<4;if(v.retro){const da2=wrapA(ta+Math.PI-v.ang);gas=-JOY.m;steer=-clamp(da2*2.5,-1,1)}else if(aiutata()){({gas,steer,agile,presa}=levettaFacile(v,ta,hand))}else{gas=JOY.m*(Math.abs(da)>1.3?0.55:1);steer=clamp(da*2.6,-1,1)}
   // muso contro un ostacolo: con la levetta l'auto fa da sola una breve retromarcia girando verso dove punti
   if(backT>0){backT-=dt;gas=-0.8;steer=-clamp(da*2.6,-1,1)}else if(gas>0&&Math.abs(v.vf)<0.7){noseT+=dt;if(noseT>0.7&&!VEH.some(o=>o!==v&&Math.hypot(o.x-v.x,o.z-v.z)<(o.s.l+v.s.l)/2+0.3)){noseT=0;backT=0.55}}else noseT=0}
@@ -5239,6 +5426,7 @@ const miniC=$('#mini'),miniG=miniC.getContext('2d');
 function drawMini(){const R=isTouch?20:26,sz=miniC.width,sc=sz/(R*2),[px,pz]=ppos();const g=miniG;g.save();g.clearRect(0,0,sz,sz);g.beginPath();g.arc(sz/2,sz/2,sz/2,0,6.283);g.clip();g.fillStyle='#0b1320';g.fillRect(0,0,sz,sz);
  g.imageSmoothingEnabled=false;g.drawImage(MINI,px-R,pz-R,R*2,R*2,0,0,sz,sz);const P=(x,z)=>[(x-px+R)*sc,(z-pz+R)*sc];
  for(const k in ICONS){const q=PLACES[k];if(!q)continue;const[x,y]=P(q.x+.5,q.z+.5);if(x<-6||y<-6||x>sz+6||y>sz+6)continue;g.fillStyle='#000a';g.beginPath();g.arc(x,y,7,0,6.283);g.fill();g.fillStyle=ICONS[k][1];g.font='bold 10px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(ICONS[k][0],x,y+0.5)}
+ for(const q of MARCHI){const[x,y]=P(q.x,q.z);if(x<-6||y<-6||x>sz+6||y>sz+6)continue;g.fillStyle='#000c';g.beginPath();g.arc(x,y,8,0,6.283);g.fill();g.fillStyle=q.col;g.font='bold 11px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(q.t,x,y+0.5)}
  const blink=Math.floor(performance.now()/250)%2;for(const v of VEH){if(v.kind!=='police')continue;const[x,y]=P(v.x,v.z);g.fillStyle=blink?'#ff2d55':'#29b6f6';g.fillRect(x-3,y-3,6,6)}
  if(TRENO.on){const[a,b]=TRENO.span(),A=P(TRENO.RX,a),B=P(TRENO.RX,b);g.strokeStyle='#f4f1ea';g.lineWidth=4;g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1]);g.stroke()}
  for(const p of PEDS){if(p.dead||!p.hostile&&!(p.team==='cop'&&lvl()))continue;const[x,y]=P(p.x,p.z);g.fillStyle='#ff4f4f';g.beginPath();g.arc(x,y,2.5,0,6.283);g.fill()}
@@ -5254,6 +5442,7 @@ function drawBigMap(){const c=$('#mapc'),s=Math.max(2,Math.floor(Math.min(innerW
  g.font=`${Math.max(8,s*2.6)}px Pixelify Sans, sans-serif`;for(const k in LM){const L=LM[k];if(!L.n)continue;const[x0,z0,x1]=L.r;g.lineWidth=2.5;g.strokeStyle='#000c';g.strokeText(L.n,(x0+x1+1)/2*s,(z0-1.2)*s);g.fillStyle=ICONS[k]?ICONS[k][1]:'#ffe8b0';g.fillText(L.n,(x0+x1+1)/2*s,(z0-1.2)*s)}
  {const q=PLACES.casatua;g.lineWidth=2.5;g.strokeStyle='#000c';g.strokeText('CASA TUA',(q.x+.5)*s,(q.z+2.6)*s);g.fillStyle='#7dffb0';g.fillText('CASA TUA',(q.x+.5)*s,(q.z+2.6)*s)}
  if(OBJ.txt&&OBJ.x!=null){g.fillStyle='#ffd166';g.strokeStyle='#000';g.lineWidth=2;g.beginPath();g.arc(OBJ.x*s,OBJ.z*s,s*2.2,0,6.283);g.fill();g.stroke()}
+ for(const q of MARCHI){g.fillStyle=q.col;g.strokeStyle='#000';g.lineWidth=2;g.beginPath();g.arc(q.x*s,q.z*s,s*1.9,0,6.283);g.fill();g.stroke()}
  const[px,pz]=ppos();g.fillStyle='#fff';g.strokeStyle='#ff2d55';g.lineWidth=3;g.beginPath();g.arc(px*s,pz*s,s*2,0,6.283);g.fill();g.stroke()}
 /* ---------------- obiettivo: freccia 3D sopra il giocatore, colonna di luce sul posto, freccia sul bordo dello schermo ---------------- */
 const MPT=20; // metri per casella (Corso Umberto dalla stazione al mare: circa 40 caselle, 800 metri)
@@ -5289,7 +5478,7 @@ const SIRS=[];{const box=$('#sirens');for(let i=0;i<5;i++){const d=document.crea
 const setT=(sel,t)=>{const e=$(sel);if(e._t!==t){e._t=t;e.textContent=t}};
 let radioT=0;function radioSay(t){radioT=6;setT('#radio','RADIO · '+t)}
 const _setMusic=setMusic; // il nome del brano non compare mai a schermo
-function hudTick(dt){streetTick(dt);{const e=$('#street');if(e._t>0){e._t-=dt;if(e._t<0.6)e.style.opacity=Math.max(0,e._t/0.6)}}const h=Math.floor(S.clock/60)%24,m=Math.floor(S.clock%60);setT('#date',dataTxt());setT('#clock',String(h).padStart(2,'0')+':'+String(m).padStart(2,'0'));setT('#money',fmtL(S.lire));setT('#nick',S.nick||'');
+function hudTick(dt){streetTick(dt);{const e=$('#street');if(e._t>0){e._t-=dt;if(e._t<0.6)e.style.opacity=Math.max(0,e._t/0.6)}}const h=Math.floor(S.clock/60)%24,m=Math.floor(S.clock%60);setT('#date',dataTxt());setT('#clock',String(h).padStart(2,'0')+':'+String(m).padStart(2,'0'));setT('#money',fmtL(S.lire));setT('#nick',S.nick||'');{const b=RAP?Math.floor(RAP.b/10000)*10000:S.borsa||0;setT('#borsa',b>0?'in borsa '+fmtL(b):'')}
  const l=lvl(),bl=Math.floor(performance.now()/200)%2;SIRS.forEach((d,i)=>{const c=i<l?((i+bl)%2?'sir r':'sir b'):'sir';if(d.className!==c)d.className=c});const wl=$('#wlab');wl.hidden=l<1;if(l)setT('#wlab',l+' SU 5 · '+WANTED_LABELS[l]);
  $('#hpb').style.width=clamp(S.hp,0,100)+'%';$('#arb').style.width=clamp(S.arm,0,100)+'%';const w=curW();setT('#wep',w.n+(w.id==='mani'?'':' · '+(S.ammo[w.id]||0)));
  const ve=$('#veh');ve.hidden=!PL.car;if(PL.car){const v=PL.car;setT('#veh',spec(v.id).n+' · '+Math.round(Math.abs(v.vf)*9)+' km/h · '+Math.max(0,Math.round(v.hp/v.s.hp*100))+'%')}
@@ -5327,7 +5516,7 @@ let autosave=20;
 /* ---------------- menu di pausa ---------------- */
 /* pagina dei comandi: si apre dalla pausa e ci ritorna */
 const COMANDI=isTouch?[['A piedi',[['LEVETTA','cammina'],['CORRI','tieni premuto per correre'],['SALI|ENTRA','ruba o prendi un\'auto, entra nei negozi'],['FUOCO','spara o colpisci (tieni premuto)'],['ARMA','cambia arma']]],
-  ['In auto',[['LEVETTA','punta dove vuoi andare: accelera da sola'],['DERAPA','freno a mano'],['SCENDI','quando sei quasi fermo'],['FUOCO','spara dal finestrino'],['CLACSON','clacson, o sirena sulle volanti']]],
+  ['In auto',[['LEVETTA','punta dove vuoi andare. Da MENU → Guida puoi usarla come un volante'],['DERAPA','freno a mano'],['SCENDI','quando sei quasi fermo'],['FUOCO','spara dal finestrino'],['CLACSON','clacson, o sirena sulle volanti']]],
   ['La fuga',[['LEVETTA','sterza (l\'auto accelera da sola)'],['TURBO','più veloce, senza far bollire il motore'],['FRENA','rallenta']]],
   ['Sempre',[['MENU','pausa, mappa, comandi']]]]
  :[['A piedi',[['W A S D|frecce','cammina'],['SHIFT|C','corri'],['E|INVIO','ruba o prendi un\'auto, entra, parla'],['SPAZIO|F|CTRL','spara o colpisci (tieni premuto)'],['Q','cambia arma']]],
@@ -5347,10 +5536,10 @@ addEventListener('keydown',e=>{if(e.key==='F8'){e.preventDefault();fpsCambia()}}
 async function menuGrafica(){for(let sel=0;;){const Q=['ultra','alta','media'],H=window.__hd,din=H.settings[1];
   const pr=choose((SCHEDA?'Scheda video: '+SCHEDA+'. ':'')+(INTEGR&&!isTouch?'È quella integrata: se il PC ne ha una più potente, usa la versione Windows. ':'')+'Ora: '+fpsV+' FPS.',['Qualità: '+HDX.q.toUpperCase(),'Risoluzione automatica: '+din.get().toUpperCase(),'Mostra gli FPS: '+(SET.fps?'SÌ':'NO'),'Indietro'],'GRAFICA');DLG.sel=sel;DLG.esc=true;DLG.escV=3;drawDlg();const c=await pr;
   if(c===0)HDX.setQuality(Q[(Q.indexOf(HDX.q)+1)%3],true);else if(c===1)din.set(din.get()==='No'?'Sì':'No');else if(c===2)fpsCambia();else return;sel=c;await new Promise(r=>setTimeout(r,60))}}
-async function pauseMenu(){if(DLG||CMD)return;const pr=choose('PAUSA · '+(S.ph==='libero'?'città libera, '+(S.atto===2?1984:1982):S.atto===2?'Atto II':'Atto I'),['Riprendi','Comandi','Mappa','Grafica e FPS','Musica: '+(SET.music?'SÌ':'NO'),'Effetti sonori: '+(SET.sfx?'SÌ':'NO')].concat(isTouch?['Guida aiutata: '+(aiutata()?'SÌ':'NO')]:[],['Salva e torna al titolo']));DLG.esc=true;const c=await pr;
+async function pauseMenu(){if(DLG||CMD)return;const pr=choose('PAUSA · '+(S.ph==='libero'?'città libera, '+(S.atto===2?1984:1982):S.atto===2?'Atto II':'Atto I'),['Riprendi','Comandi','Mappa','Grafica e FPS','Musica: '+(SET.music?'SÌ':'NO'),'Effetti sonori: '+(SET.sfx?'SÌ':'NO')].concat(isTouch?['Guida: '+GUIDE_TEL[guidaTel()]]:[],['Salva e torna al titolo']));DLG.esc=true;const c=await pr;
  if(c===1){await showCmd();return pauseMenu()}
  if(c===3){await menuGrafica();return pauseMenu()}
- if(c===2){$('#mapw').hidden=false;drawBigMap()}else if(c===4){SET.music=!SET.music;saveSet();if(!SET.music)_setMusic(null);musLabel()}else if(c===5){SET.sfx=!SET.sfx;saveSet();applyVol()}else if(isTouch&&c===6){SET.aiuto=!aiutata();saveSet();return pauseMenu()}else if(c===(isTouch?7:6)){save();location.reload()}}
+ if(c===2){$('#mapw').hidden=false;drawBigMap()}else if(c===4){SET.music=!SET.music;saveSet();if(!SET.music)_setMusic(null);musLabel()}else if(c===5){SET.sfx=!SET.sfx;saveSet();applyVol()}else if(isTouch&&c===6){guidaCambia();return pauseMenu()}else if(c===(isTouch?7:6)){save();location.reload()}}
 $('#mapw').addEventListener('pointerdown',e=>{e.stopPropagation();$('#mapw').hidden=true});
 /* ---------------- avvio ---------------- */
 function startWorld(){$('#side').hidden=false;document.body.classList.add('ingame');spawnParked();seedPicks();for(let i=0;i<(isTouch?12:18);i++)spawnTraffic(true)}
@@ -5360,8 +5549,8 @@ async function loadCard(h1,h2,p,ms,build){const c=$('#card');CARD=true;c.querySe
  await new Promise(r=>setTimeout(r,550));build();await new Promise(r=>{const t=setTimeout(r,ms);cardEnd=()=>{clearTimeout(t);r()}});cardEnd=null;PRESS.length=0;CARD=false;JUKE.stop(1200);c.classList.add('out');setTimeout(()=>c.hidden=true,520)}
 $('#card').addEventListener('click',()=>cardEnd&&cardEnd());addEventListener('keydown',e=>{if(CARD&&cardEnd&&(e.key==='Enter'||e.key===' ')){e.preventDefault();cardEnd()}});
 async function newGame(){if(CARD)return;await loadCard('ATTO I','PESCARA · DOMENICA 11 LUGLIO 1982','Alle otto gioca l\'Italia. Le saracinesche sono già giù, le strade si svuotano. Al Bar Sport il Saraceno ha un lavoro per te.',3600,()=>{S=newState();startWorld();PL.car=null;introPrepara()});PL.car=null;go('intro');$('#title').hidden=true;if(location.hash!=='#senzafilm')await introCutscene();setTimeout(()=>toast('Stasera Italia–Germania al Bernabéu. Fischio d\'inizio alle 20:00.'),1500)}
-async function continueGame(){if(CARD)return;let s=null;try{s=JSON.parse(localStorage.getItem(SKEY))}catch(_){}if(!s)return newGame();await loadCard('BENTORNATO','PESCARA · '+(s.atto===2?'ESTATE 1984':'LUGLIO 1982'),(s.nick||'Ragazzo')+', la città è dove l\'avevi lasciata.',4500,()=>{S=Object.assign(newState(),s);S.heat=0;if(S.atto===2)YEAR=1984;startWorld()});
- let back={wait:'m2',m1b:'m1',m2c:'m2b',m2d:'m2b',dead:'libero',finale:'libero'}[S.ph]||S.ph;if(back==='wait'||S.atto===2&&S.ph==='wait')back=S.flags.n1&&!S.flags.atto2a?'n2':'libero';S.ph=back;if(COLPO[back]){$('#title').hidden=true;snap(back);riparti(back);toast('Bentornato, '+(S.nick||'ragazzo')+'.');return}
+async function continueGame(){if(CARD)return;let s=null;try{s=JSON.parse(localStorage.getItem(SKEY))}catch(_){}if(!s)return newGame();await loadCard('BENTORNATO','PESCARA · '+(s.atto===2?'ESTATE 1984':'LUGLIO 1982'),(s.nick||'Ragazzo')+', la città è dove l\'avevi lasciata.',4500,()=>{S=Object.assign(newState(),s);S.heat=0;if(S.atto===2){YEAR=1984;HDX.ferro&&HDX.ferro(1984)}startWorld()});
+ let back={wait:'m2',m1b:'m1',m2c:'m2b',m2d:'m2b',dead:'libero',finale:'libero'}[S.ph]||S.ph;if(back==='wait'||S.atto===2&&S.ph==='wait')back=S.flags.atto2?'libero':S.flags.atto2a?(S.flags.nome?'n9':S.flags.n6vista?(S.flags.cab?'n7':'n6'):S.flags.n5vista?'n5':'libero'):S.flags.n1?'n2':'libero';S.ph=back;if(COLPO[back]){$('#title').hidden=true;snap(back);riparti(back);toast('Bentornato, '+(S.nick||'ragazzo')+'.');return}
  if(back==='intro')STEPS.intro.setup();else{const[x,z]=freeSpotNear(S.px||PLACES.bar_n.x,S.pz||PLACES.bar_n.z);placeOnFoot(x,z);if(back==='m3'){M.alf=parkMission('alfetta','#1e293b','bar_n',10);S.loot=S.loot||30000000}STEPS[back].setup&&STEPS[back].setup(true)}
  $('#title').hidden=true;toast('Bentornato, '+(S.nick||'ragazzo')+'.')}
 $('#help').innerHTML=isTouch?'':
@@ -5386,7 +5575,7 @@ function frame(t){requestAnimationFrame(frame);fpsTick();const dt=Math.min(0.05,
  if(!S)return;camTick(dt);hudTick(dt);if(SET.music)musicTick();WORLD.draw(dt)}
 requestAnimationFrame(frame);
 WORLD.setToast(t=>toast(t));
-window.__pc={SET,wasted,makeCar,carDetail,setCarBrake,updateCarWheels,burnCar,addFlag,MODELS,paintMat,step:(n,dt)=>{for(let i=0;i<n;i++){if(DLG)break;gameTick(dt||0.05)}},get S(){return S},PL,VEH,PEDS,PICKS,PLACES,LM,M,go,STEPS,OBJ,addHeat,lvl,giveWeapon,newGame,T,G,WORLD,streetAt,quartiere,joy:JOY,fits,enter:enterCar,LANE,TRENO,sponda,fuoriVista,addTraffic,fuga,reachable,CAB,get GIRO(){return GIRO},get RAP(){return RAP},get DLG(){return DLG},get INTRO(){return INTRO},get INTRO_SHOTS(){return INTRO_SHOTS},press:PRESS,freeSpot:freeSpotNear,riparti,busted,wasted,keys:KEYS,get FUGA(){return FUGA}};
+window.__pc={SET,wasted,makeCar,carDetail,setCarBrake,updateCarWheels,burnCar,addFlag,MODELS,paintMat,step:(n,dt)=>{for(let i=0;i<n;i++){if(DLG)break;gameTick(dt||0.05)}},get S(){return S},PL,VEH,PEDS,PICKS,PLACES,LM,M,go,STEPS,OBJ,addHeat,lvl,giveWeapon,newGame,T,G,WORLD,streetAt,quartiere,joy:JOY,fits,enter:enterCar,LANE,TRENO,sponda,fuoriVista,addTraffic,fuga,reachable,CAB,get GIRO(){return GIRO},get RAP(){return RAP},CABT,MARCHI,autista,guidaTel,LEV:levettaVolante,get DLG(){return DLG},get INTRO(){return INTRO},get INTRO_SHOTS(){return INTRO_SHOTS},press:PRESS,freeSpot:freeSpotNear,riparti,busted,wasted,keys:KEYS,get FUGA(){return FUGA}};
 
 /* ======== src/72_tocco.js ======== */
 /* ---------------- telefono: ogni pulsante dice cosa fa in quel momento, e alla prima partita una guida indica i comandi veri ---------------- */
@@ -5480,6 +5669,7 @@ const PROVE=[['cine','Atto I · Scena iniziale','Pescara, 11 luglio 1982, ore 19
  ['m2fuga','Atto I · I caroselli','Dal lungomare alla rampa dell\'Asse'],['fuga','Atto I · La fuga in 3D','Sull\'Asse Attrezzato, volanti addosso'],['m3','Atto I · L\'agguato','San Donato, la Tiburtina di traverso'],['m3b','Atto I · La spartizione','Trenta milioni sul tavolo'],
  ['baretto','Il Baretto','Natasha, dritte, alibi e un giro sul lungomare'],
  ['n1','Atto II · Inizio','Il Saraceno e Via Tavo, 1984'],['n2','Atto II · La corte','In Vespa nel Ferro di Cavallo'],['n3','Atto II · Il pacco','Consegna allo stadio'],['n3b','Atto II · La fila','Riporta Gettone in Via Tavo'],['n4','Atto II · Cinque minuti','Il Santo Spirito, prima possibile'],
+ ['n5','Atto II · La corte è loro','Riprendere il Ferro di Cavallo'],['n6','Atto II · La dedica','Radio Libera e tre cabine'],['n7','Atto II · Il ragioniere','Il pedinamento, dalla cabina a San Donato'],['n8','Atto II · Un nome','Il Saraceno sul molo'],['n9','Atto II · La cassa','Bar Totocalcio, poi i ponti chiusi'],
  ['colpo','Città libera · Le Poste','Colpo notturno in Corso Vittorio'],['libero','Città libera','10 milioni in tasca, tutte le armi'],['caccia','Città libera · Codice rosso','Cinque lampeggianti accesi']];
 async function provaVai(k,t,s){await loadCard('FREGHETE!',t.toUpperCase(),s,1300,()=>{S=newState();S.prova=true;S.nick='Tarzan';startWorld()});$('#title').hidden=true;placeOnFoot(...freeSpotNear(DOOR('bar_n').x+.5,DOOR('bar_n').z+.5));
  const armi=()=>{S.lire=2050000;giveWeapon('pist',48)};
@@ -5493,7 +5683,7 @@ async function provaVai(k,t,s){await loadCard('FREGHETE!',t.toUpperCase(),s,1300
  if(k==='m3b'){S.loot=30000000;return go('m3b')}
  S.lire=10000000;S.flags.atto1=true;S.festa=false;S.clock=23*60;for(const w of WEAPONS)if(w.cost||w.ammo)giveWeapon(w.id,200);go('libero');if(k==='caccia'){S.heat=5;spawnCD=1}}
 const PROVE_EXTRA={colpo(){S.lire=2000000;giveWeapon('pist',48);S.flags.atto1=true;S.clock=23*60;const q=PLACES.poste;placeOnFoot(q.x+.5,q.z+2.5);vicino('giulia','#2f4a3a',q.x-1.4,q.z+4);go('libero')},baretto(){S.lire=3000000;giveWeapon('pist',48);S.flags.atto1=true;S.clock=23*60;const[x,z]=freeSpotNear(PLACES.baretto.x+.5,PLACES.baretto.z+3);placeOnFoot(x,z);vicino('spider','#c1121f',PLACES.baretto.x+4.5,PLACES.baretto.z+1);go('libero')}};
-for(const k in A2BACK)PROVE_EXTRA[k]=()=>{atto2Mondo();S.clock=22*60+20;S.lire=2050000;giveWeapon('pist',48);if(k!=='n1'){S.flags.n1=true;placeOnFoot(...freeSpotNear(k==='n3b'?PLACES.stadio.x+.5:VT.x+.5,k==='n3b'?PLACES.stadio.z+.5:VT.z-.4))}if(k==='n4'){S.day=21;S.clock=27*60+4}go(k)};
+for(const k in A2BACK)PROVE_EXTRA[k]=()=>{atto2Mondo();S.clock=22*60+20;S.lire=2050000;giveWeapon('pist',48);if(k!=='n1'){S.flags.n1=true;placeOnFoot(...freeSpotNear(k==='n3b'?PLACES.stadio.x+.5:VT.x+.5,k==='n3b'?PLACES.stadio.z+.5:VT.z-.4))}if(k==='n4'){S.day=21;S.clock=27*60+4}if(k>'n4'){Object.assign(S.flags,{atto1:true,atto2a:true});S.day=30;S.clock=22*60+20;S.lire=6000000;S.arm=100;giveWeapon('mitra',112);giveWeapon('pist',80);const q={n5:[27.5,157.5],n6:[RADIO().x-6,RADIO().z+8],n7:[CABD[0].x-1,CABD[0].z+3],n8:[MOLO[0]-7,MOLO[1]-1],n9:[52,187]}[k];placeOnFoot(...freeSpotNear(...q));if(k==='n7')S.flags.cab='staz';if(k==='n9')S.flags.nome='nando'}go(k)};
 function apriProve(){const el=$('#prove');if(!el.hidden||$('#title').hidden)return;let s=0;el.hidden=false;sfx.jingle&&sfx.jingle();const box=el.querySelector('.L');
  const chiudi=()=>{el.hidden=true;removeEventListener('keydown',kk,true);PRESS.length=0},vai=i=>{chiudi();audioUnlock();provaVai(...PROVE[i])};
  const draw=()=>{box.innerHTML=PROVE.map((p,i)=>`<div class="it${i===s?' sel':''}" data-i="${i}"><b>${p[1]}</b><span>${p[2]}</span></div>`).join('');const e=box.querySelector('.sel');if(e)e.scrollIntoView({block:'nearest'})};

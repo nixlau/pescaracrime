@@ -183,3 +183,10 @@ Le Poste stanno su Corso Vittorio Emanuele, la Banca del Litorale (nome inventat
 
 ### Scena iniziale
 La sera della finale, poi un passo indietro di tre giorni: due col passamontagna escono dalle Poste, la Giulia scappa sul lungomare con la Pantera dietro, e la sera finisce nel canale. Poi Rancitelli, il Saraceno, e si gioca.
+
+### Come si spegne la caccia
+Quattro modi: sparire dalla vista delle volanti, cambiare auto dove nessuno vede (un lampeggiante in meno), Targa & Vernice, l'alibi di Natasha. Con la borsa di un colpo casa tua e Targa & Vernice fanno da rifugio: i soldi diventano tuoi lì, anche a caccia aperta.
+
+### Atto II, chi ha parlato
+San Donato si prende la corte alle undici, quando cambia il palo. L'ora gliela passa Nando, il ragioniere del Saraceno, con le dediche a Radio Libera: ha debiti alla bisca del lungofiume e San Donato li ha comprati. Il Saraceno invece è convinto che sia stato Gettone. Il giocatore sa la verità e sceglie se dirla: Nando, nessuno, o Gettone. Il gioco non dà punti e non commenta. All'alba la corte è del Ponte e la fila c'è ancora: ha cambiato portone.
+Zi' Rocco è il capo di San Donato. Loredana è la voce di Radio Libera. Tutti inventati.

@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright
 LEV=sys.argv[1] if len(sys.argv)>1 else ""  # levetta | senza (levetta senza aiuto)
 F=Path("out/pescara-crime.html").resolve().as_uri()
 JS="""([id,lev])=>{const P=__pc,L=P.LANE,D=[[0,-1],[1,0],[0,1],[-1,0]];P.S.ph='wait';P.S.festa=false;P.S.heat=0;let sd=11;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
- let c=P.VEH.find(v=>v.id===id)||P.VEH.find(v=>v.kind==='parked'&&v.s.l>1.7&&v.s.body!=='moto');P.enter(c);const a=P.PL.car;P.S.heat=0;P.SET.aiuto=lev!=='senza';if(id==='ambulanza')a.sirOn=true;
+ let c=P.VEH.find(v=>v.id===id)||P.VEH.find(v=>v.kind==='parked'&&v.s.l>1.7&&v.s.body!=='moto');P.enter(c);const a=P.PL.car;P.S.heat=0;P.SET.guida=lev==='senza'?'diretta':'aiutata';if(id==='ambulanza')a.sirOn=true;
  const N=[...new Set(L.nodes.map(k=>k>>2))],W=P.WORLD.W;let k0=N[Math.floor(rnd()*N.length)];const near=(x,z)=>{let b=null,bd=1e9;for(const k of N){const d=Math.hypot(k%W+.5-x,(k/W|0)+.5-z);if(d<bd){bd=d;b=k}}return b};
  let caccia=0,inv=0,fermo=0,lungo=0,strada=0,was=0,err=0,f=0,dir=D[1],t=0,ox=a.x,oz=a.z,km=P.S.civ||0,urti=0,hp=a.hp;
  for(let i=0;i<4800;i++){if(P.PL.car!==a)break;P.S.hp=100;P.S.ph='wait';if(i%25===0)err=(rnd()-.5)*.55;

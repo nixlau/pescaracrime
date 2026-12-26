@@ -3,29 +3,48 @@ HDX.safe('Pescara Crime: cantieri e segnali', () => {
   const hd = HDX, C = h => hd.col(h), rgb = c => [c.r, c.g, c.b];
   const box = (kind, x0, y0, z0, x1, y1, z1, col) => hd.chunkGB(kind, (x0 + x1) / 2, (z0 + z1) / 2).box(x0, y0, z0, x1, y1, z1, rgb(col));
   /* il Ferro di Cavallo, luglio 1982: ancora in costruzione, ponteggi su tutte le facciate e una gru gialla nella corte */
+  // il cantiere e la vita del palazzo stanno in due gruppi: nel 1982 si vede il primo, dal 1984 il secondo (hd.ferro)
+  const gruppo = () => { const g = {}; return { box: (kind, x0, y0, z0, x1, y1, z1, c) => (g[kind] = g[kind] || new hd.GB({ color: true })).box(x0, y0, z0, x1, y1, z1, rgb(c)), fine: () => { const G = new THREE.Group(); G.userData.hd = 1; for (const k in g) { const m = new THREE.Mesh(g[k].geometry(), hd.kindMat[k]); m.castShadow = m.receiveShadow = true; m.userData.hd = 1; G.add(m); } scene.add(G); return G; } }; };
+  const cant = gruppo(), cbox = cant.box, vita = gruppo();
   const FER = SPECIAL.filter(s => s.id && s.id.startsWith('ferro_'));
   const tubo = C('#9aa0a6'), tavola = C('#a07a4c'), giallo = C('#e9b824');
   for (const s of FER) {
     const b = BUILD.find(q => q.id === s.id); if (!b) continue;
     const X0 = b.x0 - 0.16, X1 = b.x1 + 1.16, Z0 = b.z0 - 0.16, Z1 = b.z1 + 1.16, H = b.fl * FL + 0.35;
-    for (let x = X0; x <= X1 + 1e-3; x += 0.9) for (const z of [Z0, Z1]) box('metal', x - 0.015, 0, z - 0.015, x + 0.015, H, z + 0.015, tubo);
-    for (let z = Z0; z <= Z1 + 1e-3; z += 0.9) for (const x of [X0, X1]) box('metal', x - 0.015, 0, z - 0.015, x + 0.015, H, z + 0.015, tubo);
+    for (let x = X0; x <= X1 + 1e-3; x += 0.9) for (const z of [Z0, Z1]) cbox('metal', x - 0.015, 0, z - 0.015, x + 0.015, H, z + 0.015, tubo);
+    for (let z = Z0; z <= Z1 + 1e-3; z += 0.9) for (const x of [X0, X1]) cbox('metal', x - 0.015, 0, z - 0.015, x + 0.015, H, z + 0.015, tubo);
     for (let y = FL; y <= H; y += FL) {
-      box('trim', X0, y - 0.02, Z0 - 0.06, X1, y, Z0 + 0.06, tavola); box('trim', X0, y - 0.02, Z1 - 0.06, X1, y, Z1 + 0.06, tavola);
-      box('trim', X0 - 0.06, y - 0.02, Z0, X0 + 0.06, y, Z1, tavola); box('trim', X1 - 0.06, y - 0.02, Z0, X1 + 0.06, y, Z1, tavola);
-      box('metal', X0, y + 0.35, Z0 - 0.01, X1, y + 0.37, Z0 + 0.01, tubo); box('metal', X0, y + 0.35, Z1 - 0.01, X1, y + 0.37, Z1 + 0.01, tubo);
+      cbox('trim', X0, y - 0.02, Z0 - 0.06, X1, y, Z0 + 0.06, tavola); cbox('trim', X0, y - 0.02, Z1 - 0.06, X1, y, Z1 + 0.06, tavola);
+      cbox('trim', X0 - 0.06, y - 0.02, Z0, X0 + 0.06, y, Z1, tavola); cbox('trim', X1 - 0.06, y - 0.02, Z0, X1 + 0.06, y, Z1, tavola);
+      cbox('metal', X0, y + 0.35, Z0 - 0.01, X1, y + 0.37, Z0 + 0.01, tubo); cbox('metal', X0, y + 0.35, Z1 - 0.01, X1, y + 0.37, Z1 + 0.01, tubo);
     }
   }
   const fw = BUILD.find(q => q.id === 'ferro_w'), fe = BUILD.find(q => q.id === 'ferro_e');
   if (fw && fe) {
     const cx = (fw.x1 + 1 + fe.x0) / 2, cz = fw.z0 + 3, mh = fw.fl * FL + 3.6;
-    for (let y = 0; y < mh; y += 0.3) { box('metal', cx - 0.16, y, cz - 0.16, cx - 0.12, y + 0.3, cz + 0.16, giallo); box('metal', cx + 0.12, y, cz - 0.16, cx + 0.16, y + 0.3, cz + 0.16, giallo); box('metal', cx - 0.16, y + 0.14, cz - 0.16, cx + 0.16, y + 0.17, cz - 0.12, giallo); }
-    box('metal', cx - 2, mh, cz - 0.1, cx + 6.5, mh + 0.22, cz + 0.1, giallo);
-    box('metal', cx - 2.2, mh - 0.45, cz - 0.3, cx - 1.2, mh, cz + 0.3, C('#5b5f63'));
-    box('metal', cx - 0.25, mh - 0.4, cz - 0.25, cx + 0.25, mh, cz + 0.25, C('#e8e4da'));
-    box('metal', cx + 4.6, mh - 1.6, cz - 0.01, cx + 4.62, mh, cz + 0.01, C('#333'));
-    box('trim', cx + 4.3, mh - 1.9, cz - 0.3, cx + 4.9, mh - 1.6, cz + 0.3, C('#8a8478'));
+    for (let y = 0; y < mh; y += 0.3) { cbox('metal', cx - 0.16, y, cz - 0.16, cx - 0.12, y + 0.3, cz + 0.16, giallo); cbox('metal', cx + 0.12, y, cz - 0.16, cx + 0.16, y + 0.3, cz + 0.16, giallo); cbox('metal', cx - 0.16, y + 0.14, cz - 0.16, cx + 0.16, y + 0.17, cz - 0.12, giallo); }
+    cbox('metal', cx - 2, mh, cz - 0.1, cx + 6.5, mh + 0.22, cz + 0.1, giallo);
+    cbox('metal', cx - 2.2, mh - 0.45, cz - 0.3, cx - 1.2, mh, cz + 0.3, C('#5b5f63'));
+    cbox('metal', cx - 0.25, mh - 0.4, cz - 0.25, cx + 0.25, mh, cz + 0.25, C('#e8e4da'));
+    cbox('metal', cx + 4.6, mh - 1.6, cz - 0.01, cx + 4.62, mh, cz + 0.01, C('#333'));
+    cbox('trim', cx + 4.3, mh - 1.9, cz - 0.3, cx + 4.9, mh - 1.6, cz + 0.3, C('#8a8478'));
   }
+  if (fw && fe) {
+    // 1984: panni stesi tra le due ali, gerani e gente ai balconi, sedie sotto casa
+    const X0 = fw.x1 + 1, X1 = fe.x0, r = hd.rng(1984), PAN = ['#e9e4d6', '#c8475a', '#4a78b0', '#e0b04a', '#6b9a6a', '#f4f1ea', '#8a6bb0'].map(C), filo = C('#c9c9c9');
+    for (const [z, y] of [[fw.z0 + 2.4, 5.2], [fw.z0 + 5.6, 3.7], [fw.z0 + 8.3, 6.1]]) {
+      vita.box('metal', X0, y, z - 0.01, X1, y + 0.02, z + 0.01, filo);
+      for (let x = X0 + 0.5; x < X1 - 0.8;) { const w = 0.28 + r() * 0.42, h = 0.35 + r() * 0.4; if (r() < 0.72) vita.box('cloth', x, y - h, z - 0.015, x + w, y, z + 0.015, PAN[Math.floor(r() * PAN.length)]); x += w + 0.1 + r() * 0.25; }
+    }
+    for (const [x, d] of [[X0, 1], [X1, -1]]) for (let z = fw.z0 + 1.2; z < fw.z1 - 2.5; z += 1.7) for (let f = 1; f < fw.fl; f++) {
+      if (r() < 0.42) continue; const y = f * FL, a = Math.min(x, x + d * 0.42), b = Math.max(x, x + d * 0.42);
+      vita.box('trim', a, y - 0.03, z - 0.5, b, y + 0.03, z + 0.5, C('#b9b2a4')); vita.box('metal', d > 0 ? b - 0.03 : a, y + 0.03, z - 0.5, d > 0 ? b : a + 0.03, y + 0.34, z + 0.5, C('#50565c'));
+      if (r() < 0.6) vita.box('trim', d > 0 ? b - 0.12 : a, y + 0.24, z - 0.36, d > 0 ? b + 0.03 : a + 0.12, y + 0.38, z + 0.1, C(r() < 0.6 ? '#c8372d' : '#3f7a3a'));
+      if (r() < 0.22) { const px = x + d * 0.2, c = PAN[Math.floor(r() * PAN.length)]; vita.box('cloth', px - 0.09, y + 0.03, z + 0.18, px + 0.09, y + 0.42, z + 0.4, c); vita.box('trim', px - 0.07, y + 0.42, z + 0.22, px + 0.07, y + 0.58, z + 0.36, C('#d9a57c')); }
+    }
+    for (const [x, z] of [[X0 + 0.5, fw.z0 + 3.4], [X0 + 0.5, fw.z0 + 4.1], [X1 - 0.5, fw.z0 + 6.6]]) { vita.box('trim', x - 0.14, 0.2, z - 0.14, x + 0.14, 0.24, z + 0.14, C('#d9d4ca')); vita.box('metal', x - 0.14, 0, z - 0.14, x - 0.11, 0.5, z - 0.11, C('#777')); vita.box('metal', x + 0.11, 0, z + 0.11, x + 0.14, 0.2, z + 0.14, C('#777')); }
+  }
+  const gC = cant.fine(), gV = vita.fine(); hd.ferro = anno => { gC.visible = anno < 1984; gV.visible = anno >= 1984; }; hd.ferro(1982);
   /* paletti all'ingresso della corte: passa solo la Vespa */
   if (fw) { const z0 = fw.z0 - 2, ferro = C('#3b3f44'), bianco = C('#e8e4da'); for (const x of [20.2, 21.0, 22.0, 22.8]) { box('metal', x - 0.05, 0, z0 - 0.05, x + 0.05, 0.5, z0 + 0.05, ferro); box('metal', x - 0.055, 0.32, z0 - 0.055, x + 0.055, 0.4, z0 + 0.055, bianco); } }
   /* Ospedale Santo Spirito: croce rossa sul tetto e pensilina del pronto soccorso */

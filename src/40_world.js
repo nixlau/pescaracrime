@@ -129,7 +129,7 @@ function bfs(sx,sz){FIELD.fill(32767);if(!inb(sx,sz))return;let h=0,t=0;const s0
 const fld=(x,z)=>inb(x,z)?FIELD[z*W+x]:32767;
 /* lo stesso a piedi: serve agli agenti per girare gli angoli invece di spingere contro i muri */
 const WFIELD=new Int16Array(W*H);function bfsW(sx,sz){WFIELD.fill(32767);if(!inb(sx,sz))return;let h=0,t=0;QB[t++]=sz*W+sx;WFIELD[sz*W+sx]=0;while(h<t){const k=QB[h++],x=k%W,z=(k/W)|0,d=WFIELD[k]+1;if(d>60)break;for(let i=0;i<4;i++){const nx=x+DIRS[i][0],nz=z+DIRS[i][1];if(!inb(nx,nz))continue;const nk=nz*W+nx;if(WFIELD[nk]<=d||!walkable(nx,nz))continue;WFIELD[nk]=d;QB[t++]=nk}}}
-const ROADT=[];for(let z=0;z<H;z++)for(let x=0;x<W;x++)if(G[z][x]==='R')ROADT.push([x,z]);
+let ultimaAuto=null;const ROADT=[];for(let z=0;z<H;z++)for(let x=0;x<W;x++)if(G[z][x]==='R')ROADT.push([x,z]);
 const losClear=(x0,z0,x1,z1)=>{const n=Math.ceil(Math.hypot(x1-x0,z1-z0)*3);for(let i=1;i<n;i++){const t=i/n;if(T(Math.floor(x0+(x1-x0)*t),Math.floor(z0+(z1-z0)*t))==='B')return false}return true};
 function spawnPolice(id){const[px,pz]=ppos();for(let t=0;t<60;t++){const[x,z]=pick(ROADT),e=Math.hypot(x+.5-px,z+.5-pz),f=fld(x,z);if(e<16||e>32||f>48)continue;if(VEH.some(v=>Math.abs(v.x-x-.5)<2.5&&Math.abs(v.z-z-.5)<2.5))continue;
  let best=null,bf=f;for(const[dx,dz]of DIRS){const q=fld(x+dx,z+dz);if(q<bf){bf=q;best=[dx,dz]}}return newVeh('police',id,spec(id).colors[0],x+.5,z+.5,best?Math.atan2(-best[0],-best[1]):0,{stuck:0,rev:0,crew:true})}return null}
@@ -180,9 +180,12 @@ function freeSpotNear(x,z){for(let r=0;r<6;r++)for(let dz=-r;dz<=r;dz++)for(let 
 function vehAt(x,z,r,skip){for(const v of VEH){if(v===skip||Math.abs(v.x-x)>2.5||Math.abs(v.z-z)>2.5)continue;const fx=-Math.sin(v.ang),fz=-Math.cos(v.ang),t=clamp((x-v.x)*fx+(z-v.z)*fz,-v.s.l*0.36,v.s.l*0.36);if(Math.hypot(v.x+fx*t-x,v.z+fz*t-z)<v.s.w*0.45+r)return v}return null}
 const canStand=(x,z,r,noVeh)=>{for(const[a,b]of[[-r,-r],[r,-r],[-r,r],[r,r]])if(!walkable(Math.floor(x+a),Math.floor(z+b)))return false;return noVeh||!vehAt(x,z,r)};
 function nearestEnterable(){let best=null,bd=1e9;for(const v of VEH){if(v.kind==='wreck'||v.fireT>0||v.sinking)continue;if((v.kind==='traffic'&&v.spd>4)||(v.kind==='police'&&Math.abs(v.vf)>3))continue;const d=Math.hypot(v.x-PL.x,v.z-PL.z),w=v.mission||v.mine?d-3:d; /* tra due auto vicine vince quella della missione */if(d<v.s.l*0.5+0.9&&w<bd){bd=w;best=v}}return best}
+let cambioT=-1e9;
 function enterCar(v){const k=v.patrol&&v.kind==='traffic'?'police':v.kind,id=v.id;v.patrol=false;if((!v.mine||v.mission&&/^m[12]$/.test(S.ph))&&!v.contata){v.contata=true;S.stolen++}
  // un furto fa arrivare le volanti solo se una pattuglia lo vede; chi ruba auto in corsa una dopo l'altra però si fa notare
  const seen=policeNear(12);
+ // salire su un'altra auto dove nessuno ti vede confonde le volanti: un lampeggiante in meno, al massimo ogni venti secondi
+ if(lvl()>0&&S.ph==='libero'&&!RAP&&v!==ultimaAuto&&k!=='police'&&!policeNear(14)&&Math.abs(S.clock-cambioT)>10){cambioT=S.clock;S.heat=Math.max(0,Math.floor(S.heat)-1+(S.heat>=2?.5:0));S.calmT=0;toast('Cercano ancora quella di prima: un lampeggiante in meno.')}ultimaAuto=v;
  if(k==='traffic'){toast(pick(['«Al ladro! AL LADROOO!»','«La macchina di mio cognato!»','«Mannaggia a te, scendi!»']));addHeat(seen?1:matchOn()?0.2:0.4);const dr=spawnCiv(v.x+Math.cos(v.ang)*-0.9,v.z+Math.sin(v.ang)*0.9);if(dr){dr.flee=6}}
  else if(k==='police'){toast('Hai rubato una volante. Sei matto.');addHeat(2)}
  else if(!v.mine&&!v.mission){if(id==='portavalori'){toast('Portavalori: allarme collegato alla Questura!');addHeat(1.5)}else if(EMERG[id]){toast('Un\'ambulanza rubata. Con '+(isTouch?'CLACSON':'H')+' accendi la sirena e il traffico si apre.');addHeat(0.6)}else if(seen){toast('La pattuglia ti ha visto rubarla.');addHeat(1)}else if(Math.random()<0.3){toast(pick(['«Oh! Quella è di mio cognato!»','«Mo\' chiamo il 113!» Ma il telefono è duplex, e sta parlando la vicina.','Qualcuno si affaccia, guarda, e torna alla televisione.']))}}

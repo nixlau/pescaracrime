@@ -16,10 +16,17 @@ function rapinaTick(dt){const R=RAP,C=COLPI[R.k];if(S.ph!=='libero')return rapin
  const l=R.t>C.al+15?3:R.t>C.al+7.5?2:R.t>C.al?1:0;if(l>R.al){R.al=l;addHeat(Math.max(0,l-S.heat));if(l===1)big('ALLARME')}
  if(R.al&&(R.bip-=dt)<=0){R.bip=.42;R.su=!R.su;tone(R.su?980:760,.2,'square',.02)}
  setObj((piena?'La borsa è piena: ':'Riempi la borsa: ')+fmtL(Math.floor(R.b/10000)*10000)+(R.al?' · suona l\'allarme':''));
- setHint(isTouch?'Tocca ENTRA per uscire con la borsa':'Esci con la borsa · E');labB='ESCI';
- if(PRESSED('ENTER')&&R.t>.6){S.borsa=Math.floor(R.b/10000)*10000;S.borsaDa=R.k;rapinaVia();shopCD=1;toast(lvl()>0?'Fuori. Adesso seminali: i soldi sono tuoi solo quando smettono di cercarti.':'Fuori, e non se n\'è accorto nessuno. Allontanati con calma.')}}
+ setHint(isTouch?'Tocca ESCI per uscire con la borsa':'Esci con la borsa · E');labB='ESCI';
+ if(PRESSED('ENTER')&&R.t>.6){S.borsa=Math.floor(R.b/10000)*10000;S.borsaDa=R.k;rapinaVia();shopCD=1;toast(lvl()>0?'Fuori. Adesso seminali: oppure porta la borsa in un rifugio.':'Fuori, e non se n\'è accorto nessuno. Allontanati con calma.')}}
 function rapinaVia(){RAP=null;PL.p.g.visible=!PL.car;setObj('')}
-/* con la borsa in mano: niente volanti addosso e lontano dal posto → incassa */
-function borsaTick(){if(!(S.borsa>0))return false;const q=PLACES[S.borsaDa],[x,z]=ppos(),via=!q||Math.hypot(x-q.x,z-q.z)>32;
- if(lvl()<1&&via){const b=S.borsa;S.borsa=0;S.lire+=b;setObj('');sfx.jingle();big('+ '+fmtL(b));toast(S.borsaDa==='banca'?'Domani il direttore dirà ai giornali che mancava il doppio.':'Domani mezza Pescara aspetterà il vaglia. E tu lo sai dov\'è.');return false}
- setObj((lvl()>0?'Semina le volanti':'Allontanati dal posto')+' · in borsa '+fmtL(S.borsa));return true}
+/* con la borsa in mano i soldi diventano tuoi in due modi: li semini e ti allontani, oppure la posi in un rifugio (casa tua, Targa & Vernice) */
+const RIFUGI={casatua:'casa tua',vernice_n:'Targa & Vernice di Zanni',vernice_s:'Targa & Vernice di San Donato'};
+function rifugio(){let k0='casatua',bd=1e9;for(const k in RIFUGI){const q=PLACES[k],d=dist2P(q.x+.5,q.z+.5);if(d<bd){bd=d;k0=k}}return k0}
+function incassa(testo){const b=S.borsa;if(!(b>0))return;S.borsa=0;S.lire+=b;setObj('');sfx.jingle();big('+ '+fmtL(b));toast(testo||(S.borsaDa==='banca'?'Domani il direttore dirà ai giornali che mancava il doppio.':'Domani mezza Pescara aspetterà il vaglia. E tu lo sai dov\'è.'))}
+function borsaTick(){if(!(S.borsa>0))return false;const q=PLACES[S.borsaDa],via=!q||dist2P(q.x,q.z)>32;
+ if(lvl()<1&&via){incassa();return false}
+ const k=rifugio(),r=PLACES[k];setObj(lvl()>0?'Semina le volanti, oppure rifugiati: '+RIFUGI[k]:'Allontanati dal posto con la borsa',lvl()>0?r.x+.5:null,lvl()>0?r.z+.5:null);
+ if(lvl()>0&&!S.flags.dettoRifugi){S.flags.dettoRifugi=true;toast('Con la borsa hai due rifugi. Targa & Vernice ti cambia faccia all\'auto e spegne la caccia. Casa tua vale se nessuna volante ti vede entrare.')}
+ return true}
+/* quando la caccia si fa seria, una volta sola: come se ne esce */
+function comeSiEsce(){if(S.flags.dettoFuga||lvl()<2||S.borsa>0||S.ph!=='libero')return;S.flags.dettoFuga=true;toast('Per farti dimenticare: sparisci dalla loro vista, cambia auto dove non ti vedono, passa da Targa & Vernice, o chiedi un alibi a Natasha.')}
