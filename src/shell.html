@@ -172,10 +172,16 @@ function BOOT(){
 <script>{{THREE}}</script>
 {{MUSIC}}
 <script>
-/* primo tocco: parte la musica, poi si costruisce la città */
-(()=>{const sp=document.getElementById('splash'),go=document.getElementById('spGo');JUKE.load('notte');go.textContent='TOCCA PER INIZIARE';let done=false;
- const start=e=>{if(done)return;if(e.type==='keydown'&&(e.metaKey||e.ctrlKey||e.altKey||e.key==='Tab'||e.key==='Escape'))return;done=true;e.preventDefault();e.stopPropagation();removeEventListener('keydown',start,true);LANDSCAPE();JUKE.play('notte');go.textContent='COSTRUISCO LA CITTÀ';go.style.animation='none';document.getElementById('spL').hidden=false;
-  setTimeout(()=>requestAnimationFrame(()=>setTimeout(()=>{try{BOOT();setTimeout(()=>{sp.style.transition='opacity .6s';sp.style.opacity=0;sp.style.pointerEvents='none';setTimeout(()=>sp.remove(),650)},250)}catch(err){go.textContent='Il gioco non parte su questo browser: '+err.message;throw err}},0)),120)};
+/* primo tocco: parte la musica, poi si costruisce la città (avvio più morbido suggerito da un amico di Nicola).
+   La musica parte subito dentro il tocco, senza aspettare lo schermo intero: dopo un'attesa certi telefoni la bloccano */
+(()=>{const sp=document.getElementById('splash'),go=document.getElementById('spGo'),dillo=t=>{go.textContent=t};JUKE.load('notte');dillo('TOCCA PER INIZIARE');let done=false;
+ const quadro=n=>new Promise(r=>{const f=()=>n--<=0?r():requestAnimationFrame(f);f();setTimeout(r,400)});
+ const start=async e=>{if(done)return;if(e.type==='keydown'&&(e.metaKey||e.ctrlKey||e.altKey||e.key==='Tab'||e.key==='Escape'))return;done=true;e.preventDefault();e.stopPropagation();removeEventListener('keydown',start,true);
+  LANDSCAPE();JUKE.play('notte');go.style.animation='none';document.getElementById('spL').hidden=false;dillo('ACCENDO LE LUCI');await quadro(8);dillo('COSTRUISCO LA CITTÀ');await quadro(3);await new Promise(r=>setTimeout(r,40));
+  try{BOOT()}catch(err){dillo('Il gioco non parte su questo browser: '+err.message);throw err}
+  // gli altri brani si preparano dopo, uno alla volta: così i cartelli di caricamento non scattano
+  ['napoli','remix'].forEach((k,i)=>setTimeout(()=>{try{JUKE.load(k)}catch(_){}},1500+i*900));
+  setTimeout(()=>{sp.style.transition='opacity .85s ease';sp.style.opacity='0';sp.style.pointerEvents='none';setTimeout(()=>sp.remove(),900)},300)};
  sp.addEventListener('click',start);addEventListener('keydown',start,true)})();
 </script>
 </body>
