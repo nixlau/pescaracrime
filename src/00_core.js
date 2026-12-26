@@ -40,7 +40,7 @@ const busy=()=>!!DLG||!$('#mapw').hidden||!$('#end').hidden||!$('#title').hidden
 function say(lines,who){if(!Array.isArray(lines))lines=[lines];return new Promise(res=>{DLG={kind:'say',lines,i:0,who:who||'',res};drawDlg()})}
 function choose(q,opts,who){return new Promise(res=>{DLG={kind:'choose',q,opts,sel:0,who:who||'',res};drawDlg()})}
 function drawDlg(){const d=$('#dlg');document.body.classList.toggle('talk',!!DLG);if(!DLG){d.hidden=true;return}d.hidden=false;d.querySelector('.who').textContent=DLG.who;const ch=d.querySelector('.ch');ch.innerHTML='';
- if(DLG.kind==='say'){d.querySelector('.txt').textContent=DLG.lines[DLG.i];d.querySelector('.more').hidden=false}
+ if(DLG.kind==='say'){d.querySelector('.txt').textContent=DLG.lines[DLG.i];d.querySelector('.more').textContent=isTouch?'TOCCA PER CONTINUARE ▶':'▶';d.querySelector('.more').hidden=false}
  else{d.querySelector('.txt').textContent=DLG.q;d.querySelector('.more').hidden=true;DLG.opts.forEach((o,i)=>{const b=document.createElement('button');b.textContent=o;if(i===DLG.sel)b.className='sel';
   b.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();endDlg(i)});ch.appendChild(b)})}}
 function endDlg(v){const r=DLG.res;DLG=null;drawDlg();PRESS.length=0;KEYS.FIRE=false;setTimeout(()=>r(v),0)}
@@ -55,3 +55,6 @@ function toastNext(){const t=TQ.shift();if(t==null){tBusy=false;return}if(docume
  tBusy=true;const full=Math.max(2600,1300+t.length*52),ms=TQ.length>1?full*0.65:full;toastEl(t,ms);setTimeout(toastNext,ms+80)}
 function toast(t){if(!isTouch)return toastEl(t,Math.max(4200,2200+t.length*62));if(TQ.includes(t))return;TQ.push(t);while(TQ.length>4)TQ.shift();if(!tBusy){tBusy=true;toastNext()}}
 let hintTxt=null;const setHint=t=>{hintTxt=t};
+
+/* elenchi più lunghi dello schermo: finché c'è altro sotto si vede scritto */
+function scorri(el){const f=()=>el.classList.toggle('giu',el.scrollHeight-el.clientHeight-el.scrollTop>10);el.addEventListener('scroll',f,{passive:true});f();setTimeout(f,200)}

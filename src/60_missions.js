@@ -60,7 +60,7 @@ STEPS.m2={setup(){M.alf=parkMission('alfetta','#1e293b','astoria',9);const q=DOO
   if(PL.car===a)go('m2b')}};
 STEPS.m2b={setup(){objAt('casa','Parcheggia l\'Alfetta davanti a Casa Volante, sul lungomare');if(M.alf)M.alf.mission=true;toast('Le chiavi nel cruscotto, il campionario sul sedile. Orologi. Falsi.')},
  tick(){const a=M.alf;if(!a||a.kind==='wreck')return fail('Hai distrutto l\'Alfetta.','m2');const q=DOOR('casa');
-  if(Math.hypot(a.x-q.x-.5,a.z-q.z-.5)<4.5&&Math.abs(a.vf||0)<1){if(PL.car===a){setHint('Scendi dall\'Alfetta ('+(isTouch?'B':'E')+')');return}go('m2c')}
+  if(Math.hypot(a.x-q.x-.5,a.z-q.z-.5)<4.5&&Math.abs(a.vf||0)<1){if(PL.car===a){setHint('Scendi dall\'Alfetta'+(isTouch?'':' (E)'));return}go('m2c')}
   else if(PL.car!==a)setObj('Torna sull\'Alfetta',a.x,a.z);else objAt('casa','Parcheggia l\'Alfetta davanti a Casa Volante, sul lungomare')}};
 /* la casa è vuota: Dino Volante è fuori a vedere la finale. In giro c'è solo il custode, disarmato: se ti vede corre al telefono */
 STEPS.m2c={setup(){const q=DOOR('casa');M.lav={x:q.x+.5,z:q.z+.5,t:0};M.giro=[];for(let i=0;i<5;i++)M.giro.push(findFree(q.x+.5,q.z+.5,7));
@@ -160,9 +160,9 @@ function shopsTick(dt){shopCD-=dt;if(busy()||shopCD>0)return;
   if(nearPlace('autosilo',1.4)&&S.ph==='libero'){if(bussa('Autosilo Zanni')){shopCD=1;autosiloMenu()}return}}
  // in macchina
  else{const v=PL.car;if(Math.abs(v.vf)>1.5)return;
-  for(const k of['vernice_n','vernice_s'])if(nearPlace(k,2.6)){if(v.mission&&M.alf===v)return;setHint('Targa & Vernice: '+fmtL(500000)+' · '+(isTouch?'B':'E'));if(PRESSED('ENTER')){shopCD=1;
+  for(const k of['vernice_n','vernice_s'])if(nearPlace(k,2.6)){if(v.mission&&M.alf===v)return;setHint('Targa & Vernice: '+fmtL(500000)+(isTouch?'':' · E'));labB='ENTRA';if(PRESSED('ENTER')){shopCD=1;
    if(S.lire<500000)toast('Senza 500 mila lire niente vernice.');else{S.lire-=500000;const c=pick(v.s.colors.filter(c=>c!==v.col))||v.col;v.col=c;setCarPaint(v.g,c);v.hp=v.s.hp;S.heat=0;S.calmT=0;sfx.jingle();big('TARGA NUOVA, COLORE NUOVO');toast('Per la Questura sei un\'altra macchina.')}}return}
-  if(nearPlace('autosilo',3)&&S.order&&v.id===S.order.id&&S.ph==='libero'){setHint('Consegna la '+spec(v.id).n+' · '+(isTouch?'B':'E'));if(PRESSED('ENTER')){shopCD=1;const pay=Math.round(S.order.pay*clamp(v.hp/v.s.hp,0.3,1)/1000)*1000;exitCar();killVeh(v);S.lire+=pay;S.orders++;S.order=null;sfx.jingle();big('+ '+fmtL(pay))}return}}}
+  if(nearPlace('autosilo',3)&&S.order&&v.id===S.order.id&&S.ph==='libero'){setHint('Consegna la '+spec(v.id).n+(isTouch?'':' · E'));labB='DAI';if(PRESSED('ENTER')){shopCD=1;const pay=Math.round(S.order.pay*clamp(v.hp/v.s.hp,0.3,1)/1000)*1000;exitCar();killVeh(v);S.lire+=pay;S.orders++;S.order=null;sfx.jingle();big('+ '+fmtL(pay))}return}}}
 function freeTick(){if(!S.order&&S.orders<1&&!S.flags.orderHint){S.flags.orderHint=true;toast('Il ricettatore dell\'Autosilo di Zanni cerca macchine.')}
  if(S.order)setObj('Ordinazione: '+spec(S.order.id).n+' all\'Autosilo di Zanni · '+fmtL(S.order.pay),DOOR('autosilo').x+.5,DOOR('autosilo').z+.5);else setObj('')}
 /* ---------------- arrestato, ammazzato ---------------- */
@@ -195,10 +195,15 @@ function clockTick(dt){if(!S||S.ph==='dead')return;const before=S.clock;const ca
  for(const e of S.day||S.atto===2?[]:MATCH)if(before<e.t&&S.clock>=e.t){big(e.big);toast(e.txt);if(e.radio)radioSay(e.radio);
   if(e.goal){for(let i=0;i<5;i++)setTimeout(()=>sfx.horn(0.45),i*240);sfx.firework&&sfx.firework()}
   if(e.final&&!S.festa){S.festa=true;for(const v of VEH)if(v.kind==='traffic')addFlag(v.g);for(let i=0;i<8;i++)setTimeout(()=>sfx.carosello&&sfx.carosello(),i*500)}}}
-function endCard(){_setMusic(null);JUKE.play('remix');const e=$('#end');e.hidden=false;e.innerHTML=`<div><h1>ATTO I · ITALIA CAMPIONE</h1><p>Pescara, notte tra l'11 e il 12 luglio 1982.<br>L'Italia è campione del mondo. ${S.nick} è entrato nella Banda del Ponte.</p>
- <table><tr><td>Lire in tasca</td><td>${fmtL(S.lire)}</td></tr><tr><td>Auto rubate</td><td>${S.stolen}</td></tr><tr><td>Collezione</td><td>${S.coll.length}/${NMOD}</td></tr><tr><td>Calore massimo</td><td>${WANTED_LABELS[Math.floor(S.maxHeat)]}</td></tr><tr><td>Arresti · Ricoveri</td><td>${S.busted} · ${S.wasted}</td></tr></table>
- <p class="small">Atto II · "Il Ferro di Cavallo", 1984: la prima parte è già giocabile. Oppure resta ancora nell'estate dell'82: ordini dell'Autosilo, Baretto in Pineta, negozi. L'Atto II ti aspetta al Bar Sport.</p><button class="btn" id="bAtto2">ATTO II · DUE ANNI DOPO</button><button class="btn alt" id="bEnd">RESTA NEL 1982</button></div>`;$('#bAtto2').onclick=()=>{S.flags.atto1=true;atto2Inizio()};
- $('#bEnd').onclick=()=>{JUKE.stop(1200);e.hidden=true;PRESS.length=0};save()}
+/* schede di fine atto: su telefono due colonne, pulsanti sempre in vista */
+function schedaFine(titolo,testo,righe,nota,bott){_setMusic(null);JUKE.play('remix');const e=$('#end');
+ e.innerHTML=`<div class="box"><h1>${titolo}</h1><div class="due"><div class="sx"><p>${testo}</p>${righe.length?'<table>'+righe.map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')+'</table>':''}</div><div class="dx"><p class="small">${nota}</p><div class="bt">${bott.map((b,i)=>`<button class="btn${i&&bott.length>1?' alt':''}" id="${b[0]}">${b[1]}</button>`).join('')}</div></div></div></div>`;
+ for(const[id,,f]of bott)$('#'+id).onclick=f;e.hidden=false;document.body.classList.add('fine');save()}
+const chiudiFine=()=>{$('#end').hidden=true;document.body.classList.remove('fine');PRESS.length=0};
+function endCard(){schedaFine('ATTO I · ITALIA CAMPIONE',`Pescara, notte tra l'11 e il 12 luglio 1982. L'Italia è campione del mondo. ${S.nick} è entrato nella Banda del Ponte.`,
+ [['Lire in tasca',fmtL(S.lire)],['Auto rubate',S.stolen],['Collezione',S.coll.length+'/'+NMOD],['Calore massimo',WANTED_LABELS[Math.floor(S.maxHeat)]],['Arresti · Ricoveri',S.busted+' · '+S.wasted]],
+ 'La storia continua nel 1984, con l\'Atto II. Oppure resta ancora nell\'estate dell\'82: ordini dell\'Autosilo, Baretto in Pineta, negozi. L\'Atto II ti aspetta al Bar Sport.',
+ [['bAtto2','ATTO II · DUE ANNI DOPO',()=>{S.flags.atto1=true;chiudiFine();atto2Inizio()}],['bEnd','RESTA NEL 1982',()=>{JUKE.stop(1200);chiudiFine()}]])}
 /* salvataggio */
 function save(){if(!S||S.prova||S.ph==='dead')return;const[px,pz]=ppos();S.px=px;S.pz=pz;try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(_){}}
 function missionTick(dt){const st=STEPS[S.ph];if(st&&st.tick)st.tick(dt);if(S.ph!=='dead')shopsTick(dt)}

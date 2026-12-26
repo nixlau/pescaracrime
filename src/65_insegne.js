@@ -22,6 +22,7 @@ const INSEGNE=(()=>{const AZ='#5fd4ff',L=[];
   for(const o of L){const d=Math.hypot(o.g.position.x-px,o.g.position.z-pz);o.g.visible=on&&d<46&&!((o.k==='autosilo'||o.k==='casatua')&&S.ph!=='libero');if(!o.g.visible)continue;o.ring.scale.setScalar(1+Math.sin(t*2.4)*0.08);o.sp.position.y=3.1+Math.sin(t*2)*0.08;
    if(d<6&&S.ph!=='dead'&&!S.flags['visto_'+o.k]&&UTILI[o.k][2]){S.flags['visto_'+o.k]=true;toast(UTILI[o.k][2])}}}}})();
 /* negozio e auto vicini: il tasto dell'auto resta dell'auto, il negozio ne prende un altro (sul telefono si tocca la scritta) */
-function bussa(testo){const v=nearestEnterable();if(!v){setHint(testo+' · '+(isTouch?'B':'E'));return PRESSED('ENTER')}
- setHint(isTouch?'Tocca qui: '+testo+'   ·   B: sali in auto':'Z: '+testo+'   ·   E: sali in auto');return FR.has('OK')&&!FR.has('ENTER')&&!FR.has('FIRE')}
-$('#hint').addEventListener('pointerdown',e=>{if(isTouch){e.preventDefault();e.stopPropagation();PRESS.push('OK')}});
+let labB='',hintAct='ENTER',hintNow='';
+function bussa(testo){const v=nearestEnterable();if(!v){setHint(testo+(isTouch?'':' · E'));labB='ENTRA';return PRESSED('ENTER')}
+ hintAct='OK';setHint(isTouch?'Tocca qui per entrare: '+testo:'Z: '+testo+'   ·   E: sali in auto');return FR.has('OK')&&!FR.has('ENTER')&&!FR.has('FIRE')}
+$('#hint').addEventListener('pointerdown',e=>{if(isTouch){e.preventDefault();e.stopPropagation();if(hintNow)PRESS.push(hintNow)}});

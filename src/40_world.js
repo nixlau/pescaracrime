@@ -180,7 +180,7 @@ function freeSpotNear(x,z){for(let r=0;r<6;r++)for(let dz=-r;dz<=r;dz++)for(let 
 function vehAt(x,z,r,skip){for(const v of VEH){if(v===skip||Math.abs(v.x-x)>2.5||Math.abs(v.z-z)>2.5)continue;const fx=-Math.sin(v.ang),fz=-Math.cos(v.ang),t=clamp((x-v.x)*fx+(z-v.z)*fz,-v.s.l*0.36,v.s.l*0.36);if(Math.hypot(v.x+fx*t-x,v.z+fz*t-z)<v.s.w*0.45+r)return v}return null}
 const canStand=(x,z,r,noVeh)=>{for(const[a,b]of[[-r,-r],[r,-r],[-r,r],[r,r]])if(!walkable(Math.floor(x+a),Math.floor(z+b)))return false;return noVeh||!vehAt(x,z,r)};
 function nearestEnterable(){let best=null,bd=1e9;for(const v of VEH){if(v.kind==='wreck'||v.fireT>0||v.sinking)continue;if((v.kind==='traffic'&&v.spd>4)||(v.kind==='police'&&Math.abs(v.vf)>3))continue;const d=Math.hypot(v.x-PL.x,v.z-PL.z),w=v.mission||v.mine?d-3:d; /* tra due auto vicine vince quella della missione */if(d<v.s.l*0.5+0.9&&w<bd){bd=w;best=v}}return best}
-function enterCar(v){const k=v.patrol&&v.kind==='traffic'?'police':v.kind,id=v.id;v.patrol=false;if(!v.mine)S.stolen++;
+function enterCar(v){const k=v.patrol&&v.kind==='traffic'?'police':v.kind,id=v.id;v.patrol=false;if((!v.mine||v.mission&&/^m[12]$/.test(S.ph))&&!v.contata){v.contata=true;S.stolen++}
  // un furto fa arrivare le volanti solo se una pattuglia lo vede; chi ruba auto in corsa una dopo l'altra però si fa notare
  const seen=policeNear(12);
  if(k==='traffic'){toast(pick(['«Al ladro! AL LADROOO!»','«La macchina di mio cognato!»','«Mannaggia a te, scendi!»']));addHeat(seen?1:matchOn()?0.2:0.4);const dr=spawnCiv(v.x+Math.cos(v.ang)*-0.9,v.z+Math.sin(v.ang)*0.9);if(dr){dr.flee=6}}

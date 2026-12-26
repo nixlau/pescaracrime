@@ -132,7 +132,7 @@ function fuga(carId,carCol,opt){return new Promise(done=>{
  const tm0=R.toneMapping;
  /* ---- cruscotto ---- */
  const box0=$('#fuga');box0.hidden=false;document.body.classList.add('infuga');const hv=$('#fgV'),hb=$('#fgT i'),hh=$('#fgH i'),hd=$('#fgD i'),hm=$('#fgM'),hr=$('#fgR');let msgT=0;const msg=(t,d)=>{hm.textContent=t;hm.style.opacity=1;msgT=d||2.2};
- let T0=0,heat=0,cool=0,shk=0,steer=0,over=0,win=false,hitCD=0,nearCD=0,popCD=0,gasP=false,tuP=false,sfior=0,slow=0,waveI=0,red=0,cy=null,wind=null,camU=1.9,camL=0,warned={};
+ let T0=0,heat=0,cool=0,shk=0,steer=0,over=0,win=false,hitCD=0,popCD=0,gasP=false,tuP=false,slow=0,waveI=0,red=0,cy=null,wind=null,camU=1.9,camL=0,warned={};
  if(AC&&NOISE){const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=NOISE;s.loop=true;f.type='bandpass';f.frequency.value=600;f.Q.value=.5;g.gain.value=0;s.connect(f);f.connect(g);g.connect(SFX);s.start();wind={s,f,g}}
  const hurt=(d,sh)=>{carHit(ME.g);ME.hp=Math.max(0,ME.hp-d*.36);shk=Math.min(1,shk+sh);red=Math.min(.8,red+d*.05)};
  const finish=w=>{if(over)return;over=.001;win=w;msg(w?'SEMINATI':ME.hp<=0?'ALFETTA DISTRUTTA':'PRESO',3)};
@@ -170,9 +170,7 @@ function fuga(carId,carCol,opt){return new Promise(done=>{
       if(c.kind!=='blk')c.s+=f*ol*.7;ME.s-=f*ol*(c.kind==='blk'?.2:.3)}}}
    carDetail(c.g,c.s-ME.s<75&&c.s-ME.s>-22);{const v=Math.abs(c.v);setCarBrake(c.g,c.spin>0||c.kind==='blk'||(c.vP==null?v:c.vP)-v>5*dt,dt);updateCarWheels(c.g,v/K,(c.yaw||0)*2,dt);c.vP=v}
    put3(c,c.s,c.u,(c.yaw||0)+(c.op?Math.PI:0),0);c.g.visible=Math.abs(c.s-ME.s)<700}
-  /* sorpasso al pelo: passi a meno di un metro da un'auto senza toccarla e il motore si raffredda, cioè hai più turbo. Vale una volta per auto, e solo se la stai superando davvero */
-  nearCD-=dt;popCD-=dt;if(!over)for(const c of CARS){if(c.op||c.kind==='blk')continue;const ds=Math.abs(c.s-ME.s),luce=Math.abs(c.u-ME.u)-(ME.w+c.w)/2*.93;
-   if(ds>14)c.sfio=false;else if(!c.sfio&&nearCD<=0&&ds<3.4&&luce>0&&luce<1.05&&ME.v>28&&ME.v-c.v>5&&hitCD<=0){c.sfio=true;nearCD=.6;sfior++;heat=Math.max(0,heat-.18);cool=Math.max(0,cool-1);msg('AL PELO · TURBO +',1.1);sfx.blip()}}
+  popCD-=dt;
   /* scoppio allo scarico quando lasci il gas o finisce il turbo */
   if(popCD<=0&&ME.v>32&&!over&&(tuP&&!tu||gasP&&!gas)){popCD=.5;for(let i=0;i<3;i++)spark(ME.s-2.2,ME.u-.55,2,[2.8,1,.25],.38);noise(.06,1400,1.4,.09,'bandpass');noise(.09,240,.8,.1,'lowpass',.04)}gasP=gas;tuP=tu;
   /* luci delle volanti e sirena */
@@ -201,4 +199,4 @@ function fuga(carId,carCol,opt){return new Promise(done=>{
  const close=()=>{removeEventListener('resize',onR);FUGA=null;box0.hidden=true;document.body.classList.remove('infuga');engineUpdate(null,0,0,false);sirenUpdate(0,.1);if(wind){wind.g.gain.setTargetAtTime(0,AC.currentTime,.1);setTimeout(()=>{try{wind.s.stop()}catch(_){}},600)}
   for(const o of trash)o.dispose&&o.dispose();for(const I of INST)I.dispose&&I.dispose();if(comp){comp.renderTarget1.dispose();comp.renderTarget2.dispose();for(const p of comp.passes)p.dispose&&p.dispose()}R.toneMapping=tm0;R.setRenderTarget(null);PRESS.length=0;done({win,hp:ME.hp})};
  msg('CHIETI O GALERA',2.6);for(let i=0;i<4;i++){step(1/60)}
- FUGA={ME,CARS,LEN,step,draw,at,sc,cm,get comp(){return comp},frame(dt){step(dt);if(over>2.8)return close();draw(dt)},end:w=>finish(w),info:()=>({sfior,heat,s:ME.s,v:ME.v,hp:ME.hp,over,win,calls:R.info.render.calls,tri:R.info.render.triangles})}})}
+ FUGA={ME,CARS,LEN,step,draw,at,sc,cm,get comp(){return comp},frame(dt){step(dt);if(over>2.8)return close();draw(dt)},end:w=>finish(w),info:()=>({heat,s:ME.s,v:ME.v,hp:ME.hp,over,win,calls:R.info.render.calls,tri:R.info.render.triangles})}})}

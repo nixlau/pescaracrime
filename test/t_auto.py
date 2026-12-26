@@ -1,4 +1,4 @@
-"""Modelli delle auto: ruote, stop, targhe, bruciatura, bandiera, riverniciatura; costo in disegni; sorpassi al pelo nella fuga. Con un file come argomento misura solo il costo."""
+"""Modelli delle auto: ruote, stop, targhe, bruciatura, bandiera, riverniciatura; costo in disegni. Con un file come argomento misura solo il costo."""
 import sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright

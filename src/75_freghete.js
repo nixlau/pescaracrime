@@ -21,7 +21,7 @@ function apriProve(){const el=$('#prove');if(!el.hidden||$('#title').hidden)retu
  const chiudi=()=>{el.hidden=true;removeEventListener('keydown',kk,true);PRESS.length=0},vai=i=>{chiudi();audioUnlock();provaVai(...PROVE[i])};
  const draw=()=>{box.innerHTML=PROVE.map((p,i)=>`<div class="it${i===s?' sel':''}" data-i="${i}"><b>${p[1]}</b><span>${p[2]}</span></div>`).join('');const e=box.querySelector('.sel');if(e)e.scrollIntoView({block:'nearest'})};
  const kk=e=>{e.stopPropagation();e.preventDefault();const k=e.key;if(k==='Escape')chiudi();else if(k==='Enter'||k===' ')vai(s);else if(k==='ArrowUp'||k==='ArrowLeft'||k==='w'){s=(s+PROVE.length-1)%PROVE.length;draw()}else if(k==='ArrowDown'||k==='ArrowRight'||k==='s'){s=(s+1)%PROVE.length;draw()}};
- addEventListener('keydown',kk,true);el.querySelector('.x').onclick=chiudi;box.onclick=e=>{const d=e.target.closest('[data-i]');if(d)vai(+d.dataset.i)};draw()}
+ addEventListener('keydown',kk,true);el.querySelector('.x').onclick=chiudi;setTimeout(()=>scorri(box),50);box.onclick=e=>{const d=e.target.closest('[data-i]');if(d)vai(+d.dataset.i)};draw()}
 {let buf='';const inp=$('#codice'),prova=()=>{const ok=inp.value.toLowerCase().replace(/\s/g,'')==='freghete';inp.value='';if(ok){inp.blur();apriProve()}else inp.placeholder='codice errato'};
  inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')prova()});inp.addEventListener('keyup',e=>e.stopPropagation());$('#codOk').addEventListener('click',prova);
  addEventListener('keydown',e=>{if($('#title').hidden||document.activeElement===inp||e.key.length!==1)return;buf=(buf+e.key.toLowerCase()).slice(-8);if(buf==='freghete'){buf='';apriProve()}})}

@@ -96,6 +96,27 @@ body:not(.ingame) #mini,body:not(.ingame) #street{display:none}
 .go{margin-top:34px;font:18px Bungee,sans-serif;color:#fff;text-shadow:0 3px 0 #000;animation:go 1.1s ease-in-out infinite alternate}@keyframes go{from{opacity:1}to{opacity:.35}}
 .lamps{display:flex;gap:10px;justify-content:center;margin-top:34px}.lamps i{width:34px;height:14px;border-radius:4px;background:#1f5fd6;animation:lamp .9s steps(1) infinite}.lamps i:nth-child(even){background:#ce2b37;animation-delay:-.45s}@keyframes lamp{0%{opacity:1}50%{opacity:.18}}
 @media (max-height:460px){#title h1{font-size:clamp(34px,7.4vw,64px)}#title p{margin:4px auto}#title .small{margin:8px auto 0;font-size:12px}#title .btn{margin:5px 8px}}
+/* ---- telefono: niente resta fuori dallo schermo ---- */
+#end{overflow-y:auto;touch-action:pan-y}#end .box{max-width:1000px;width:100%}#dlg{max-height:92vh;overflow-y:auto;touch-action:pan-y}#prove .L,.scr{touch-action:pan-y;overflow-y:auto}
+body.fine .hud,body.fine .tc{display:none!important}body.fine #end{background:radial-gradient(ellipse at 50% 30%,#141c2ce8 0%,#07090ff8 75%)}
+body.touch #end{padding:max(8px,env(safe-area-inset-top)) calc(env(safe-area-inset-right) + 18px) max(8px,env(safe-area-inset-bottom)) calc(env(safe-area-inset-left) + 18px);font-family:Roboto,'Segoe UI',system-ui,sans-serif;font-weight:500}
+body.touch #end h1{font-size:clamp(22px,4.6vw,44px);text-shadow:0 3px 0 #ce2b37,0 6px 0 #000;letter-spacing:1px;margin-bottom:10px}
+body.touch #end .due{display:grid;grid-template-columns:1.1fr 1fr;gap:22px;align-items:center;text-align:left}body.touch #end p{font-size:15px;line-height:1.35;margin:0 0 8px}
+body.touch #end table{margin:4px 0;width:100%;font-size:15px}body.touch #end td{padding:4px 2px}
+body.touch #end .bt{display:flex;flex-direction:column;gap:10px}body.touch #end .btn{margin:0;width:100%;padding:13px 10px;font-size:17px}
+#prove .L.giu,.scr.giu{-webkit-mask-image:linear-gradient(#000 82%,#0003);mask-image:linear-gradient(#000 82%,#0003)}
+#prove h3::after,#cmd h3::after{content:''}#prove:has(.L.giu) h3::after,#cmd:has(.scr.giu) h3::after{content:' · SCORRI ▼';color:#5fd4ff}
+#cmd .box{display:flex;flex-direction:column;overflow:hidden;max-height:calc(100vh - 14px);max-height:calc(100dvh - 14px)}#cmd .scr{flex:1;min-height:0}#cmd .btn{align-self:center;flex:none}
+@media (max-height:460px){#prove{padding:6px 10px}#prove .btn{margin:2px;padding:8px 20px;font-size:15px}#prove h3{font-size:17px}}
+body.touch .tb{font-size:12px;letter-spacing:-.3px;transition:opacity .2s}body.touch #bA,body.touch #bB{font-size:12.5px;width:68px;height:68px}body.touch #bWep{width:48px;height:48px;font-size:10px}body.touch #bHorn{font-size:9px}
+.tb.via{display:none!important}.tb.spento{opacity:.42}
+body.touch #bA{bottom:calc(env(safe-area-inset-bottom) + 56px)}body.touch #bFire{bottom:calc(env(safe-area-inset-bottom) + 132px)}body.touch #bB{right:calc(env(safe-area-inset-right) + 94px);bottom:calc(env(safe-area-inset-bottom) + 12px)}
+body.touch #mini{top:calc(env(safe-area-inset-top) + 56px);width:78px;height:78px}body.touch #bMenu{top:calc(env(safe-area-inset-top) + 60px);right:calc(env(safe-area-inset-right) + 98px);padding:9px 12px}
+body.touch #hint{border:2px solid #5fd4ff}
+@media (max-width:720px){body.touch .toast{max-width:42vw;font-size:14px}}
+@media (max-height:322px){body.touch #mini{width:62px;height:62px}body.touch #bMenu{right:calc(env(safe-area-inset-right) + 80px)}body.touch #side{top:calc(env(safe-area-inset-top) + 34px);gap:3px}body.touch #stick{width:128px;height:128px}body.touch #knob{left:34px;top:34px}}
+#tip{position:fixed;z-index:22;max-width:230px;padding:10px 14px;border-radius:12px;background:#ffd166;color:#17181c;font:700 16px/1.25 Roboto,'Segoe UI',system-ui,sans-serif;pointer-events:none;box-shadow:0 5px 0 #000a}
+.luce{animation:luce 1s ease-in-out infinite}@keyframes luce{0%,100%{box-shadow:0 0 0 0 #ffd166}50%{box-shadow:0 0 0 9px #ffd166aa}}
 #rot{display:none;position:fixed;inset:0;z-index:75;place-items:center;text-align:center;padding:24px;background:#07090f;cursor:pointer}
 @media (orientation:portrait){body.touch #rot{display:grid}}
 #rot b{display:block;font:26px Bungee,sans-serif;color:#ffd166;text-shadow:0 4px 0 #ce2b37;margin:34px 0 10px}#rot p{margin:0 auto;max-width:320px;line-height:1.4}
@@ -131,10 +152,10 @@ body:not(.ingame) #mini,body:not(.ingame) #street{display:none}
 <div class="hud" id="street"></div><div class="hud" id="big"></div><div class="hud" id="toasts"></div>
 <div id="dlg" hidden><div class="who"></div><div class="txt"></div><div class="ch"></div><div class="more">▶</div></div>
 <div id="mapw" hidden><div class="t">PESCARA · 1982</div><canvas id="mapc"></canvas></div>
-<div id="cmd" hidden></div>
+<div id="cmd" hidden></div><div id="tip" hidden></div>
 <div id="fuga" hidden><div id="fgD"><i></i></div><div id="fgR"></div><div id="fgM"></div><div id="fgS"><div id="fgV">0</div><small>km/h</small><div class="fb" id="fgT"><i></i></div><small>TURBO</small><div class="fb" id="fgH"><i></i></div><small>AUTO</small></div></div>
 <div class="tc" id="stick"><div id="knob"></div></div>
-<div class="tc tb" id="bA">A</div><div class="tc tb" id="bB">B</div><div class="tc tb" id="bFire">FUOCO</div><div class="tc tb" id="bWep">ARMA</div><div class="tc tb" id="bHorn">CLACSON</div><div class="tc tb" id="bMenu">MENU</div>
+<div class="tc tb" id="bA">CORRI</div><div class="tc tb" id="bB">AZIONE</div><div class="tc tb" id="bFire">FUOCO</div><div class="tc tb" id="bWep">ARMA</div><div class="tc tb" id="bHorn">CLACSON</div><div class="tc tb" id="bMenu">MENU</div>
 <div id="title"><div>
  <h1>PESCARA CRIME</h1><h2>Atto I · Italia Campione</h2>
  <p>Pescara, domenica 11 luglio 1982. Stasera c'è la finale dei Mondiali.<br>Tutta la città è davanti alla televisione. Quasi tutta.</p>
