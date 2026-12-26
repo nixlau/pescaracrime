@@ -1,0 +1,26 @@
+# Pescara Crime: regole di lavoro
+
+Gioco di Nicola. Leggere prima `docs/bibbia.md` (la sezione 9 e "Polizia" prevalgono sul resto) e `docs/tabella-di-marcia.md`.
+
+## Costruire e provare
+- `python3 build.py` unisce tutto in `index.html` (un file solo, offline) e in `out/pescara-crime.html`. Non modificare `index.html` a mano.
+- Se cambia la mappa: `node mappa.js`, poi `python3 build.py`.
+- Il gioco sta in `src/`. I file di `atto3/` sono il motore di Dino Volante HD: non si toccano, si correggono con le sostituzioni in `PATCH` dentro `build.py`.
+- Prove (Playwright e Chrome), dalla cartella principale, dopo aver costruito:
+  - `test/t_flow2.py` Atto I dall'inizio alla fine
+  - `test/t_incastri.py` nessuna auto bloccata (deve dare `tot: 0`)
+  - `test/t_telefono.py` schermate da telefono, furti e polizia
+  - `test/t_match.py` gol al minuto esatto
+  - `test/t_coll.py`, `t_dmg.py`, `t_save.py`, `t_traffic.py`, `t_rot.py`, `t_audio.py`
+- Prima di caricare: almeno `t_flow2` e `t_incastri`.
+
+## Scelte fatte
+- Gioco a sé, d'azione alla GTA 2. Grafica all'altezza di Dino Volante HD, mare e fiume compresi.
+- Telefono solo in orizzontale. Testi grandi, un messaggio alla volta, niente che copra la strada.
+- Cinque lampeggianti, mai stelline. La polizia reagisce a quello che vede.
+- **Piazza Salotto**, mai "Piazza della Rinascita": si usano i nomi che usano i pescaresi.
+- **Doppietta**, mai "lupara".
+- Città del 1982: stazione vecchia e passaggi a livello, niente Ponte del Mare, sopraelevata dell'Asse già in piedi.
+- Personaggi, bande e colpi inventati: nessuna persona reale della cronaca.
+- Testi originali: niente versi di canzoni altrui.
+- Testi del gioco in italiano.
