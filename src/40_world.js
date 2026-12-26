@@ -134,7 +134,7 @@ function policeAI(v,dt){const s=v.s,l=lvl(),[px,pz]=ppos(),dx=px-v.x,dz=pz-v.z,d
  if(!PL.car&&v.crew&&d<7&&Math.abs(v.vf)<2){v.crew=false;spawnCop(v)}}
 let bustT=0,spawnCD=0;
 function heatTick(dt){const l=lvl();if(S.lire>=50000000&&l>=2&&l<4)addHeat(0.02*dt);const near=policeNear(15);patrolTick(dt);if(l<1&&S.heat>0)S.heat=Math.max(0,S.heat-0.015*dt);
- if(l>=1){if(near)S.calmT=Math.max(0,S.calmT-dt*2);else{S.calmT+=dt;if(S.calmT>(l<2?6:4+l*3.5)){S.calmT=0;S.heat=Math.max(0,Math.floor(S.heat)-0.5);toast(lvl()?'Ti cercano ancora: '+WANTED_LABELS[lvl()]:'Le volanti hanno perso le tue tracce.')}}}
+ if(l>=1){if(near)S.calmT=Math.max(0,S.calmT-dt*2);else{S.calmT+=dt*(VEH.some(v=>v.kind==='police')?1:0.3);if(S.calmT>(l<2?6:4+l*3.5)){S.calmT=0;S.heat=Math.max(0,Math.floor(S.heat)-0.5);toast(lvl()?'Ti cercano ancora: '+WANTED_LABELS[lvl()]:'Le volanti hanno perso le tue tracce.')}}}
  fieldT-=dt;if(l>=1&&fieldT<=0){fieldT=0.4;const[px,pz]=ppos();bfs(Math.floor(px),Math.floor(pz))}
  const pol=VEH.filter(v=>v.kind==='police'),roster=POLICE_BY_WANTED[Math.min(5,l)];spawnCD-=dt;
  if(roster.length>pol.length&&spawnCD<=0&&spawnPolice(roster[pol.length]))spawnCD=l>=4?2:3.2;

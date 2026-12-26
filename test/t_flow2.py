@@ -25,7 +25,7 @@ with sync_playwright() as p:
     pg.evaluate("(()=>{const v=__pc.PL.car,q=__pc.PLACES.casa;let best=null;for(let r=0;r<6&&!best;r++)for(let dz=-r;dz<=r&&!best;dz++)for(let dx=-r;dx<=r;dx++){if(__pc.T(q.x+dx,q.z+dz)==='R'){best=[q.x+dx+.5,q.z+dz+.5];break}}v.x=best[0];v.z=best[1];v.vf=0;v.vl=0})()")
     pg.evaluate("__pc.step(3)");pg.keyboard.press("e")
     print("m2b→m2c",until(pg,'m2c'),st(pg))
-    print("m2c→m2d",until(pg,'m2d',"(()=>{const s=__pc.M.safe;if(s){__pc.PL.x=s.x;__pc.PL.z=s.z}})()"),st(pg))
+    print("m2c→m2d",until(pg,'m2d',"(()=>{const s=__pc.M.lav;if(s){__pc.PL.x=s.x;__pc.PL.z=s.z}})()"),st(pg))
     pg.evaluate("(()=>{const a=__pc.M.alf;__pc.PL.x=a.x;__pc.PL.z=a.z+1.2})()");pg.evaluate("__pc.step(3)");pg.keyboard.press("e")
     print("m2d→m2fuga",until(pg,'m2fuga'),st(pg))
     print("m2fuga→m3",until(pg,'m3',"__pc.S.heat=0;__pc.VEH.filter(v=>v.kind==='police').forEach(v=>v.x+=200)"),st(pg))

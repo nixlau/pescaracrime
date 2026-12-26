@@ -9,10 +9,12 @@ Gioco di Nicola. Leggere prima `docs/bibbia.md` (la sezione 9 e "Polizia" preval
 - Prove (Playwright e Chrome), dalla cartella principale, dopo aver costruito:
   - `test/t_flow2.py` Atto I dall'inizio alla fine
   - `test/t_incastri.py` nessuna auto bloccata (deve dare `tot: 0`)
+  - `test/t_corsie.py` traffico in corsia, senza diagonali né giri sul posto
+  - `test/t_colpi.py` falegnameria e casa Volante
   - `test/t_telefono.py` schermate da telefono, furti e polizia
   - `test/t_match.py` gol al minuto esatto
   - `test/t_coll.py`, `t_dmg.py`, `t_save.py`, `t_traffic.py`, `t_rot.py`, `t_audio.py`
-- Prima di caricare: almeno `t_flow2` e `t_incastri`.
+- Prima di caricare: almeno `t_flow2`, `t_incastri` e `t_corsie`.
 
 ## Scelte fatte
 - Gioco a sé, d'azione alla GTA 2. Grafica all'altezza di Dino Volante HD, mare e fiume compresi.
@@ -22,6 +24,7 @@ Gioco di Nicola. Leggere prima `docs/bibbia.md` (la sezione 9 e "Polizia" preval
 - **Doppietta**, mai "lupara".
 - Città del 1982: stazione vecchia e passaggi a livello, niente Ponte del Mare, sopraelevata dell'Asse già in piedi.
 - Personaggi, bande e colpi inventati: nessuna persona reale della cronaca.
+- Ostacoli credibili: niente guardie armate dove non avrebbero motivo di stare.
 - Testi originali: niente versi di canzoni altrui.
 - Il titolo o il nome di un brano non compare **mai**, da nessuna parte del gioco.
 - Testi del gioco in italiano.

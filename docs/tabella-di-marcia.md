@@ -7,7 +7,8 @@
 - [x] Pagina dei comandi nella pausa
 - [ ] Prova su telefono vero: schermo intero, blocco orizzontale, fluidità
 - [ ] Commenti di Nicola dopo la partita
-- [ ] Traffico: circa l'8% delle auto resta ferma più di 3 secondi agli incroci
+- [x] Traffico in corsia, con curve e precedenze
+- [x] Colpi senza sgherri armati: Vincenzo, Walter, il custode
 - [ ] `t_flow2` si è interrotta una volta su più di dieci, causa non trovata
 
 ## Atto II · Il Ferro di Cavallo (1984)

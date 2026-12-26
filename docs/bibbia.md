@@ -132,3 +132,6 @@ L'auto per il colpo in casa di Dino Volante non è più di Vincenzo: è l'Alfett
 
 ### Traffico
 Corsie di destra, strade strette a senso unico, curve ad arco, precedenza agli incroci. Codice in `src/45_traffico.js`.
+
+### Ostacoli credibili
+Niente sgherri armati senza motivo. Falegnameria: c'è solo Vincenzo, che sente se corri. Bar Astoria: Walter gira armato per i gioielli, gli amici no. Casa Volante: vuota, con un custode disarmato che corre al telefono. Le armi vere arrivano con San Donato e con la polizia.
