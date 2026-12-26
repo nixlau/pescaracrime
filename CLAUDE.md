@@ -16,6 +16,7 @@ Gioco di Nicola. Leggere prima `docs/bibbia.md` (la sezione 9 e "Polizia" preval
   - `test/t_treno.py` treno e passaggi a livello · `test/t_negozi.py` insegne azzurre e tasto con l'auto davanti
   - `test/t_atto2.py` Atto II e Baretto · `test/t_save2.py` ripresa dall'Atto II · `test/t_freghete.py` tutte le voci del codice segreto
   - `test/t_avvio.py` la schermata di avvio se ne va da sola
+  - `test/t_guida.py` guidatore distratto in città · `test/t_strettoie.py` passaggi a livello · `test/t_pulizia.py` ingorghi, casa, oggetti · `test/t_grafica.py` menu grafica e FPS
   - `test/t_telefono.py` schermate da telefono, furti e polizia
   - `test/t_match.py` gol al minuto esatto
   - `test/t_coll.py`, `t_dmg.py`, `t_save.py`, `t_traffic.py`, `t_rot.py`, `t_audio.py`

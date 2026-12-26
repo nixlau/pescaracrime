@@ -165,3 +165,11 @@ Due palme sul lato sud.
 
 ### Regole per ogni missione nuova
 Luogo, bersaglio e mezzo diversi dalla missione prima. Quartiere controllato sulla mappa prima di scrivere i dialoghi. Scontri armati solo in periferia, in posti chiusi o con la polizia a caccia alta. Il dialogo dice perché si va lì e chi c'è.
+
+### Guida e tolleranza
+Le strade sono strette, quindi il traffico contro il giocatore è di cartone: pesa poco, ha sagome più piccole, si scansa se spingi e dopo mezzo secondo ti lascia passare. I muri usano una sagoma più stretta. Con la sirena accesa (ambulanza, volanti) chi è davanti accosta. I passanti si buttano di lato.
+Un incidente non è un delitto: il primo davanti a una pattuglia dà un avviso, il secondo in mezzo minuto un lampeggiante.
+Ingorghi e incidenti restano finché li vedi; lontano dal giocatore si puliscono da soli.
+
+### Casa
+Casa tua è a Zanni (36,33), due passi dal Bar Sport. Il giorno cambia solo dormendo lì: all'alba, se sei in giro, resti sveglio.

@@ -34,7 +34,7 @@ function railAt(v,dist){let q=v.q+dist,i=0;for(;;){while(i>=v.path.length)if(!pl
 /* chi è dentro l'incrocio non aspetta chi sta fermo alla linea in un'altra direzione; se due si aspettano a vicenda, passa il primo della lista */
 const cede=(v,o,inJ)=>o.kind!=='traffic'||!(Math.abs(wrapA(o.ang-v.ang))>0.6&&inJ&&!o.J&&o.spd<0.3||o.dbg===v&&o.spd<0.1&&v.spd<0.1&&VEH.indexOf(v)<VEH.indexOf(o));
 function blockedAt(self,ax,az,inJ){const[px,pz]=ppos();if(!PL.car&&Math.hypot(px-ax,pz-az)<0.7)return PL;
- for(const o of VEH){if(o===self||o.sinking)continue;if(!cede(self,o,inJ))continue;const dx=o.x-ax,dz=o.z-az;if(dx>1.8||dx<-1.8||dz>1.8||dz<-1.8)continue;
+ for(const o of VEH){if(o===self||o.sinking||self.passa>0&&o===PL.car)continue;if(!cede(self,o,inJ))continue;const dx=o.x-ax,dz=o.z-az;if(dx>1.8||dx<-1.8||dz>1.8||dz<-1.8)continue;
   const fx=-Math.sin(o.ang),fz=-Math.cos(o.ang),t=clamp(-dx*fx-dz*fz,-o.s.l*0.45,o.s.l*0.45);if(Math.hypot(dx+fx*t,dz+fz*t)<o.s.w*0.4+0.14)return o}
  for(const p of PEDS)if(!p.dead&&Math.hypot(p.x-ax,p.z-az)<0.55)return p;return null}
 /* incroci: entra chi non taglia la strada a chi è già dentro */
@@ -43,13 +43,19 @@ function joinJ(v,j,d,straight){let L=JOCC.get(j);if(!L)JOCC.set(j,L=[]);for(let 
 function addTraffic(k,forceId){const d=k%4,c=k>>2,x=c%W,z=(c/W)|0,v=newVeh('traffic',forceId||pickW(TRAFFIC_W),null,x+.5,z+.5,Math.atan2(-DIRS[d][0],-DIRS[d][1]),{spd:2,base:3.8+Math.random()*2.2,path:[],q:0,end:[x,z,d],lat:0,latT:0,ex:0,ez:0,lx:x+.5,lz:z+.5,J:0});if(S&&S.festa)addFlag(v.g);return v}
 function spawnTraffic(near,forceId){for(let t=0;t<60;t++){const k=pick(LANE.nodes),d=k%4,c=k>>2,x=c%W,z=(c/W)|0,e=dist2P(x+.5,z+.5);if(near?(e>30||e<4):(e<19||e>34))continue;if(VEH.some(v=>Math.abs(v.x-x-.5)<2.6&&Math.abs(v.z-z-.5)<2.6))continue;
  return addTraffic(k,forceId)}return null}
-function dropDriver(v){v.kind='parked';v.J=0;v.vf=v.vl=0;v.pvx*=0.5;v.pvz*=0.5;const p=spawnCiv(v.x+Math.cos(v.ang)*-0.9,v.z+Math.sin(v.ang)*0.9);if(p)p.flee=5}
+function dropDriver(v){v.kind='parked';v.incid=true;v.J=0;v.vf=v.vl=0;v.pvx*=0.5;v.pvz*=0.5;const p=spawnCiv(v.x+Math.cos(v.ang)*-0.9,v.z+Math.sin(v.ang)*0.9);if(p)p.flee=5}
+/* sirena accesa: chi hai davanti accosta, e nelle strade strette ti lascia passare e basta */
+/* pulizia lontano dagli occhi: un ingorgo o un incidente resta dov'è finché lo vedi. Se ti allontani, dopo un po' la strada torna libera */
+let pulT=0;function pulisciLontano(dt){if((pulT-=dt)>0)return;pulT=1;const lim=isTouch?19:24;for(const v of[...VEH]){if(v===PL.car||v.mission||v.mine||v.kind==='police')continue;
+ const fermo=v.kind==='traffic'?v.spd<0.25:v.incid||v.kind==='wreck';v.ferT=fermo?(v.ferT||0)+1:0;if(v.ferT>(v.kind==='traffic'?20:45)&&dist2P(v.x,v.z)>lim){v.gone=true;killVeh(v)}}}
+let sirApT=0;function sirenaApre(dt){const c=PL.car;if(!c||!c.sirOn||(sirApT-=dt)>0)return;sirApT=0.25;const fx=-Math.sin(c.ang),fz=-Math.cos(c.ang);
+ for(const v of VEH)if(v.kind==='traffic'){const dx=v.x-c.x,dz=v.z-c.z,av=fx*dx+fz*dz,la=Math.abs(-fz*dx+fx*dz);if(av<-1.5||av>14||la>3.2)continue;v.angry=0;v.varco=1.2;if(av<3.4&&la<1.7){v.passa=Math.max(v.passa||0,0.8);v.sfila=Math.max(v.sfila||0,0.8)}}}
 function trafficAI(v,dt){const hl=v.s.l*0.5;
  // spinte ricevute dall'ultimo fotogramma: avanti e indietro spostano lungo il percorso, di lato si rientra piano
  let R=railAt(v,0);if(!R){v.gone=true;killVeh(v);return}
  v.ex+=v.x-v.lx+v.pvx*dt;v.ez+=v.z-v.lz+v.pvz*dt;const kd=Math.exp(-4*dt);v.pvx*=kd;v.pvz*=kd;
  const al=v.ex*R[2]+v.ez*R[3];v.q=Math.max(0,v.q+al);v.ex-=al*R[2];v.ez-=al*R[3];
- if(Math.hypot(v.ex,v.ez)>1.15){dropDriver(v);return} // botta forte: l'auto resta lì e il guidatore scappa
+ if(Math.hypot(v.ex,v.ez)>1.15&&v.botta>0){dropDriver(v);return}if(v.botta>0)v.botta-=dt;{const e=Math.hypot(v.ex,v.ez);if(e>2){v.ex*=2/e;v.ez*=2/e}} // botta forte: l'auto resta lì e il guidatore scappa
  let tg=(S&&S.festa?0.8:1)*Math.min(v.base,v.s.vmax*0.35),stop=false,why=null;v.ghost=(v.ghost||0)-dt;
  if(v.angry>0){v.angry-=dt;stop=true;if(Math.random()<dt*0.8)sfx.horn(Math.max(0,1-dist2P(v.x,v.z)/20))}
  const L=v.lat,at=(d,l)=>{const r=railAt(v,d);return[r[0]+r[3]*l,r[1]-r[2]*l,r]}; // l>0: verso sinistra
@@ -67,7 +73,7 @@ function trafficAI(v,dt){const hl=v.s.l*0.5;
  if(why&&why!==PL&&!why.kind&&why.p&&v.stopT>0.8){const r=railAt(v,hl),lx=r[3],lz=-r[2],sd=(why.x-v.x)*lx+(why.z-v.z)*lz>=0?1:-1;stepPed(why,lx*sd,lz*sd,2.6,dt)}
  if(stop&&v.spd<0.15&&!v.binari&&why!==PL&&why!==PL.car&&!(v.angry>0))v.fermoT=(v.fermoT||0)+dt;else if(!stop)v.fermoT=0;v.binari=false;
  if(v.fermoT>(v.J?3.5:9)){v.fermoT=0;v.sfila=2.6}
- if(v.sfila>0){v.sfila-=dt;const p=at(hl+0.3,L),me=PL.car?Math.hypot(PL.car.x-p[0],PL.car.z-p[1])<PL.car.s.l*0.6:Math.hypot(PL.x-p[0],PL.z-p[1])<0.8;if(!me){stop=false;why=null;tg=1.6}}
+ if(v.sfila>0){v.sfila-=dt;const p=at(hl+0.3,L),me=PL.car?Math.hypot(PL.car.x-p[0],PL.car.z-p[1])<PL.car.s.l*0.6&&!(v.passa>0):Math.hypot(PL.x-p[0],PL.z-p[1])<0.8;if(!me){stop=false;why=null;tg=1.6}}
  // ostacolo fermo davanti: se l'altra corsia è libera lo si supera, con uno spostamento dolce
  const dritto=()=>{for(let d=0;d<=5;d+=1){const r=railAt(v,d);if(r[4].t||LANE.jAt(r[0],r[1]))return false}return true};
  if(stop&&why){v.stopT+=dt;const fermo=why.kind!=='traffic'&&!(Math.abs(why.vf||0)>0.5);

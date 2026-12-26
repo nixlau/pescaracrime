@@ -144,10 +144,16 @@ async function zioMenu(){const opts=WEAPONS.filter(w=>w.cost).map(w=>S.own[w.id]
 let shopCD=0;
 /* dal Bar Sport, a città libera, comincia l'Atto II */
 async function barSport(){const c=await choose('Il Saraceno ha lasciato detto che ha un lavoro. Roba di Rancitelli, estate 1984.',['Comincia l\'Atto II','Non ancora'],'BAR SPORT');if(c===0)atto2Inizio()}
+/* casa: il giorno cambia solo se ci dormi */
+async function casaTua(){if(lvl()>0)return say('Con le volanti sotto casa? Prima seminale, poi sali.','CASA TUA');
+ const c=await choose('Una stanza al terzo piano, il ventilatore, la finestra sul cortile. La padrona non fa domande.',['Dormire fino a stasera','Riposare un\'ora','Uscire'],'CASA TUA');if(c===2)return;
+ await loadCard(c===0?'DORMI':'TI RIPOSI','CASA TUA · ZANNI',c===0?'Il ventilatore gira, le serrande sono giù. Quando apri gli occhi è di nuovo sera.':'Ti lavi la faccia, ti siedi sul letto, conti i soldi. Tornano sempre meno di quelli che ricordavi.',1800,()=>{S.hp=100;S.calmT=0;S.heat=0;if(c===0){S.festa=false;S.fineFesta=0;S.day=(S.day||0)+1;S.clock=20*60+30;for(const v of VEH)if(v.kind==='traffic'&&v.g.userData.flag)v.g.userData.flag.visible=false}else S.clock=Math.min(29*60,S.clock+60)});
+ save();toast('Salute piena. Partita salvata.')}
 function shopsTick(dt){shopCD-=dt;if(busy()||shopCD>0)return;
  // a piedi
  if(!PL.car){
-  if(S.ph==='libero'&&S.flags.atto1&&S.atto!==2&&!GIRO&&nearPlace('bar_n',1.3)){if(bussa('Bar Sport, Atto II')){shopCD=1;barSport()}return}
+  if(S.ph==='libero'&&!GIRO&&nearPlace('casatua',1.3)){if(bussa('Casa tua: dormi e salva')){shopCD=1;casaTua()}return}
+  if(S.ph==='libero'&&S.flags.atto1&&S.atto!==2&&!GIRO&&nearPlace('bar_n',1.3)){if(bussa('Bar Sport: Atto II')){shopCD=1;barSport()}return}
   if(nearPlace('zio',1.2)){if(bussa('Officina Lo Zio')){shopCD=1;zioMenu()}return}
   if(nearPlace('sarto',1.2)){if(bussa('Sarteria Blindata, giubbotto '+fmtL(800000))){shopCD=1;if(S.arm>=100)toast('Il giubbotto ce l\'hai già.');else if(S.lire<800000)toast('Non hai abbastanza lire.');else{S.lire-=800000;S.arm=100;sfx.jingle();toast('Il sarto ti prende le misure. Giubbotto antiproiettile.')}}return}
   if(nearPlace('ospedale',1.4)){if(bussa('Pronto soccorso, '+fmtL(150000))){shopCD=1;if(S.hp>=100)toast('Stai benissimo. Tornatene a casa.');else if(S.lire<150000)toast('Non hai 150 mila lire.');else{S.lire-=150000;S.hp=100;sfx.jingle();toast('Medicato e rattoppato.')}}return}
@@ -184,13 +190,14 @@ function clockTick(dt){if(!S||S.ph==='dead')return;const before=S.clock;const ca
  S.clock=Math.min(cap,S.clock+dt/2);
  // città libera: i caroselli finiscono a notte fonda, poi le notti si susseguono (di giorno si dorme)
  if(S.ph==='libero'){if(S.festa&&S.clock>=(S.fineFesta||(S.fineFesta=Math.max(1500,S.clock+90)))){S.festa=false;S.fineFesta=0;for(const v of VEH)if(v.kind==='traffic'&&v.g.userData.flag)v.g.userData.flag.visible=false;toast('Le bandiere tornano a casa. In strada restano i tassisti, i cani e le volanti.')}
-  if(S.clock>=29*60){S.clock=20*60+30;S.day=(S.day||0)+1;toast('Fa giorno, dormi, e quando apri gli occhi è di nuovo sera.')}}
+  // l'alba non ti mette a letto: l'orologio si ferma lì finché non vai a dormire a casa
+  if(S.clock>=29*60){S.clock=29*60;if(S.alba!==(S.day||0)+1){S.alba=(S.day||0)+1;toast('Sta per fare giorno. Se vuoi dormire, casa tua è a Zanni, vicino al Bar Sport.')}}}
  for(const e of S.day||S.atto===2?[]:MATCH)if(before<e.t&&S.clock>=e.t){big(e.big);toast(e.txt);if(e.radio)radioSay(e.radio);
   if(e.goal){for(let i=0;i<5;i++)setTimeout(()=>sfx.horn(0.45),i*240);sfx.firework&&sfx.firework()}
   if(e.final&&!S.festa){S.festa=true;for(const v of VEH)if(v.kind==='traffic')addFlag(v.g);for(let i=0;i<8;i++)setTimeout(()=>sfx.carosello&&sfx.carosello(),i*500)}}}
 function endCard(){_setMusic(null);JUKE.play('remix');const e=$('#end');e.hidden=false;e.innerHTML=`<div><h1>ATTO I · ITALIA CAMPIONE</h1><p>Pescara, notte tra l'11 e il 12 luglio 1982.<br>L'Italia è campione del mondo. ${S.nick} è entrato nella Banda del Ponte.</p>
  <table><tr><td>Lire in tasca</td><td>${fmtL(S.lire)}</td></tr><tr><td>Auto rubate</td><td>${S.stolen}</td></tr><tr><td>Collezione</td><td>${S.coll.length}/${NMOD}</td></tr><tr><td>Calore massimo</td><td>${WANTED_LABELS[Math.floor(S.maxHeat)]}</td></tr><tr><td>Arresti · Ricoveri</td><td>${S.busted} · ${S.wasted}</td></tr></table>
- <p class="small">Atto II · "Il Ferro di Cavallo", 1984: la prima parte è già giocabile. Oppure resta in città: ordini dell'Autosilo, Baretto in Pineta, negozi. Per l'Atto II basta tornare al Bar Sport.</p><button class="btn" id="bAtto2">ATTO II</button><button class="btn alt" id="bEnd">RESTA IN CITTÀ</button></div>`;$('#bAtto2').onclick=()=>{S.flags.atto1=true;atto2Inizio()};
+ <p class="small">Atto II · "Il Ferro di Cavallo", 1984: la prima parte è già giocabile. Oppure resta ancora nell'estate dell'82: ordini dell'Autosilo, Baretto in Pineta, negozi. L'Atto II ti aspetta al Bar Sport.</p><button class="btn" id="bAtto2">ATTO II · DUE ANNI DOPO</button><button class="btn alt" id="bEnd">RESTA NEL 1982</button></div>`;$('#bAtto2').onclick=()=>{S.flags.atto1=true;atto2Inizio()};
  $('#bEnd').onclick=()=>{JUKE.stop(1200);e.hidden=true;PRESS.length=0};save()}
 /* salvataggio */
 function save(){if(!S||S.prova||S.ph==='dead')return;const[px,pz]=ppos();S.px=px;S.pz=pz;try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(_){}}

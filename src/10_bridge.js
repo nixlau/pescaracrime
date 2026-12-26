@@ -31,6 +31,7 @@ const softGround=(x,z)=>{const t=T(x,z);return t==='G'||t==='Y'||t==='A'};
 /* i luoghi: rettangolo del palazzo e porta (casella davanti all'ingresso) */
 const LM={};for(const s of WORLD.SPECIAL)LM[s.id]={id:s.id,n:s.n,r:s.r,h:s.fl*WORLD.FL};
 const PLACES={};for(const k in WORLD.POI){const p=WORLD.POI[k];if(p)PLACES[k]={n:p.n,x:p.x,z:p.z}}
+PLACES.casatua={n:'CASA TUA',x:36,z:33};// la stanza in affitto, a Zanni, a due passi dal Bar Sport
 const DOORS=Object.keys(PLACES);
 /* ---------- nomi delle vie: solo sul tratto di strada dove stanno davvero ---------- */
 const ST=(()=>{const name=new Array(W*H).fill(null),area=new Array(W*H).fill(null);

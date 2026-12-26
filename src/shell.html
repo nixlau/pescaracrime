@@ -13,6 +13,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07090f;color:#fbf6e9;
 #gl{position:fixed;inset:0}#gl canvas{display:block;width:100%;height:100%}
 #vig{position:fixed;inset:0;pointer-events:none;z-index:5;background:radial-gradient(circle at center,transparent 55%,rgba(5,7,12,.6) 100%)}
 body.touch #hint{pointer-events:auto}
+#fps{left:calc(env(safe-area-inset-left) + 12px);top:calc(env(safe-area-inset-top) + 58px);font:600 14px Roboto,'Segoe UI',system-ui,sans-serif;color:#8dff9a;z-index:61}
 #hurt{position:fixed;inset:0;pointer-events:none;z-index:6;opacity:0;background:radial-gradient(circle at center,transparent 40%,rgba(200,10,20,.7) 100%)}
 .hud{position:fixed;z-index:10;pointer-events:none;text-shadow:0 2px 0 #000,0 0 6px #000}
 #tl{left:calc(env(safe-area-inset-left) + 12px);top:calc(env(safe-area-inset-top) + 10px);font-size:16px;line-height:1.3}
@@ -126,7 +127,7 @@ body:not(.ingame) #mini,body:not(.ingame) #street{display:none}
  <div class="row">Giubbotto<span class="bar"><i id="arb" style="background:#4cc9f0"></i></span></div>
  <div class="pill" id="wep"></div><div class="pill row" id="veh" hidden></div><div class="pill" id="evt" hidden></div></div>
 <canvas class="hud" id="mini" width="180" height="180"></canvas>
-<div class="hud" id="radio" hidden></div><div class="hud" id="hint" hidden></div><div class="hud" id="keys" hidden></div>
+<div class="hud" id="fps" hidden></div><div class="hud" id="radio" hidden></div><div class="hud" id="hint" hidden></div><div class="hud" id="keys" hidden></div>
 <div class="hud" id="street"></div><div class="hud" id="big"></div><div class="hud" id="toasts"></div>
 <div id="dlg" hidden><div class="who"></div><div class="txt"></div><div class="ch"></div><div class="more">▶</div></div>
 <div id="mapw" hidden><div class="t">PESCARA · 1982</div><canvas id="mapc"></canvas></div>

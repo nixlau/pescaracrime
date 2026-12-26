@@ -18,6 +18,6 @@ with sync_playwright() as p:
             pg.evaluate("for(let i=0;i<9;i++){__pc.S.hp=100;__pc.step(20)}");pg.wait_for_timeout(500);print("  volanti:",pg.evaluate("__pc.VEH.filter(v=>v.kind==='police').length"));pg.screenshot(path="out/sirene.png")
         if t=='CITTÀ LIBERA' or t=='Città libera':
             print("  pattuglia in giro dopo 60 s:",pg.evaluate("(()=>{for(let i=0;i<120;i++){__pc.S.hp=100;__pc.step(10);if(__pc.VEH.some(v=>v.patrol))return i/2}return 'no'})()"))
-            print("  notte nuova:",pg.evaluate("(()=>{const S=__pc.S;S.festa=true;S.clock=1499;S.fineFesta=0;__pc.step(3800);const f=S.festa;S.clock=29*60-1;__pc.step(60);return JSON.stringify({festa:f,day:S.day,clock:S.clock|0})})()"),pg.inner_text("#date"))
+            print("  notte nuova:",pg.evaluate("(()=>{const S=__pc.S;S.festa=true;S.clock=1499;S.fineFesta=0;__pc.step(3800);const f=S.festa;S.clock=29*60-1;__pc.step(60);const sveglio=S.day||0;return JSON.stringify({festa:f,ancoraSveglio:!sveglio,clock:S.clock|0})})()"),pg.inner_text("#date"))
         pg.close()
     b.close()

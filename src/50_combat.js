@@ -47,7 +47,7 @@ function pedHurt(p,dmg,byPlayer,dir){if(p.dead)return;p.hp-=dmg;p.alert=true;
  if(byPlayer&&p.team==='cop'&&lvl()<2)addHeat(1);
  if(p.hp<=0){p.dead=true;p.deadT=0;p.p.die();p.p.g.rotation.y=dir?Math.atan2(-dir[0],-dir[1]):p.ang;
   const pool=new THREE.Mesh(poolGeo,poolMat);pool.position.set(p.x,0.012,p.z);pool.scale.setScalar(0.1);pool.renderOrder=1;scene.add(pool);p.pool=pool;
-  if(byPlayer){S.kills++;if(p.team==='civ'){S.civ++;addHeat(policeNear(18)?1:0.5)}else if(p.team==='cop')addHeat(1.2);else if(policeNear(14))addHeat(0.4)}
+  if(byPlayer){S.kills++;if(p.team==='civ'){S.civ++;addHeat(INVEST?(policeNear(12)?0.6:0.2):policeNear(18)?1:0.5)}else if(p.team==='cop')addHeat(1.2);else if(policeNear(14))addHeat(0.4)}
   if(p.onDeath)p.onDeath(p);
   const cash=p.team==='civ'?Math.round(rnd(5,60))*1000:p.team==='cop'?0:Math.round(rnd(30,200))*1000;if(cash)addPick('cash',p.x+j()*0.4,p.z+j()*0.4,cash);
   if(p.wep&&p.wep!=='mani'&&Math.random()<0.75)addPick('ammo',p.x+j()*0.5,p.z+j()*0.5,p.wep)}}
@@ -118,13 +118,19 @@ function fighterAI(p,dt){const[px,pz]=ppos(),dx=px-p.x,dz=pz-p.z,d=Math.hypot(dx
  const want=w.id==='mani'?0.8:p.team==='cop'&&lvl()<2?0.7:w.id==='lup'?4:5.5;
  if(d>want+0.5||!sees)stepPed(p,dx,dz,p.spd*(d>8?1.1:0.8),dt);else if(d<want-1.5&&w.id!=='mani')stepPed(p,-dx,-dz,p.spd*0.6,dt);else{p.strafe=(p.strafe||(Math.random()<0.5?1:-1));if(Math.random()<dt*0.5)p.strafe*=-1;stepPed(p,-dz*p.strafe,dx*p.strafe,p.spd*0.45,dt);p.ang=Math.atan2(-dx,-dz)}
  p.cd-=dt;const canShoot=p.team!=='cop'||lvl()>=2;if(canShoot&&sees&&p.cd<=0&&d<w.range*(w.id==='mani'?1:0.95)&&(!isTouch||Math.abs(dz)<6.2)) /* sul telefono non ti spara chi è fuori dallo schermo */npcFire(p,dt)}
+/* un incidente non è un delitto: al primo la polizia ti guarda storto, al secondo in mezzo minuto ti cerca */
+let INVEST=false,incT0=-1e9;function incidente(grave){const n=performance.now()/1000,di_nuovo=n-incT0<30;if(n-incT0<1.2)return;incT0=n;if(!policeNear(12))return;
+ if(di_nuovo||grave)addHeat(Math.max(0,1-S.heat)||0.15);else toast('Una pattuglia ha visto tutto. Per stavolta fa finta di niente: vai piano.')}
+/* i passanti si buttano di lato quando arrivi: uno su dieci è distratto */
+function scansa(p,c,sp,dt){if(p.sordo==null)p.sordo=Math.random()<0.1;if(p.sordo)return;const[vx,vz]=vWorld(c),m=Math.hypot(vx,vz)||1,fx=vx/m,fz=vz/m,dx=p.x-c.x,dz=p.z-c.z,av=dx*fx+dz*fz,la=-dx*fz+dz*fx;
+ if(av<-0.6||av>1.6+sp*0.55||Math.abs(la)>c.s.w*0.5+0.55)return;const s=la>=0?1:-1,k=5.5*dt;for(const q of[s,-s]){const x=p.x-fz*q*k,z=p.z+fx*q*k;if(canStand(x,z,0.15,true)){p.x=x;p.z=z;p.ang=Math.atan2(fz*q,-fx*q);p.p.g.position.set(x,0,z);return}}}
 function pedsTick(dt){const[px,pz]=ppos();
  for(let i=PEDS.length-1;i>=0;i--){const p=PEDS[i];
   if(p.dead){p.deadT+=dt;if(p.pool)p.pool.scale.setScalar(Math.min(1,0.1+p.deadT*0.5));if((p.deadT>25&&dist2P(p.x,p.z)>12)||p.deadT>90)removePed(p);continue}
   if(p.remove||(!p.keep&&dist2P(p.x,p.z)>(p.team==='civ'?34:60))){removePed(p);continue}
   if(p.team==='civ')civAI(p,dt);else fighterAI(p,dt);
   // investito
-  const car=PL.car;if(car){const sp=Math.hypot(...vWorld(car));if(sp>2.6&&vehAt(p.x,p.z,0.15)===car){const[vx,vz]=vWorld(car),m=Math.hypot(vx,vz)||1;pedHurt(p,sp*7,true,[vx/m,vz/m]);p.x+=vx/m*0.6;p.z+=vz/m*0.6;sfx.hit();vDamage(car,1,true);if(p.team==='civ'&&lvl()<1&&policeNear(16))addHeat(1)}}
+  const car=PL.car;if(car){const sp=Math.hypot(...vWorld(car));if(p.team==='civ'&&sp>1.6)scansa(p,car,sp,dt);if(sp>3&&vehAt(p.x,p.z,-0.06)===car){INVEST=true;const[vx,vz]=vWorld(car),m=Math.hypot(vx,vz)||1;pedHurt(p,sp*(p.team==='civ'?3.6:7),true,[vx/m,vz/m]);INVEST=false;p.x+=vx/m*0.6;p.z+=vz/m*0.6;sfx.hit();vDamage(car,1,true);if(p.team==='civ')incidente(sp>9)}}
   for(const v of VEH){if(v===car||v.kind!=='police'&&v.kind!=='traffic')continue;const sp=v.kind==='traffic'?v.spd:Math.abs(v.vf);if(sp>5&&vehAt(p.x,p.z,0.1)===v&&p.team!=='cop')pedHurt(p,sp*5,false)}
   p.p.g.position.set(p.x,0,p.z);p.p.g.rotation.y=p.ang;p.p.anim(dt,p.mv)}
  // passanti intorno al giocatore
@@ -133,20 +139,24 @@ function pedsTick(dt){const[px,pz]=ppos();
 /* ---------------- raccolte: soldi, munizioni, salute, giubbotto ---------------- */
 const PICKS=[];
 const PKM={cash:new THREE.MeshStandardMaterial({color:col('#3f8f4a'),emissive:col('#1e5a26'),emissiveIntensity:0.6}),ammo:new THREE.MeshStandardMaterial({color:col('#c9a227'),emissive:col('#5a4500'),emissiveIntensity:0.6}),
- hp:new THREE.MeshStandardMaterial({color:col('#f4f1ea'),emissive:col('#d62828'),emissiveIntensity:0.5}),arm:new THREE.MeshStandardMaterial({color:col('#2b4a8b'),emissive:col('#14306a'),emissiveIntensity:0.6}),
+ hp:new THREE.MeshStandardMaterial({color:col('#e9f5ea'),emissive:col('#2f8f4a'),emissiveIntensity:0.35}),arm:new THREE.MeshStandardMaterial({color:col('#2b4a8b'),emissive:col('#14306a'),emissiveIntensity:0.6}),
  wep:new THREE.MeshStandardMaterial({color:col('#222'),emissive:col('#ffb000'),emissiveIntensity:0.35})};
 const PKG={cash:new THREE.BoxGeometry(0.34,0.08,0.18),ammo:new THREE.BoxGeometry(0.22,0.16,0.14),hp:new THREE.BoxGeometry(0.3,0.22,0.12),arm:new THREE.BoxGeometry(0.3,0.3,0.1),wep:new THREE.BoxGeometry(0.42,0.09,0.12)};
 const ringTex=(()=>{const c=canvas(64,64),g=c.getContext('2d'),gr=g.createRadialGradient(32,32,8,32,32,31);gr.addColorStop(0,'rgba(255,220,120,0)');gr.addColorStop(0.7,'rgba(255,220,120,.7)');gr.addColorStop(1,'rgba(255,220,120,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);return tex(c)})();
 const ringMat=new THREE.MeshBasicMaterial({map:ringTex,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false});
-function addPick(kind,x,z,v,o){const m=new THREE.Mesh(PKG[kind],PKM[kind]);m.position.set(x,0.4,z);m.castShadow=true;scene.add(m);const r=new THREE.Mesh(new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2),ringMat);r.position.set(x,0.03,z);scene.add(r);
- const p=Object.assign({kind,x,z,v,m,r,t:Math.random()*6,life:kind==='cash'||kind==='ammo'?40:Infinity},o||{});PICKS.push(p);return p}
-function takePick(p){const i=PICKS.indexOf(p);if(i>=0)PICKS.splice(i,1);scene.remove(p.m,p.r);if(p.respawn)setTimeout(()=>{if(S)addPick(p.kind,p.x,p.z,p.v,{respawn:true})},90000)}
+/* ogni oggetto dice cos'è: cartellino sospeso, visibile da vicino */
+const PKL={cash:['LIRE','#8fe39a'],ammo:['COLPI','#ffd166'],hp:['CURE','#ffffff'],arm:['GIUBBOTTO','#8fb8ff'],wep:['ARMA','#ffb35c']},PKS={};
+function pkLabel(k){if(!PKS[k]){const[t,c]=PKL[k],cv=canvas(256,72),g=cv.getContext('2d');g.font='34px Bungee,sans-serif';const cr=k==='hp'?40:0,w=g.measureText(t).width+36+cr,x0=128-w/2;g.fillStyle='rgba(8,12,22,.9)';g.fillRect(x0,8,w,54);g.strokeStyle=c;g.lineWidth=4;g.strokeRect(x0,8,w,54);if(cr){g.fillStyle='#e5383b';g.fillRect(x0+26,18,12,34);g.fillRect(x0+15,29,34,12)}g.fillStyle=c;g.textAlign='center';g.textBaseline='middle';g.fillText(t,128+cr/2,37);PKS[k]=new THREE.SpriteMaterial({map:tex(cv),transparent:true,depthTest:false,depthWrite:false,toneMapped:false})}const s=new THREE.Sprite(PKS[k]);s.scale.set(2.3,.65,1);s.renderOrder=19;s.visible=false;return s}
+let pienoT=0;const pieno=t=>{const n=performance.now();if(n-pienoT>5000){pienoT=n;toast(t)}};
+function addPick(kind,x,z,v,o){const m=new THREE.Mesh(PKG[kind],PKM[kind]);m.position.set(x,0.4,z);m.castShadow=true;scene.add(m);const r=new THREE.Mesh(new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2),ringMat);r.position.set(x,0.03,z);scene.add(r);const sp=pkLabel(kind);sp.position.set(x,1.25,z);scene.add(sp);
+ const p=Object.assign({kind,x,z,v,m,r,sp,t:Math.random()*6,life:kind==='cash'||kind==='ammo'?40:Infinity},o||{});PICKS.push(p);return p}
+function takePick(p){const i=PICKS.indexOf(p);if(i>=0)PICKS.splice(i,1);scene.remove(p.m,p.r,p.sp);if(p.respawn)setTimeout(()=>{if(S)addPick(p.kind,p.x,p.z,p.v,{respawn:true})},90000)}
 function picksTick(dt){const[px,pz]=ppos();for(let i=PICKS.length-1;i>=0;i--){const p=PICKS[i];p.t+=dt;p.life-=dt;p.m.rotation.y=p.t*2;p.m.position.y=0.4+Math.sin(p.t*3)*0.06;if(p.life<=0){takePick(p);continue}
-  const d=Math.hypot(p.x-px,p.z-pz);if(d>(PL.car?1.1:0.6))continue;if(PL.car&&p.kind!=='cash')continue;
+  const d=Math.hypot(p.x-px,p.z-pz);p.sp.visible=d<11;if(d>(PL.car?1.3:0.8))continue;
   if(p.kind==='cash'){S.lire+=p.v;toast('+'+fmtL(p.v));sfx.pick()}
   else if(p.kind==='ammo'){const id=WEAPONS[WI(p.v)]?p.v:'pist';if(!S.own[id]){S.own[id]=true;toast('Raccolta: '+WEAPONS[WI(id)].n)}S.ammo[id]=(S.ammo[id]||0)+WEAPONS[WI(id)].ammo;sfx.pick();toast('+'+WEAPONS[WI(id)].ammo+' colpi '+WEAPONS[WI(id)].n)}
-  else if(p.kind==='hp'){if(S.hp>=100)continue;S.hp=100;toast('Cassetta del pronto soccorso');sfx.pick()}
-  else if(p.kind==='arm'){if(S.arm>=100)continue;S.arm=100;toast('Giubbotto antiproiettile');sfx.pick()}
+  else if(p.kind==='hp'){if(S.hp>=100){pieno('Pronto soccorso: stai già bene, tienilo per dopo.');continue}S.hp=100;toast('Cassetta del pronto soccorso');sfx.pick()}
+  else if(p.kind==='arm'){if(S.arm>=100){pieno('Il giubbotto ce l\'hai già intero.');continue}S.arm=100;toast('Giubbotto antiproiettile');sfx.pick()}
   else if(p.kind==='wep'){giveWeapon(p.v);toast('Arma trovata: '+WEAPONS[WI(p.v)].n);sfx.jingle()}
   takePick(p)}}
 /* nascondigli fissi sparsi per la città */

@@ -9,6 +9,10 @@ def rd(p): return (R / p).read_text(encoding='utf-8')
 
 # ---------- ritocchi ai moduli di atto3 (ogni patch deve trovare il suo testo, una volta sola) ----------
 PATCH = {
+ 'atto3/hd_32_natura.js': [
+  # gli oleandri rosa nei prati sembravano oggetti da raccogliere: restano cespugli, appena fioriti
+  ("const FLOW = ['#e56b9a', '#f2efe6', '#d23a55', '#e98fb3'];", "const FLOW = ['#3f5a34', '#4b6240', '#46603a', '#566a48'];"),
+ ],
  'atto3/base_build.js': [
   # il vialetto dell'Aurum era tracciato due volte: basta il giro su tutti i luoghi
   ("{const q=POI.orum,seen=new Map(),Q=[[q.x,q.z]];seen.set(q.z*W+q.x,-1);let end=null;\n while(Q.length){const[x,z]=Q.shift();const t=T(x,z);if((t==='R'||t==='W')&&!(x===q.x&&z===q.z)){end=[x,z];break}\n  for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+a,nz=z+b,k=nz*W+nx;if(seen.has(k))continue;const tt=T(nx,nz);if(tt==='G'||tt==='F'||tt==='R'||tt==='W'||tt==='P'){seen.set(k,z*W+x);Q.push([nx,nz])}}}\n if(end){let k=end[1]*W+end[0];while(k!==-1&&k!=null){const x=k%W,z=Math.floor(k/W);if(G[z][x]==='G'||G[z][x]==='F'){G[z][x]='P';for(const[a,b]of[[1,0],[0,1]])if(G[z+b]&&G[z+b][x+a]==='G')G[z+b][x+a]='P'}k=seen.get(k)}}\n for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++)if(G[q.z+dz]&&G[q.z+dz][q.x+dx]==='G')G[q.z+dz][q.x+dx]='P'}\n", ""),
