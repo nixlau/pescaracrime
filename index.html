@@ -6105,13 +6105,16 @@ function apriProve(){const el=$('#prove');if(!el.hidden||$('#title').hidden)retu
 /* primo tocco: parte la musica, poi si costruisce la città (avvio più morbido suggerito da un amico di Nicola).
    La musica parte subito dentro il tocco, senza aspettare lo schermo intero: dopo un'attesa certi telefoni la bloccano */
 (()=>{const sp=document.getElementById('splash'),go=document.getElementById('spGo'),dillo=t=>{go.textContent=t};JUKE.load('notte');dillo('TOCCA PER INIZIARE');let done=false;
- const quadro=n=>new Promise(r=>{const f=()=>n--<=0?r():requestAnimationFrame(f);f();setTimeout(r,400)});
+ // aspetta n fotogrammi, ma mai oltre ms: se il browser smette di ridisegnare si va avanti lo stesso
+ const quadro=(n,ms)=>new Promise(r=>{const f=()=>n--<=0?r():requestAnimationFrame(f);f();setTimeout(r,ms||400)});
  const start=async e=>{if(done)return;if(e.type==='keydown'&&(e.metaKey||e.ctrlKey||e.altKey||e.key==='Tab'||e.key==='Escape'))return;done=true;e.preventDefault();e.stopPropagation();removeEventListener('keydown',start,true);
-  LANDSCAPE();JUKE.play('notte');go.style.animation='none';document.getElementById('spL').hidden=false;dillo('ACCENDO LE LUCI');await quadro(8);dillo('COSTRUISCO LA CITTÀ');await quadro(3);await new Promise(r=>setTimeout(r,40));
+  LANDSCAPE();JUKE.play('notte');go.style.animation='none';document.getElementById('spL').hidden=false;dillo('COSTRUISCO LA CITTÀ');await quadro(6);await new Promise(r=>setTimeout(r,40));
   try{BOOT()}catch(err){dillo('Il gioco non parte su questo browser: '+err.message);throw err}
-  // gli altri brani si preparano dopo, uno alla volta: così i cartelli di caricamento non scattano
-  ['napoli','remix'].forEach((k,i)=>setTimeout(()=>{try{JUKE.load(k)}catch(_){}},1500+i*900));
-  setTimeout(()=>{sp.style.transition='opacity .85s ease';sp.style.opacity='0';sp.style.pointerEvents='none';setTimeout(()=>sp.remove(),900)},300)};
+  // la città c'è: resta da preparare la grafica, e i primi fotogrammi possono bloccare la pagina qualche secondo. Lo si dice, e si aspetta che siano passati
+  let via=false;const chiudi=()=>{if(via)return;via=true;sp.style.pointerEvents='none';sp.style.transition='opacity .6s ease';sp.style.opacity='0';setTimeout(()=>sp.remove(),700);
+   ['napoli','remix'].forEach((k,i)=>setTimeout(()=>{try{JUKE.load(k)}catch(_){}},900+i*900))};
+  sp.addEventListener('click',chiudi);addEventListener('keydown',chiudi,{once:true,capture:true});
+  dillo('ACCENDO LE LUCI · CI SIAMO QUASI');await new Promise(r=>setTimeout(r,30));await quadro(3,2500);chiudi()};
  sp.addEventListener('click',start);addEventListener('keydown',start,true)})();
 </script>
 </body>
