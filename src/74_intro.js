@@ -1,0 +1,58 @@
+/* ===================== SCENA INIZIALE: la città, una rapina di tre giorni prima, Rancitelli, poi la telecamera arriva sul giocatore =====================
+   da, a: posizione della telecamera [x, altezza, z] all'inizio e alla fine · guarda, verso: punto inquadrato · dur in secondi.
+   L'ultima inquadratura non ha un arrivo: finisce esattamente dove sta la telecamera di gioco, così il controllo passa senza stacchi. */
+/* comparse delle scene di malavita: vivono solo dentro la loro inquadratura, fuori dal traffico e dalle missioni */
+const cAuto=(C,id,c,x,z,ang)=>{const g=makeCar(id,c);g.rotation.order='YXZ';g.position.set(x,0,z);g.rotation.y=ang;scene.add(g);C.push(g);return g};
+const cUomo=(C,look,x,z,vx,vz,arma)=>{const q=makePerson(look);q.armed=!!arma;q.g.position.set(x,0,z);q.g.rotation.y=Math.atan2(-(vx-x),-(vz-z));scene.add(q.g);C.push(q.g);return q};
+/* le Poste, tre giorni prima: due col passamontagna, la borsa, una Giulia col motore acceso */
+const GIULIA='#7d2f22';
+function scPoste(C){const a=cAuto(C,'giulia',GIULIA,82.35,109.7,0),nero={shirt:'#1b1d22',pants:'#15171c',hair:'#0c0c0e',skin:'#15151a'},u=[cUomo(C,nero,83.75,112.5,83,109,true),cUomo(C,Object.assign({},nero,{shirt:'#2a2f3a'}),83.75,112.7,83,109)],fuga=[cUomo(C,{shirt:'#d9c7a0',pants:'#4a4a52',hair:'#5a4632'},83.35,115.2,83.3,119)];
+ const m=new THREE.Mesh(new THREE.BoxGeometry(.3,.2,.16),new THREE.MeshStandardMaterial({color:col('#4a2f1c'),roughness:.8}));m.castShadow=true;scene.add(m);C.push(m);let via=false;
+ return(t,dt)=>{for(let i=0;i<2;i++){const k=clamp((t-.25-i*.45)/1.35,0,1),q=u[i].g;q.position.set(83.75-k*.72,0,112.5-k*2.4+i*.2);q.rotation.y=Math.atan2(.72,2.4);q.visible=k<1&&k>0}
+  m.visible=u[1].g.visible;m.position.set(u[1].g.position.x+.2,.24,u[1].g.position.z);fuga[0].g.position.z=115.2+t*2.2;
+  const g=Math.max(0,t-2.35),z=109.7-4.6*g*g;if(g>0&&!via){via=true;sfx.crash&&sfx.crash(.12)}a.position.z=z;a.position.x=82.35-Math.min(.75,g*.7);a.rotation.y=g>0?Math.max(0,.3-Math.abs(g-.45)*.5):0;updateCarWheels(a,9.2*g,g>0&&g<.8?.3:0,dt);
+  if(g>0&&g<1.1)for(let i=0;i<2;i++)sp3(a.position.x+(i?.22:-.22),.06,z+.5,0,.25,.6,.8,.78,.75,.2,.7,1)}}
+/* la stessa Giulia finisce nel canale, due uomini guardano */
+function scCanale(C){const a=cAuto(C,'giulia',GIULIA,113,150.7,Math.PI),u=[cUomo(C,{shirt:'#23262e',pants:'#15171c',hair:'#1a1a1a'},112.2,149.3,113,154),cUomo(C,{shirt:'#7a5a3a',pants:'#22252b',hair:'#3b2a1a'},113.9,149.2,113,154)];let tuffo=false;const L=HDX.LIVELLO;
+ return t=>{const k=clamp((t-.3)/1.3,0,1),z=150.7+k*k*2.4,c=clamp((t-1.28)/.42,0,1),g=clamp((t-1.8)/2,0,1);a.position.set(113,L*.8*c*c-1.35*g*g,z+g*.35);a.rotation.x=-Math.min(.62,Math.max(0,(z-151.6)*.5))-g*.16;a.rotation.z=g*.18;
+  for(let i=0;i<2;i++)u[i].g.position.z=(i?149.2:149.3)+Math.min(k,.55)*1.6;if(c>=1&&!tuffo){tuffo=true;sfx.splash();for(let i=0;i<40;i++)sp3(113+(Math.random()-.5)*1.1,L+.05,z+(Math.random()-.5)*1.4,(Math.random()-.5)*1.6,1.6+Math.random()*1.6,(Math.random()-.5)*1.6,.85,.92,1,.16,.8,1)}
+  if(g>0&&g<.95&&Math.random()<.7)sp3(113+(Math.random()-.5)*1.3,L+.05,z+(Math.random()-.5)*1.3,0,.9,0,.8,.9,1,.16,.7,1)}}
+/* lungomare: la Pantera dietro la Giulia della rapina */
+function scPantera(C){const a=cAuto(C,'giulia',GIULIA,118.5,158,0),b=cAuto(C,'pantera','#1d4ed8',118.45,163.4,0);for(const v of[...VEH])if(v.kind==='traffic')killVeh(v);for(const c of[a,b])if(c.userData.beam)c.userData.beam.visible=true;
+ return(t,dt)=>{const V=17.5;a.position.z=158-V*t;b.position.z=163.2-V*1.03*t;a.position.x=118.45+Math.sin(t*2.1)*.28;b.position.x=118.45+Math.sin(t*2.1-.55)*.3;a.rotation.y=-Math.cos(t*2.1)*.035;b.rotation.y=-Math.cos(t*2.1-.55)*.035;
+  for(const c of[a,b])updateCarWheels(c,V,0,dt);for(const z of b.userData.sir)z.mt.emissiveIntensity=Math.sin(t*15+z.ph*Math.PI)>0?3.2:.1;sirenUpdate(clamp(1-Math.abs(b.position.z-131)/40,.05,.8),dt);return[a.position.x,.45,a.position.z]}}
+/* lo scambio nella corte: una borsa per terra, uno di guardia */
+function scScambio(C){cAuto(C,'fiat131','#2f4858',21.3,166.3,-1.2);cUomo(C,{shirt:'#3a3f4a',pants:'#1d1f24',hair:'#1a1a1a'},19.55,165.5,20.6,165.1);cUomo(C,{shirt:'#6b2d2d',pants:'#22252b',hair:'#3b2a1a'},20.65,165.05,19.5,165.5);cUomo(C,{shirt:'#23262e',pants:'#15171c',hair:'#1a1a1a'},18.2,164.1,17.5,158,true);
+ const m=new THREE.Mesh(new THREE.BoxGeometry(.42,.24,.2),new THREE.MeshStandardMaterial({color:col('#4a2f1c'),roughness:.8}));m.position.set(20.1,.13,165.35);m.rotation.y=.4;m.castShadow=true;scene.add(m);C.push(m);return()=>{}}
+const INTRO_SHOTS=[
+ {da:[107,4.4,153.4],a:[112.5,2.7,152.4],guarda:[126,1.7,146],verso:[128,1.5,148],dur:4.6,title:'PORTO CANALE',sub:'Pescara, 11 luglio 1982. Ore 19:30'},
+ {da:[88,.9,99.8],a:[88,1.9,97.2],guarda:[88,1.9,88],verso:[88,1.6,86],dur:3.9,title:'PIAZZA SALOTTO',sub:'La città si ferma per la finale'},
+ {da:[81.35,.6,116.3],a:[81.5,.66,115.6],guarda:[83.5,1.02,111.4],verso:[83.1,.95,110.6],dur:4.3,title:'CORSO VITTORIO',sub:'Tre giorni prima. Le Poste',cast:scPoste,vuota:true,ora:735},
+ {da:[120.9,.5,131],a:[120.7,.55,130.4],guarda:[118.4,.5,150],verso:[118.4,.5,150],dur:3.3,title:'',sub:'',cast:scPantera,vuota:true,ora:738},
+ {da:[116.3,.8,154.3],a:[115.9,.55,154],guarda:[112.8,.55,151],verso:[112.9,.3,152],dur:3.9,title:'PORTO CANALE',sub:'La sera stessa',cast:scCanale,ora:1236},
+ {da:[17.3,1.25,159.6],a:[18.6,.95,162],guarda:[20.4,1,166],verso:[20.2,.7,165.6],dur:4.3,title:'RANCITELLI',sub:'Non tutti guardano la partita',cast:scScambio},
+ {da:[12.3,.95,35.7],a:[13.35,.8,34.75],guarda:[15.9,.8,33.3],verso:[15.75,.74,33.3],dur:4.6,title:'IL SARACENO',sub:'Banda del Ponte. Bar Sport, Zanni',nome:true},
+ {da:[14.3,.8,35.7],guarda:[16.3,.62,33.4],dur:3.8,title:'',sub:'',arrivo:true}];
+let INTRO=null;
+/* posizione della telecamera di gioco, a piedi, sopra il giocatore */
+function camGioco(){const m=Math.min(innerWidth,innerHeight),h=17*(isTouch?(m<600?.8:m<900?.88:.94):1),[x,z]=INTRO.pl;return[[x,h,z+h*.2],[x,0,z]]}
+const introNascosti=v=>{for(const o of INSEGNE.L)o.g.visible=false;for(const p of PICKS)p.m.visible=p.r.visible=v;for(const p of PICKS)p.sp.visible=false;if(!v){GUIDE.spot.visible=false;if(GUIDE.arrow&&GUIDE.arrow.isObject3D)GUIDE.arrow.visible=false}};
+/* sposta il centro della città viva (traffico, passanti) dove guarda la telecamera */
+const introVia=I=>{for(const g of I.cast||[])scene.remove(g);if(I.cast&&I.cast.length)sirenUpdate(0,.1);I.cast=[];I.anima=null};
+function introScena(i){const I=INTRO,s=INTRO_SHOTS[i],qui=s.nome||s.arrivo;PL.x=qui?I.pl[0]:s.guarda[0];PL.z=qui?I.pl[1]:s.guarda[2];PL.p.g.visible=!!s.arrivo;PL.p.g.position.set(I.pl[0],0,I.pl[1]);I.i=i;I.t=0;introVia(I);S.clock=s.ora||I.ora;if(s.cast)I.anima=s.cast(I.cast);
+ const F=WORLD.FOLLOW;F.title=!s.arrivo;F.shakeX=F.shakeZ=0;F.x=PL.x;F.z=PL.z}
+function introCam(s,k){const e=k*k*(3-2*k),L=(p,q)=>p.map((v,n)=>v+(q[n]-v)*e);if(!s.arrivo)return[L(s.da,s.a),L(s.guarda,s.verso)];const[G,O]=camGioco();return[L(s.da,G),L(s.guarda,O)]}
+function introCutscene(){return new Promise(done=>{const c=$('#introCard');INTRO={i:0,t:0,tot:0,nato:performance.now(),cast:[],ora:S.clock,pl:[PL.x,PL.z],done,scritta:null};document.body.classList.add('cine');introNascosti(false);
+  const salta=e=>{if(!INTRO)return;if(e.type==='keydown'&&![' ','Enter','Escape'].includes(e.key))return;e.preventDefault();e.stopPropagation();if(performance.now()-INTRO.nato>350)introFine()};INTRO.salta=salta;addEventListener('keydown',salta,true);addEventListener('pointerdown',salta,true);
+  c.classList.remove('su');$('#introSalta').textContent=isTouch?'TOCCA PER SALTARE':'SPAZIO PER SALTARE';JUKE.play('notte');introScena(0);$('#cineNero').style.opacity=1;requestAnimationFrame(()=>requestAnimationFrame(()=>$('#cineNero').style.opacity=0))})}
+/* fine o salto: tutto torna com'era, anche se qualcosa va storto a metà */
+function introFine(){const I=INTRO;if(!I)return;INTRO=null;introVia(I);S.clock=I.ora;removeEventListener('keydown',I.salta,true);removeEventListener('pointerdown',I.salta,true);HDX.dbgCam=null;document.body.classList.remove('cine');$('#introCard').classList.remove('su');$('#cineNero').style.opacity=0;
+ PL.x=I.pl[0];PL.z=I.pl[1];PL.p.g.visible=true;PL.p.g.position.set(PL.x,0,PL.z);WORLD.FOLLOW.title=false;introNascosti(true);for(const k in KEYS)KEYS[k]=false;PRESS.length=0;JUKE.stop(1600);I.done()}
+const introOra=()=>WORLD.update({min:S.clock,inCar:false,cx:PL.x,cz:PL.z,ang:0,dino:PL.p.g});
+function introTick(dt){const I=INTRO;try{I.t+=dt;I.tot+=dt;if(I.t>=INTRO_SHOTS[I.i].dur){if(I.i+1>=INTRO_SHOTS.length)return introFine();introScena(I.i+1)}
+  const s=INTRO_SHOTS[I.i],c=$('#introCard'),su=!!s.title&&I.t>.5&&I.t<s.dur-.45;
+  if(su&&I.scritta!==I.i){I.scritta=I.i;c.querySelector('b').textContent=s.title;c.querySelector('span').textContent=s.sub;c.classList.toggle('nome',!!s.nome)}c.classList.toggle('su',su);
+  HDX.dbgCam=introCam(s,clamp(I.t/s.dur,0,1));if(!s.vuota)vehiclesTick(dt);combatTick(dt);if(I.anima){const q=I.anima(I.t,dt);if(q)HDX.dbgCam[1]=q}PL.p.g.visible=!!s.arrivo;
+  if(s.nome&&M.sar){const q=HDX.dbgCam[0];M.sar.ang=Math.atan2(-(q[0]-M.sar.x),-(q[2]-M.sar.z));M.sar.p.g.rotation.y=M.sar.ang}introNascosti(false);introOra();WORLD.draw(dt)}catch(e){console.error('scena iniziale',e);introFine()}}
+/* sotto il cartello di caricamento si disegna una volta ogni inquadratura: così gli stacchi non scattano */
+function introPrepara(){const ora=S.clock;try{for(const s of INTRO_SHOTS)if(!s.arrivo){S.clock=s.ora||ora;introOra();HDX.dbgCam=[s.da,s.guarda];const F=WORLD.FOLLOW;F.title=true;F.x=s.guarda[0];F.z=s.guarda[2];WORLD.draw(.016)}}catch(_){}S.clock=ora;introOra();HDX.dbgCam=null}

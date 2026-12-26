@@ -3,8 +3,8 @@ let FR=new Set();const PRESSED=k=>{if(FR.has(k)){FR.delete(k);return true}return
 /* ---------------- veicoli: un passo per tutti ---------------- */
 function vehiclesTick(dt){const[px,pz]=ppos(),now=performance.now()/1000;let sirK=0;const act=[];
  for(let i=VEH.length-1;i>=0;i--){const v=VEH[i];const d=Math.hypot(v.x-px,v.z-pz);v.hitCD-=dt;v.heatCD=(v.heatCD||0)-dt;
-  if(v.sinking!=null&&v.sinking!==false){v.sinking-=dt*0.45;const[tx,tz]=v.sinkTo;v.x+=(tx-v.x)*Math.min(1,dt*1.5);v.z+=(tz-v.z)*Math.min(1,dt*1.5);v.g.position.set(v.x,-(1-Math.max(0,v.sinking))*1.3,v.z);v.g.rotation.z=(1-v.sinking)*0.25;
-   if(Math.random()<dt*20)sp3(v.x+rnd(-.6,.6),0,v.z+rnd(-.6,.6),0,0.6,0,0.75,0.85,0.95,0.15,0.6,1);if(v.sinking<=0)killVeh(v);continue}
+  if(v.sinking!=null&&v.sinking!==false){v.sinking-=dt*0.45;const[tx,tz]=v.sinkTo;v.x+=(tx-v.x)*Math.min(1,dt*1.5);v.z+=(tz-v.z)*Math.min(1,dt*1.5);v.g.position.set(v.x,-(1-Math.max(0,v.sinking))*2,v.z);v.g.rotation.z=(1-v.sinking)*0.25;
+   if(Math.random()<dt*20)sp3(v.x+rnd(-.6,.6),HDX.LIVELLO,v.z+rnd(-.6,.6),0,0.6,0,0.75,0.85,0.95,0.15,0.6,1);if(v.sinking<=0)killVeh(v);continue}
   if(v.kind==='traffic'&&d>42){killVeh(v);continue}
   if(v.kind==='wreck'){v.wreckT=(v.wreckT||0)+dt;if(v.wreckT>45&&d>30||v.wreckT>10&&!v.mission&&fuoriVista(v.x,v.z)){killVeh(v);continue}}
   if(v.fireT>0){v.fireT-=dt;if(v.fireT<=0){explodeVeh(v);continue}}
@@ -41,13 +41,26 @@ function aggira(v,gas,steer,dt){if(!(v.incT>0.55)||Math.abs(gas)<0.3)return;let 
  if(v.agLato==null||!(v.agT>0)){v.agLato=v.agLato===1?-1:1;v.agT=0.9}v.agT-=dt;
  for(const o of[0,.5,-.5,1,-1,1.5,-1.5,2.1,-2.1]){const r=o*v.agLato,c=Math.cos(r),s=Math.sin(r),x=v.x+(dx*c-dz*s)*k,z=v.z+(dx*s+dz*c)*k;for(const a of[v.ang+g,v.ang,v.ang-g])if(fitsV(v,x,z,a)){v.x=x;v.z=z;v.ang=wrapA(a);return}}
  if(fitsV(v,v.x,v.z,v.ang+g))v.ang=wrapA(v.ang+g)}
-function carControl(v,dt){let gas=0,steer=0;const hand=held('RUN');
+/* guida aiutata, solo con la levetta: la spinta decide la velocità, prima delle curve si frena da sola, la strada fa da binario e gli spigoli si evitano.
+   Se chiedi di girare prima dell'incrocio, l'auto aspetta l'apertura e svolta lì. Si spegne dalla pausa. */
+const aiutata=()=>SET.aiuto!==false;
+function viaLibera(v,a,L){for(const k of[.35,.7,1]){const x=v.x-Math.sin(a)*L*k,z=v.z-Math.cos(a)*L*k;if(!fitsV(v,x,z,a))return false}return true}
+function levettaFacile(v,ta,hand){const m=JOY.m,fretta=lvl()>0||S.ph==='m2fuga';let da=wrapA(ta-v.ang);
+ // una levetta quasi dritta segue l'asse della strada
+ const q=Math.PI/2,ax=Math.round(ta/q)*q,d=wrapA(ta-ax);if(Math.abs(d)<.34)ta=ax+d*clamp((Math.abs(d)-.17)/.17,0,1);da=wrapA(ta-v.ang);
+ let curva=Math.abs(da),attesa=false;
+ if(curva<.95){const L=clamp(v.vf*.4,1.3,5);for(const o of[0,.09,-.09,.18,-.18,.3,-.3,.45,-.45,.65,-.65])if(viaLibera(v,ta+o,L)){da=wrapA(ta+o-v.ang);break}}
+ else if(curva<2.3&&v.vf>.6&&!viaLibera(v,ta,2.5)){const fa=Math.round(v.ang/q)*q;if(viaLibera(v,fa,1.6)){attesa=true;da=wrapA(fa-v.ang)}}
+ const top=v.s.vmax*SPEEDK*(fretta?.97:.84)*(.22+.78*Math.pow(m,1.4)),vt=attesa?Math.min(top,5.6):Math.max(Math.min(top,3.6),top*(1-.68*clamp((curva-.2)/1.0,0,1)));
+ const gas=v.vf<vt?clamp((vt-v.vf)/2.5,.12,1)*(fretta?.85:.6):v.vf>vt+.8?-clamp((v.vf-vt)/5,.15,1):.05;
+ return{gas,steer:clamp(da*3,-1,1),agile:hand?1.15:1.95,presa:hand?1:2.6}}
+function carControl(v,dt){let gas=0,steer=0,agile=1,presa=1;const hand=held('RUN');
  if(JOY.on&&JOY.m>0.15){const ta=Math.atan2(-JOY.x,-JOY.y),da=wrapA(ta-v.ang);
-  v.retro=Math.abs(da)>(v.retro?1.7:2.2)&&v.vf<4;if(v.retro){const da2=wrapA(ta+Math.PI-v.ang);gas=-JOY.m;steer=-clamp(da2*2.5,-1,1)}else{gas=JOY.m*(Math.abs(da)>1.3?0.55:1);steer=clamp(da*2.6,-1,1)}
+  v.retro=Math.abs(da)>(v.retro?1.7:2.2)&&v.vf<4;if(v.retro){const da2=wrapA(ta+Math.PI-v.ang);gas=-JOY.m;steer=-clamp(da2*2.5,-1,1)}else if(aiutata()){({gas,steer,agile,presa}=levettaFacile(v,ta,hand))}else{gas=JOY.m*(Math.abs(da)>1.3?0.55:1);steer=clamp(da*2.6,-1,1)}
   // muso contro un ostacolo: con la levetta l'auto fa da sola una breve retromarcia girando verso dove punti
   if(backT>0){backT-=dt;gas=-0.8;steer=-clamp(da*2.6,-1,1)}else if(gas>0&&Math.abs(v.vf)<0.7){noseT+=dt;if(noseT>0.7&&!VEH.some(o=>o!==v&&Math.hypot(o.x-v.x,o.z-v.z)<(o.s.l+v.s.l)/2+0.3)){noseT=0;backT=0.55}}else noseT=0}
  else{gas=(held('U')?1:0)-(held('D')?1:0);steer=(held('L')?1:0)-(held('R')?1:0)}
- rescueCar(v,gas,dt);spingi(v,gas,dt);aggira(v,gas,steer,dt);const was=v.vf;stepCar(v,{gas,steer,hand},dt);v.acc=(v.vf-was)/dt;v.gas=gas;
+ rescueCar(v,gas,dt);spingi(v,gas,dt);aggira(v,gas,steer,dt);const was=v.vf;stepCar(v,{gas,steer,hand,agile,presa},dt);v.acc=(v.vf-was)/dt;v.gas=gas;
  v.frena=(gas<0&&v.vf>0.5)||hand;v.volante=steer;
  if(hand&&Math.abs(v.vl)>3&&Math.random()<dt*30)sp3(v.x+rnd(-.4,.4),0.1,v.z+rnd(-.4,.4),0,0.3,0,0.7,0.7,0.7,0.35,0.8,0);
  if(v.fireT>0)setHint('VA A FUOCO! ESCI!'+(isTouch?'':' (E)'))}
@@ -61,7 +74,7 @@ const MINI=(()=>{const c=canvas(W,H),g=c.getContext('2d'),img=g.createImageData(
  for(let z=0;z<H;z++)for(let x=0;x<W;x++){const c0=cc[G[z][x]]||[80,80,80],i=(z*W+x)*4;img.data[i]=c0[0];img.data[i+1]=c0[1];img.data[i+2]=c0[2];img.data[i+3]=255}g.putImageData(img,0,0);
  {g.strokeStyle='#e8a33d';g.lineWidth=1.4;g.lineJoin='round';g.beginPath();WORLD.ASSE.forEach(([x,z],i)=>g[i?'lineTo':'moveTo'](x+.5,z+.5));g.stroke()} // il viadotto dell'Asse Attrezzato
  for(const k in LM){const[x0,z0,x1,z1]=LM[k].r;g.fillStyle=k==='questura'?'#3d7bd9':k==='ospedale'?'#e05555':'#c9a227';g.fillRect(x0,z0,x1-x0+1,z1-z0+1)}return c})();
-const ICONS={casatua:['C','#7dffb0'],bar_n:['B','#ffd166'],autosilo:['A','#4cc9f0'],zio:['$','#ff4f8b'],sarto:['G','#9b5de5'],ospedale:['+','#ef476f'],questura:['Q','#3d7bd9'],vernice_n:['V','#06d6a0'],vernice_s:['V','#06d6a0'],bar_sd:['S','#1f7a4d'],casa:['D','#ffd166']};
+const ICONS={casatua:['C','#7dffb0'],bar_n:['B','#ffd166'],autosilo:['A','#4cc9f0'],zio:['$','#ff4f8b'],sarto:['G','#9b5de5'],ospedale:['+','#ef476f'],questura:['Q','#3d7bd9'],vernice_n:['V','#06d6a0'],vernice_s:['V','#06d6a0'],bar_sd:['S','#1f7a4d'],casa:['D','#ffd166'],poste:['P','#ffd23f'],banca:['£','#ffd23f']};
 const miniC=$('#mini'),miniG=miniC.getContext('2d');
 function drawMini(){const R=isTouch?20:26,sz=miniC.width,sc=sz/(R*2),[px,pz]=ppos();const g=miniG;g.save();g.clearRect(0,0,sz,sz);g.beginPath();g.arc(sz/2,sz/2,sz/2,0,6.283);g.clip();g.fillStyle='#0b1320';g.fillRect(0,0,sz,sz);
  g.imageSmoothingEnabled=false;g.drawImage(MINI,px-R,pz-R,R*2,R*2,0,0,sz,sz);const P=(x,z)=>[(x-px+R)*sc,(z-pz+R)*sc];
@@ -136,7 +149,8 @@ function gameTick(dt){
  if(FR.has('MENU')){pauseMenu();return}
  if(S.ph==='dead'){vehiclesTick(dt);combatTick(dt);PART.tick(dt);return}
  // mondo
- clockTick(dt);heatTick(dt);missionTick(dt);barettoTick(dt);
+ clockTick(dt);if(RAP)rapinaTick(dt);heatTick(dt);missionTick(dt);barettoTick(dt);
+ if(RAP){vehiclesTick(dt);combatTick(dt);PART.tick(dt);engineUpdate(null,0,0,false);return}
  if(PRESSED('WEP'))nextWeapon();
  if(PRESSED('HORN')){if(PL.car){if(PL.car.g.userData.sir.length){PL.car.sirOn=!PL.car.sirOn;toast(PL.car.sirOn?'Sirena accesa: il traffico si scansa':'Sirena spenta')}else sfx.horn(1);for(const v of VEH)if(v.kind==='traffic'&&dist2P(v.x,v.z)<7&&!(v.angry>0))v.ghost=1;
   // nei caroselli il clacson è una lingua: chi ti sta davanti accosta e lascia un varco in mezzo
@@ -173,10 +187,10 @@ addEventListener('keydown',e=>{if(e.key==='F8'){e.preventDefault();fpsCambia()}}
 async function menuGrafica(){for(let sel=0;;){const Q=['ultra','alta','media'],H=window.__hd,din=H.settings[1];
   const pr=choose((SCHEDA?'Scheda video: '+SCHEDA+'. ':'')+(INTEGR&&!isTouch?'È quella integrata: se il PC ne ha una più potente, usa la versione Windows. ':'')+'Ora: '+fpsV+' FPS.',['Qualità: '+HDX.q.toUpperCase(),'Risoluzione automatica: '+din.get().toUpperCase(),'Mostra gli FPS: '+(SET.fps?'SÌ':'NO'),'Indietro'],'GRAFICA');DLG.sel=sel;DLG.esc=true;DLG.escV=3;drawDlg();const c=await pr;
   if(c===0)HDX.setQuality(Q[(Q.indexOf(HDX.q)+1)%3],true);else if(c===1)din.set(din.get()==='No'?'Sì':'No');else if(c===2)fpsCambia();else return;sel=c;await new Promise(r=>setTimeout(r,60))}}
-async function pauseMenu(){if(DLG||CMD)return;const pr=choose('PAUSA · '+(S.ph==='libero'?'città libera, '+(S.atto===2?1984:1982):S.atto===2?'Atto II':'Atto I'),['Riprendi','Comandi','Mappa','Grafica e FPS','Musica: '+(SET.music?'SÌ':'NO'),'Effetti sonori: '+(SET.sfx?'SÌ':'NO'),'Salva e torna al titolo']);DLG.esc=true;const c=await pr;
+async function pauseMenu(){if(DLG||CMD)return;const pr=choose('PAUSA · '+(S.ph==='libero'?'città libera, '+(S.atto===2?1984:1982):S.atto===2?'Atto II':'Atto I'),['Riprendi','Comandi','Mappa','Grafica e FPS','Musica: '+(SET.music?'SÌ':'NO'),'Effetti sonori: '+(SET.sfx?'SÌ':'NO')].concat(isTouch?['Guida aiutata: '+(aiutata()?'SÌ':'NO')]:[],['Salva e torna al titolo']));DLG.esc=true;const c=await pr;
  if(c===1){await showCmd();return pauseMenu()}
  if(c===3){await menuGrafica();return pauseMenu()}
- if(c===2){$('#mapw').hidden=false;drawBigMap()}else if(c===4){SET.music=!SET.music;saveSet();if(!SET.music)_setMusic(null);musLabel()}else if(c===5){SET.sfx=!SET.sfx;saveSet();applyVol()}else if(c===6){save();location.reload()}}
+ if(c===2){$('#mapw').hidden=false;drawBigMap()}else if(c===4){SET.music=!SET.music;saveSet();if(!SET.music)_setMusic(null);musLabel()}else if(c===5){SET.sfx=!SET.sfx;saveSet();applyVol()}else if(isTouch&&c===6){SET.aiuto=!aiutata();saveSet();return pauseMenu()}else if(c===(isTouch?7:6)){save();location.reload()}}
 $('#mapw').addEventListener('pointerdown',e=>{e.stopPropagation();$('#mapw').hidden=true});
 /* ---------------- avvio ---------------- */
 function startWorld(){$('#side').hidden=false;document.body.classList.add('ingame');spawnParked();seedPicks();for(let i=0;i<(isTouch?12:18);i++)spawnTraffic(true)}
@@ -185,7 +199,7 @@ let CARD=false,cardEnd=null;
 async function loadCard(h1,h2,p,ms,build){const c=$('#card');CARD=true;c.querySelector('h1').textContent=h1;c.querySelector('h2').textContent=h2;c.querySelector('p').textContent=p;c.hidden=false;void c.offsetWidth;c.classList.remove('out');$('#title').hidden=true;JUKE.play('napoli');
  await new Promise(r=>setTimeout(r,550));build();await new Promise(r=>{const t=setTimeout(r,ms);cardEnd=()=>{clearTimeout(t);r()}});cardEnd=null;PRESS.length=0;CARD=false;JUKE.stop(1200);c.classList.add('out');setTimeout(()=>c.hidden=true,520)}
 $('#card').addEventListener('click',()=>cardEnd&&cardEnd());addEventListener('keydown',e=>{if(CARD&&cardEnd&&(e.key==='Enter'||e.key===' ')){e.preventDefault();cardEnd()}});
-async function newGame(){if(CARD)return;await loadCard('ATTO I','PESCARA · DOMENICA 11 LUGLIO 1982','Alle otto gioca l\'Italia. Le saracinesche sono già giù, le strade si svuotano. Al Bar Sport il Saraceno ha un lavoro per te.',7000,()=>{S=newState();startWorld()});PL.car=null;go('intro');$('#title').hidden=true;setTimeout(()=>toast('Stasera Italia–Germania al Bernabéu. Fischio d\'inizio alle 20:00.'),1500)}
+async function newGame(){if(CARD)return;await loadCard('ATTO I','PESCARA · DOMENICA 11 LUGLIO 1982','Alle otto gioca l\'Italia. Le saracinesche sono già giù, le strade si svuotano. Al Bar Sport il Saraceno ha un lavoro per te.',3600,()=>{S=newState();startWorld();PL.car=null;introPrepara()});PL.car=null;go('intro');$('#title').hidden=true;if(location.hash!=='#senzafilm')await introCutscene();setTimeout(()=>toast('Stasera Italia–Germania al Bernabéu. Fischio d\'inizio alle 20:00.'),1500)}
 async function continueGame(){if(CARD)return;let s=null;try{s=JSON.parse(localStorage.getItem(SKEY))}catch(_){}if(!s)return newGame();await loadCard('BENTORNATO','PESCARA · '+(s.atto===2?'ESTATE 1984':'LUGLIO 1982'),(s.nick||'Ragazzo')+', la città è dove l\'avevi lasciata.',4500,()=>{S=Object.assign(newState(),s);S.heat=0;if(S.atto===2)YEAR=1984;startWorld()});
  let back={wait:'m2',m1b:'m1',m2c:'m2b',m2d:'m2b',dead:'libero',finale:'libero'}[S.ph]||S.ph;if(back==='wait'||S.atto===2&&S.ph==='wait')back=S.flags.n1&&!S.flags.atto2a?'n2':'libero';S.ph=back;if(COLPO[back]){$('#title').hidden=true;snap(back);riparti(back);toast('Bentornato, '+(S.nick||'ragazzo')+'.');return}
  if(back==='intro')STEPS.intro.setup();else{const[x,z]=freeSpotNear(S.px||PLACES.bar_n.x,S.pz||PLACES.bar_n.z);placeOnFoot(x,z);if(back==='m3'){M.alf=parkMission('alfetta','#1e293b','bar_n',10);S.loot=S.loot||30000000}STEPS[back].setup&&STEPS[back].setup(true)}
@@ -206,10 +220,10 @@ const tall=matchMedia('(orientation:portrait)'),upright=()=>isTouch&&tall.matche
 tall.addEventListener('change',()=>{if(!isTouch||!AC)return;if(tall.matches)AC.suspend();else if(!document.hidden)AC.resume()});
 function frame(t){requestAnimationFrame(frame);fpsTick();const dt=Math.min(0.05,(t-last)/1000);last=t;if(upright()){PRESS.length=0;return}
  if(!$('#title').hidden){titleT+=dt;const F=WORLD.FOLLOW;F.title=true;F.shakeX=F.shakeZ=0;F.x=OX+30+Math.sin(titleT*0.05)*12;F.z=OZ+70-(titleT*0.5)%50;WORLD.update(null);WORLD.draw(dt);return}
- if(CARD)return;if(CMD){cmdInput();return}
+ if(CARD)return;if(INTRO){introTick(dt);return}if(CMD){cmdInput();return}
  if(FUGA){if(DLG)dlgInput();else if(PRESS.includes('MENU')){PRESS.length=0;pauseFuga()}else{PRESS.length=0;etichette();FUGA.frame(dt)}return}
  if(DLG){dlgInput();}else if(S&&$('#end').hidden&&$('#mapw').hidden)gameTick(dt);else if(S&&!$('#mapw').hidden){const p=PRESS.splice(0);if(p.includes('MAP')||p.includes('MENU')||p.includes('OK'))$('#mapw').hidden=true}else PRESS.length=0;
  if(!S)return;camTick(dt);hudTick(dt);if(SET.music)musicTick();WORLD.draw(dt)}
 requestAnimationFrame(frame);
 WORLD.setToast(t=>toast(t));
-window.__pc={makeCar,carDetail,setCarBrake,updateCarWheels,burnCar,addFlag,MODELS,paintMat,step:(n,dt)=>{for(let i=0;i<n;i++){if(DLG)break;gameTick(dt||0.05)}},get S(){return S},PL,VEH,PEDS,PICKS,PLACES,LM,M,go,STEPS,OBJ,addHeat,lvl,giveWeapon,newGame,T,G,WORLD,streetAt,quartiere,joy:JOY,fits,enter:enterCar,LANE,TRENO,sponda,fuoriVista,addTraffic,fuga,reachable,CAB,get GIRO(){return GIRO},get DLG(){return DLG},press:PRESS,freeSpot:freeSpotNear,riparti,busted,wasted,keys:KEYS,get FUGA(){return FUGA}};
+window.__pc={SET,wasted,makeCar,carDetail,setCarBrake,updateCarWheels,burnCar,addFlag,MODELS,paintMat,step:(n,dt)=>{for(let i=0;i<n;i++){if(DLG)break;gameTick(dt||0.05)}},get S(){return S},PL,VEH,PEDS,PICKS,PLACES,LM,M,go,STEPS,OBJ,addHeat,lvl,giveWeapon,newGame,T,G,WORLD,streetAt,quartiere,joy:JOY,fits,enter:enterCar,LANE,TRENO,sponda,fuoriVista,addTraffic,fuga,reachable,CAB,get GIRO(){return GIRO},get RAP(){return RAP},get DLG(){return DLG},get INTRO(){return INTRO},get INTRO_SHOTS(){return INTRO_SHOTS},press:PRESS,freeSpot:freeSpotNear,riparti,busted,wasted,keys:KEYS,get FUGA(){return FUGA}};

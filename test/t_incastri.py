@@ -19,7 +19,7 @@ J=r"""(()=>{const P=__pc,out={tot:0,muro:0,auto:0,persone:0,es:[]};let seed=7;co
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path="/usr/bin/google-chrome",args=["--use-gl=swiftshader","--enable-unsafe-swiftshader","--ignore-gpu-blocklist"])
     pg=b.new_page(viewport={"width":400,"height":240});errs=[];pg.on("pageerror",lambda e:errs.append(str(e)))
-    pg.goto(Path("out/pescara-crime.html").resolve().as_uri());pg.click("#splash");pg.wait_for_timeout(4000);pg.click("#bNew");pg.wait_for_timeout(1500);pg.click("#card")
+    pg.goto(Path("out/pescara-crime.html").resolve().as_uri()+"#senzafilm");pg.click("#splash");pg.wait_for_timeout(4000);pg.click("#bNew");pg.wait_for_timeout(1500);pg.evaluate("document.querySelector('#card').click()")
     for i in range(40):
         if pg.evaluate("__pc.S&&__pc.S.ph")=='m1':break
         pg.keyboard.press("Enter");pg.wait_for_timeout(120)

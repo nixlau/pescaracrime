@@ -25,7 +25,7 @@ function trabocco(x0,z0){const grp=new THREE.Group();const B=(w,h,d,x,y,z,rz=0)=
  for(const dx of[-0.7,0.7]){const a=new THREE.Mesh(new THREE.BoxGeometry(0.07,0.07,3.4),wood);a.position.set(dx,1.3,-2.2);a.rotation.x=-0.28;grp.add(a)}
  const net=new THREE.Mesh(new THREE.PlaneGeometry(1.6,1.6),netMat);net.rotation.x=-Math.PI/2;net.position.set(0,0.35,-3.6);grp.add(net);
  for(const dx of[-0.75,0.75]){const r=new THREE.Mesh(new THREE.BoxGeometry(0.04,1.4,0.04),wood);r.position.set(dx,1.05,-3.7);grp.add(r)}
- grp.position.set(MX(x0)+1.5,0,MZ(z0)+1);scene.add(grp)}
+ grp.position.set(MX(x0)+1.5,-.42,MZ(z0)+1);scene.add(grp)}
 trabocco(52,88);trabocco(56,88);
 /* ombrelloni sulla spiaggia: è luglio */
 const umb=[0xe74c3c,0x2e86c1,0xf1c40f,0x16a085];

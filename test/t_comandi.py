@@ -5,7 +5,7 @@ with sync_playwright() as p:
     b=p.chromium.launch(executable_path="/usr/bin/google-chrome",args=["--use-gl=swiftshader","--enable-unsafe-swiftshader","--ignore-gpu-blocklist"])
     for nome,o in (("pc",dict(viewport={"width":1600,"height":830})),("tel",dict(viewport={"width":997,"height":448},has_touch=True,is_mobile=True))):
         pg=b.new_context(**o).new_page();errs=[];pg.on("pageerror",lambda e:errs.append(str(e)));T=nome=="tel";tap=pg.tap if T else pg.click
-        pg.goto(Path("out/pescara-crime.html").resolve().as_uri());tap("#splash");pg.wait_for_function("window.__pc",timeout=60000);pg.wait_for_timeout(2000);tap("#bNew");pg.wait_for_timeout(2500);tap("#card")
+        pg.goto(Path("out/pescara-crime.html").resolve().as_uri()+"#senzafilm");tap("#splash");pg.wait_for_function("window.__pc",timeout=60000);pg.wait_for_timeout(2000);tap("#bNew");pg.wait_for_timeout(2500);tap("#card")
         for i in range(60):
             if pg.evaluate("__pc.S&&__pc.S.ph")=='m1':break
             pg.keyboard.press("Enter");pg.wait_for_timeout(150)

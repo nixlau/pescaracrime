@@ -55,6 +55,9 @@ lm('autosilo','AUTOSILO ZANNI',84,16,92,23,3,3);paint(84,24,92,25,'P');
 lm('vernice_n','TARGA & VERNICE',33,16,38,21,1,3);paint(33,14,38,15,'P');
 lm('zio','OFFICINA LO ZIO',51,16,56,21,2,5);paint(51,14,56,15,'P');
 lm('bar_n','BAR SPORT',17,30,21,34,2,4);
+// Centro: le Poste su Corso Vittorio Emanuele e la banca (inventata) a due isolati
+lm('poste','POSTE E TELEGRAFI',84,110,91,115,3,2);POI.poste={n:'POSTE DI CORSO VITTORIO',x:83,z:112};
+lm('banca','BANCA DEL LITORALE',94,101,100,105,3,4);POI.banca={n:'BANCA DEL LITORALE',x:97,z:100};
 // Colli
 lm('radio','RADIO LIBERA',22,104,26,108,2,5);
 // Rancitelli: il Ferro di Cavallo a U (luglio 1982: ancora in cantiere) con la corte pedonale

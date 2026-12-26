@@ -16,9 +16,11 @@ Gioco di Nicola. Leggere prima `docs/bibbia.md` (la sezione 9 e "Polizia" preval
   - `test/t_treno.py` treno e passaggi a livello · `test/t_negozi.py` insegne azzurre e tasto con l'auto davanti
   - `test/t_atto2.py` Atto II e Baretto · `test/t_save2.py` ripresa dall'Atto II · `test/t_freghete.py` tutte le voci del codice segreto
   - `test/t_avvio.py` la schermata di avvio se ne va da sola
-  - `test/t_guida.py` guidatore distratto in città · `test/t_strettoie.py` passaggi a livello · `test/t_pulizia.py` ingorghi, casa, oggetti · `test/t_grafica.py` menu grafica e FPS
+  - `test/t_guidatel.py` svolte con la levetta, con e senza aiuto · `test/t_guida.py [levetta|senza]` guidatore distratto in città · `test/t_strettoie.py` passaggi a livello · `test/t_pulizia.py` ingorghi, casa, oggetti · `test/t_grafica.py` menu grafica e FPS
   - `test/t_auto.py` modelli delle auto, costo in disegni
   - `test/t_mobile.py` quattro misure di telefono: ogni pulsante di ogni schermata si raggiunge
+  - `test/t_intro.py [film|salto]` scena iniziale, inquadrature e salto · `test/t_rapine.py` colpi alle Poste e in banca
+  - Le prove aprono la pagina con `#senzafilm`: la partita nuova parte senza scena iniziale
   - `test/t_telefono.py` schermate da telefono, furti e polizia
   - `test/t_match.py` gol al minuto esatto
   - `test/t_coll.py`, `t_dmg.py`, `t_save.py`, `t_traffic.py`, `t_rot.py`, `t_audio.py`
@@ -51,3 +53,18 @@ FREGHETE, scritto sul titolo, apre l'elenco dei salti (`src/75_freghete.js`). Og
 
 ## Telefono
 Ogni schermata deve stare in 640x360 e i pulsanti devono restare sempre in vista: se un testo è lungo scorre lui (`.scr`, `touch-action:pan-y`, scritta SCORRI), mai i pulsanti. Le schede di fine atto si fanno con `schedaFine`. I pulsanti dicono cosa fanno in quel momento (`src/72_tocco.js`): mai scrivere "A" o "B" nei testi. La guida dei primi passi (`PASSI`) compare una volta sola.
+
+## Scena iniziale
+`src/74_intro.js`, parte a ogni nuova partita. Le inquadrature stanno in `INTRO_SHOTS`; `cast` mette in scena auto e uomini finti, fuori da traffico e missioni, e li toglie allo stacco. Usa la telecamera libera `HDX.dbgCam`. `introFine` rimette tutto a posto sia alla fine sia al salto: se si aggiunge qualcosa, va tolto lì.
+
+## Acqua, ponti e rive
+Le strade stanno a y=0, l'acqua a `HDX.LIVELLO` (−0,75). Il suolo è bucato sulle caselle S e V (`PATCH` di `hd_31_suolo.js`); muri di banchina, solette e pile dei ponti, battigia sotto il mare e pali dei pontili li costruisce `src/08_world_extra.js`. Tutto quello che galleggia, affonda o schizza parte da `HDX.LIVELLO`, mai da 0.
+
+## Colpi notturni
+`src/64_rapine.js`: Poste di Corso Vittorio e Banca del Litorale (inventata), solo in città libera. `COLPI` ha importi, velocità e secondi prima dell'allarme. I soldi stanno in `S.borsa` finché ci sono volanti addosso; arresto o ospedale la fanno perdere. Un colpo per posto a notte (`notte()`).
+
+## Guida sul telefono
+`levettaFacile` in `src/70_ui.js` (solo con la levetta, si spegne da Pausa → Guida aiutata): la spinta decide la velocità, frena da sola prima delle curve, segue l'asse della strada, evita gli spigoli e, se chiedi di girare prima dell'incrocio, aspetta l'apertura. Passa `agile` e `presa` a `stepCar`; da tastiera restano 1.
+
+## Grafica sul telefono
+I tre livelli hanno numeri propri per gli schermi tattili (`PATCH` di `hd_10_core.js`): meno pixel, ombre più piccole, meno lampioni veri, MSAA 2. La risoluzione automatica sul telefono punta a 50 fotogrammi.

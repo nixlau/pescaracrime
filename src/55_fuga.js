@@ -126,7 +126,7 @@ function fuga(carId,carCol,opt){return new Promise(done=>{
   fragmentShader:`uniform sampler2D tDiffuse;uniform float b,e,f,t,red;varying vec2 v;vec3 ac(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
   void main(){vec2 c=v-vec2(.5,.52);float r=length(c*vec2(1.25,1.));float k=b*smoothstep(.18,.85,r);vec3 s=vec3(0.);for(int i=0;i<8;i++){float q=1.-k*.10*float(i)/7.;vec2 p=vec2(.5,.52)+c*q;s+=vec3(texture2D(tDiffuse,p+c*.0022*r).r,texture2D(tDiffuse,p).g,texture2D(tDiffuse,p-c*.0022*r).b);}s/=8.;
    s=ac(s*e);float l=dot(s,vec3(.2126,.7152,.0722));s=mix(vec3(l),s,1.12);s+=vec3(.010,.004,.022)*(1.-s);s=pow(s,vec3(1./2.2));s=mix(s,s*s*(3.-2.*s),.28);s*=1.-.42*smoothstep(.35,1.0,r);s=mix(s,vec3(.6,.02,.03),red*smoothstep(.25,.9,r));s+=(fract(sin(dot(v+t,vec2(12.9898,78.233)))*43758.5453)-.5)*.022;gl_FragColor=vec4(s*(1.-f),1.);}`};
- let comp=null,fin=null,rtx=null;const build=()=>{const pr=R.getPixelRatio(),w=innerWidth,h=innerHeight,o={format:THREE.RGBAFormat,type:THREE.HalfFloatType,encoding:THREE.LinearEncoding};rtx=hi&&THREE.WebGLMultisampleRenderTarget&&HDX.gl2?new THREE.WebGLMultisampleRenderTarget(w*pr,h*pr,o):new THREE.WebGLRenderTarget(w*pr,h*pr,o);if(rtx.samples!=null)rtx.samples=4;rtx.depthTexture=new THREE.DepthTexture(w*pr,h*pr);rtx.depthTexture.type=THREE.UnsignedIntType;comp=new THREE.EffectComposer(R,rtx);comp.setPixelRatio(pr);comp.setSize(w,h);comp.addPass(new THREE.RenderPass(sc,cm));
+ let comp=null,fin=null,rtx=null;const build=()=>{const pr=R.getPixelRatio()*(isTouch?.82:1),w=innerWidth,h=innerHeight,o={format:THREE.RGBAFormat,type:THREE.HalfFloatType,encoding:THREE.LinearEncoding};rtx=hi&&THREE.WebGLMultisampleRenderTarget&&HDX.gl2?new THREE.WebGLMultisampleRenderTarget(w*pr,h*pr,o):new THREE.WebGLRenderTarget(w*pr,h*pr,o);if(rtx.samples!=null)rtx.samples=isTouch?2:4;rtx.depthTexture=new THREE.DepthTexture(w*pr,h*pr);rtx.depthTexture.type=THREE.UnsignedIntType;comp=new THREE.EffectComposer(R,rtx);comp.setPixelRatio(pr);comp.setSize(w,h);comp.addPass(new THREE.RenderPass(sc,cm));
   const bl=new THREE.UnrealBloomPass(new THREE.Vector2(w*pr/2,h*pr/2),0.34,.45,1.15);for(const t of[bl.renderTargetBright,...bl.renderTargetsHorizontal,...bl.renderTargetsVertical])t.texture.type=THREE.HalfFloatType;comp.addPass(bl);fin=new THREE.ShaderPass(FS);fin.renderToScreen=true;comp.addPass(fin);cm.aspect=w/h};
  if(THREE.EffectComposer&&HDX.gl2)build();const onR=()=>{if(comp){comp.renderTarget1.dispose();comp.renderTarget2.dispose();build()}};addEventListener('resize',onR);
  const tm0=R.toneMapping;
@@ -157,7 +157,7 @@ function fuga(carId,carCol,opt){return new Promise(done=>{
     if(!c.op&&BLK.some(b=>c.s>b.s-70&&c.s<b.s+10)&&c.s>ME.s+120)c.s+=110}
    else if(c.kind==='cop'){const d=ME.s-c.s;c.tm-=dt;if(c.spin>0){c.spin-=dt;c.v=Math.max(0,c.v-20*dt);c.u=clamp(c.u+Math.sign(c.u||1)*3*dt,-5.2,6);c.yaw=(c.yaw||0)+c.sw*dt*clamp(c.v/12,0,1);if(c.hp<=0&&Math.random()<dt*20)spark(c.s,c.u,1,[1.4,.5,.15],1)}else{if(c.tm<=0){c.tm=rr(2.2,4.5);c.mode=rng()<.6&&!cops.some(o=>o!==c&&o.mode&&o.spin<=0)?1:0}
      // affianca e stringe, oppure resta in coda e tampona
-     const lat=ME.u>.4?-3.3:3.3;let tu2=c.mode&&Math.abs(d)<3?ME.u:ME.u+lat;if(d>16)tu2=ME.u*.8;for(const o of CARS)if(o!==c&&o.kind!=='cop'&&!o.op&&o.s>c.s&&o.s-c.s<8+(c.v-o.v)*1.3&&Math.abs(o.u-c.u)<2.3)tu2=o.u>0?o.u-3.7:o.u+3.7;
+     const lat=ME.u>.4?-3.3:3.3;let tu2=c.mode&&Math.abs(d)<3?ME.u:ME.u+lat;if(d>16)tu2=ME.u*.8;for(const b of BLK)if(b.s>c.s-4&&b.s-c.s<80)tu2=b.gap<0?-3.1:3.3;for(const o of CARS)if(o!==c&&o.kind!=='cop'&&!o.op&&o.s>c.s&&o.s-c.s<8+(c.v-o.v)*1.3&&Math.abs(o.u-c.u)<2.3)tu2=o.u>0?o.u-3.7:o.u+3.7;
      let tv=ME.v+clamp(c.mode?d*.55:(d-16)*.6,-14,15);tv=Math.min(tv,60);if(over&&win)tv=8;c.v+=clamp(tv-c.v,-22*dt,14*dt);const lv=clamp((tu2-c.u)*1.6,-5,5);c.lv=(c.lv||0)+(lv-(c.lv||0))*Math.min(1,dt*4);c.u=clamp(c.u+c.lv*dt,-4.9,5.3);c.yaw=-Math.atan2(c.lv,Math.max(8,c.v))}
     c.s+=c.v*dt;if(d>150||c.spin<=0&&c.hp<=0){sc.remove(c.g);CARS.splice(i,1);continue}}
    if(c.kind==='blk'&&ME.s-c.s>60){sc.remove(c.g);CARS.splice(i,1);continue}
@@ -170,6 +170,14 @@ function fuga(carId,carCol,opt){return new Promise(done=>{
       if(c.kind!=='blk')c.s+=f*ol*.7;ME.s-=f*ol*(c.kind==='blk'?.2:.3)}}}
    carDetail(c.g,c.s-ME.s<75&&c.s-ME.s>-22);{const v=Math.abs(c.v);setCarBrake(c.g,c.spin>0||c.kind==='blk'||(c.vP==null?v:c.vP)-v>5*dt,dt);updateCarWheels(c.g,v/K,(c.yaw||0)*2,dt);c.vP=v}
    put3(c,c.s,c.u,(c.yaw||0)+(c.op?Math.PI:0),0);c.g.visible=Math.abs(c.s-ME.s)<700}
+  /* le altre auto tra loro: volanti e traffico si urtano e si scostano, nessuno passa attraverso nessuno */
+  for(let i=0;i<CARS.length;i++)for(let j=i+1;j<CARS.length;j++){const a=CARS[i],b=CARS[j];if(!a.op!==!b.op||a.kind==='blk'&&b.kind==='blk')continue;const ds=b.s-a.s;if(ds>7||ds<-7)continue;
+   const du=b.u-a.u,ol=(a.l+b.l)/2*.96-Math.abs(ds),ow=(a.w+b.w)/2*.98-Math.abs(du);if(ol<=0||ow<=0)continue;const wa=a.kind==='blk'?0:b.kind==='blk'?1:.5,wb=1-wa,vis=Math.abs(a.s-ME.s)<90,g=Math.sign(du)||1;
+   if(ow<ol*.6){a.u-=g*ow*wa;b.u+=g*ow*wb;if(a.lv)a.lv=-g*.6;if(b.lv)b.lv=g*.6;const r=Math.abs((a.lv||0)-(b.lv||0));if(vis&&r>2&&!(a.uc>T0)){a.uc=b.uc=T0+.6;spark(a.s,(a.u+b.u)/2,4,[6,3.4,1.2]);sfx.crash(.18)}}
+   else{const f=Math.sign(ds)||1,R1=f>0?a:b,F1=f>0?b:a,rel=(R1.v-F1.v)*(a.op?-1:1);a.s-=f*ol*wa;b.s+=f*ol*wb;
+    if(rel>0){if(F1.kind==='blk')R1.v*=.35;else{const m=(R1.v+F1.v)/2;R1.v=m-(a.op?-1:1)*rel*.12;F1.v=m+(a.op?-1:1)*rel*.12}
+     if(rel>7&&!(a.uc>T0)){a.uc=b.uc=T0+.6;if(vis){spark(F1.s-2,F1.u,10,[6,3.4,1.2]);sfx.crash(clamp(rel/26,.2,.7))}if(F1.kind==='civ'){F1.spin=1.5;F1.sw=(rng()<.5?-1:1)*rr(3,5)}if(R1.kind==='cop'){R1.hp-=rel*1.1;if(R1.hp<=0){R1.spin=3;R1.sw=g*6;if(vis)msg('VOLANTE FUORI STRADA')}}}}}
+   for(const c of[a,b])if(!c.op)c.u=clamp(c.u,-5.1,5.5);put3(a,a.s,a.u,(a.yaw||0)+(a.op?Math.PI:0),0);put3(b,b.s,b.u,(b.yaw||0)+(b.op?Math.PI:0),0)}
   popCD-=dt;
   /* scoppio allo scarico quando lasci il gas o finisce il turbo */
   if(popCD<=0&&ME.v>32&&!over&&(tuP&&!tu||gasP&&!gas)){popCD=.5;for(let i=0;i<3;i++)spark(ME.s-2.2,ME.u-.55,2,[2.8,1,.25],.38);noise(.06,1400,1.4,.09,'bandpass');noise(.09,240,.8,.1,'lowpass',.04)}gasP=gas;tuP=tu;

@@ -4,7 +4,7 @@ from playwright.sync_api import sync_playwright
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path="/usr/bin/google-chrome",args=["--use-gl=swiftshader","--enable-unsafe-swiftshader","--ignore-gpu-blocklist"])
     pg=b.new_page(viewport={"width":1100,"height":650});errs=[];pg.on("pageerror",lambda e:errs.append(str(e)[:300]))
-    pg.goto(Path("out/pescara-crime.html").resolve().as_uri());pg.click("#splash");pg.wait_for_function("window.__pc",timeout=60000);pg.wait_for_timeout(1500);pg.click("#bNew");pg.wait_for_function("__pc.S",timeout=30000);pg.wait_for_timeout(1500);pg.click("#card")
+    pg.goto(Path("out/pescara-crime.html").resolve().as_uri()+"#senzafilm");pg.click("#splash");pg.wait_for_function("window.__pc",timeout=60000);pg.wait_for_timeout(1500);pg.click("#bNew");pg.wait_for_function("__pc.S",timeout=30000);pg.wait_for_timeout(1500);pg.evaluate("document.querySelector('#card').click()")
     for i in range(50):
         if pg.evaluate("__pc.S&&__pc.S.ph")=='m1':break
         pg.keyboard.press("Enter");pg.wait_for_timeout(120)

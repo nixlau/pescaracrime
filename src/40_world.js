@@ -49,10 +49,10 @@ function stepCar(v,inp,dt){const s=v.s,vmax=s.vmax*SPEEDK*(v.hp<s.hp*0.18?0.75:1
  else if(gas<0){if(vf>0.4)vf=Math.max(0,vf+s.brake*gas*dt);else vf+=acc*0.6*gas*dt}
  else vf-=Math.sign(vf)*Math.min(Math.abs(vf),2.6*dt);
  vf=clamp(vf,-vmax*0.35,vmax);vf-=vf*0.12*dt;if(inp.hand)vf-=Math.sign(vf)*Math.min(Math.abs(vf),5*dt);
- const inc=v===PL.car&&v.incT>0.25,sf=Math.max(inc?0.45:0,clamp(Math.abs(vf)/3.5,0,1))*(1-0.3*clamp(Math.abs(vf)/vmax,0,1)),da=(inp.steer||0)*s.turn*0.62*sf*(inc&&gas?Math.sign(gas):Math.sign(vf||1))*(inp.hand?1.4:1)*dt;
+ const inc=v===PL.car&&v.incT>0.25,sf=Math.max(inc?0.45:0,clamp(Math.abs(vf)/3.5,0,1))*(1-0.3*clamp(Math.abs(vf)/vmax,0,1)),da=(inp.steer||0)*s.turn*0.62*sf*(inc&&gas?Math.sign(gas):Math.sign(vf||1))*(inp.hand?1.4:1)*(inp.agile||1)*dt;
  const fx=-Math.sin(v.ang),fz=-Math.cos(v.ang),rx=Math.cos(v.ang),rz=-Math.sin(v.ang),wx=fx*vf+rx*vl,wz=fz*vf+rz*vl;turnCar(v,wrapA(v.ang+da));
  const fx2=-Math.sin(v.ang),fz2=-Math.cos(v.ang),rx2=Math.cos(v.ang),rz2=-Math.sin(v.ang);vf=wx*fx2+wz*fz2;vl=wx*rx2+wz*rz2;
- const grip=s.grip*(inp.hand?0.16:1)*(softGround(Math.floor(v.x),Math.floor(v.z))?0.55:1);vl*=Math.exp(-grip*0.55*dt);v.vf=vf;v.vl=vl;v.drift=Math.abs(vl);
+ const grip=s.grip*(inp.presa||1)*(inp.hand?0.16:1)*(softGround(Math.floor(v.x),Math.floor(v.z))?0.55:1);vl*=Math.exp(-grip*0.55*dt);v.vf=vf;v.vl=vl;v.drift=Math.abs(vl);
  moveCar(v,dt)}
 /* spigolo di palazzo contro il parafango: invece di piantarsi l'auto si scosta di qualche centimetro e continua */
 function scivola(v,nx,nz){const rx=Math.cos(v.ang),rz=-Math.sin(v.ang);for(const k of[.05,.1,.16,.23])for(const s of[1,-1])if(fitsV(v,nx+rx*k*s,nz+rz*k*s,v.ang)){v.x=nx+rx*k*s;v.z=nz+rz*k*s;return true}return false}

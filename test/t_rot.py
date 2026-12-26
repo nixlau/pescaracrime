@@ -6,7 +6,7 @@ with sync_playwright() as p:
     # spia: il gioco chiede davvero schermo intero e blocco orizzontale
     pg.add_init_script("window.CALLS=[];Element.prototype.requestFullscreen=function(){CALLS.push('full');return Promise.resolve()};ScreenOrientation.prototype.lock=function(o){CALLS.push(o);return Promise.reject(new Error('no'))}")
     V="getComputedStyle(document.querySelector('#rot')).display"
-    pg.goto(Path("out/pescara-crime.html").resolve().as_uri());pg.wait_for_timeout(500);pg.tap("#splash");pg.wait_for_function("window.__pc",timeout=60000);pg.wait_for_timeout(1500)
+    pg.goto(Path("out/pescara-crime.html").resolve().as_uri()+"#senzafilm");pg.wait_for_timeout(500);pg.tap("#splash");pg.wait_for_function("window.__pc",timeout=60000);pg.wait_for_timeout(1500)
     print("verticale: invito",pg.evaluate(V),pg.evaluate("CALLS"));pg.screenshot(path="out/rot1.png")
     pg.set_viewport_size({"width":915,"height":412});pg.wait_for_timeout(1500);print("orizzontale:",pg.evaluate(V))
     pg.tap("#bNew");pg.wait_for_timeout(2500);pg.tap("#card")

@@ -174,3 +174,12 @@ Se il muso resta contro uno spigolo, dopo mezzo secondo l'auto ci scivola attorn
 
 ### Casa
 Casa tua è a Zanni (36,33), due passi dal Bar Sport. Il giorno cambia solo dormendo lì: all'alba, se sei in giro, resti sveglio.
+
+### Fiume e ponti
+Il Pescara scorre incassato, quasi tre metri sotto la strada: muri di sponda in pietra, ponti con soletta e piloni, barche in basso accanto alla banchina. L'acqua all'altezza della strada vorrebbe dire alluvione.
+
+### Poste e banca
+Le Poste stanno su Corso Vittorio Emanuele, la Banca del Litorale (nome inventato) a due isolati. In città libera, di notte, si forza la porta: più resti dentro più la borsa si riempie, ma dopo qualche secondo suona l'allarme e le volanti aumentano. I soldi diventano tuoi solo quando nessuno ti cerca più. Niente guardie armate dentro: il rischio è il tempo.
+
+### Scena iniziale
+La sera della finale, poi un passo indietro di tre giorni: due col passamontagna escono dalle Poste, la Giulia scappa sul lungomare con la Pantera dietro, e la sera finisce nel canale. Poi Rancitelli, il Saraceno, e si gioca.

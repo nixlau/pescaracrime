@@ -39,6 +39,26 @@ HDX.safe('Pescara Crime: cantieri e segnali', () => {
   /* Questura: asta con il tricolore */
   const q = BUILD.find(b => b.id === 'questura');
   if (q) { const h = q.fl * FL, x = q.x0 + 0.5, z = q.z0 + 0.5; box('metal', x - 0.02, h, z - 0.02, x + 0.02, h + 1.4, z + 0.02, C('#777')); for (let k = 0; k < 3; k++) box('cloth', x + 0.03 + k * 0.17, h + 1.0, z - 0.005, x + 0.2 + k * 0.17, h + 1.35, z + 0.005, C(['#1f8a4c', '#f4f4f0', '#c8323a'][k])); }
+  /* le Poste e la banca: lesene di pietra, gradino, insegna sulla facciata, cassetta rossa */
+  const targa = (testo, sf, w, h, x, y, z, ry) => { const c = hd.canvas(1024, 128), g = c.getContext('2d'); g.fillStyle = sf; g.fillRect(0, 0, 1024, 128); g.fillStyle = '#f3ead2'; g.font = 'bold 74px Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(testo, 512, 68, 980);
+    const t = hd.texture(c, { repeat: false }), m = new THREE.MeshStandardMaterial({ map: t, roughness: 0.6, emissive: new THREE.Color(1, 1, 1), emissiveMap: t, emissiveIntensity: 0 }); hd.onTick(() => { m.emissiveIntensity = hd.night * 0.45; });
+    const o = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); o.position.set(x, y, z); o.rotation.y = ry; o.userData.hd = 1; scene.add(o); };
+  const pst = BUILD.find(b => b.id === 'poste'), bnc = BUILD.find(b => b.id === 'banca'), pietra = C('#e6dcc6'), scura = C('#8d8474');
+  if (pst) {
+    const x = pst.x0, z0 = pst.z0, z1 = pst.z1 + 1, h = pst.fl * FL, zp = POI.poste.z + 0.5;
+    for (let z = z0 + 0.14; z <= z1; z += (z1 - z0 - 0.28) / 6) box('trim', x - 0.12, 0, z - 0.11, x + 0.02, h * 0.86, z + 0.11, pietra);
+    box('trim', x - 0.16, h * 0.86, z0 - 0.04, x + 0.02, h * 0.95, z1 + 0.04, pietra); box('trim', x - 0.1, 0, z0, x + 0.01, 0.12, z1, scura);
+    box('trim', x - 0.06, 0, zp - 0.36, x + 0.02, 0.82, zp + 0.36, C('#3a2a1c')); box('trim', x - 0.14, 0.82, zp - 0.44, x + 0.02, 0.92, zp + 0.44, pietra); box('trim', x - 0.3, 0, zp - 0.46, x, 0.05, zp + 0.46, pietra);
+    targa('POSTE E TELEGRAFI', '#1d3557', 3.6, 0.42, x - 0.17, h * 0.905 - 0.42, (z0 + z1) / 2, -Math.PI / 2);
+    box('trim', x - 0.3, 0.16, zp + 0.95, x - 0.12, 0.52, zp + 1.17, C('#c8201e')); box('trim', x - 0.31, 0.42, zp + 0.99, x - 0.29, 0.45, zp + 1.13, C('#1a1a1a')); box('metal', x - 0.23, 0, zp + 1.04, x - 0.19, 0.16, zp + 1.08, C('#444'));
+  }
+  if (bnc) {
+    const z = bnc.z0, x0 = bnc.x0, x1 = bnc.x1 + 1, h = bnc.fl * FL, xp = POI.banca.x + 0.5, col = new THREE.CylinderGeometry(0.09, 0.11, 1, 12);
+    for (const d of [-1.5, -0.75, 0.75, 1.5]) hd.chunkGB('trim', xp + d, z).add(col, hd.mtx(xp + d, 0.62, z - 0.16, 0, 0, 0, 1, 1.24, 1), pietra);
+    box('trim', xp - 1.8, 1.24, z - 0.3, xp + 1.8, 1.4, z + 0.02, pietra); box('trim', xp - 1.8, 0, z - 0.32, xp + 1.8, 0.05, z, pietra);
+    box('trim', xp - 0.34, 0.05, z - 0.05, xp + 0.34, 0.9, z + 0.02, C('#5a4322')); for (const x of [x0 + 0.1, x1 - 0.1]) box('trim', x - 0.12, 0, z - 0.08, x + 0.12, h, z + 0.02, pietra);
+    targa('BANCA DEL LITORALE', '#214a36', 3.4, 0.36, xp, 1.62, z - 0.09, Math.PI);
+  }
   /* casello dell'autostrada A25 in fondo all'Asse Attrezzato */
   {
     const z0 = RZ1 + 2, x0 = 1.2, Hc = 1.5, cem = C('#b9b4aa'), verde = C('#1b7a46');
@@ -74,7 +94,7 @@ HDX.safe('Pescara Crime: cantieri e segnali', () => {
       if (q.v) box(kind, lo, y0, u0, hi, y1, u1, col); else box(kind, u0, y0, lo, u1, y1, hi, col);
     };
     for (const q of runs) {
-      seg(q, -0.07, 0.0, 0.0, 0.03, q.a, q.b, 'trim', fascia);              // testata dell'impalcato sull'acqua
+      seg(q, -0.07, 0.0, -0.17, 0.03, q.a, q.b, 'trim', fascia);            // testata dell'impalcato sull'acqua
       if (!q.r) {
         seg(q, 0.0, 0.075, 0.0, 0.16, q.a, q.b, 'trim', cls);               // parapetto in cemento
         seg(q, -0.01, 0.085, 0.16, 0.185, q.a, q.b, 'trim', cap);           // copertina
@@ -85,5 +105,45 @@ HDX.safe('Pescara Crime: cantieri e segnali', () => {
       }
     }
     hd.ponti = runs.length;
+    /* il fiume scorre sotto il piano della città (hd.LIVELLO): soletta e pile dei ponti, muri di banchina, battigia */
+    const LV = hd.LIVELLO, FD = LV - 0.55;
+    const inM = (x, z) => x >= 0 && z >= 0 && x < W && z < H, ty = (x, z) => G[Math.max(0, Math.min(H - 1, z))][Math.max(0, Math.min(W - 1, x))];
+    const wet = (x, z) => isW(ty(x, z)) || ty(x, z) === 'Q' || deck(x, z);
+    const pila = new THREE.CylinderGeometry(0.17, 0.2, 1, 10), cPila = C('#a59d8f'), cSol = C('#8b8579'), ferro = C('#59606a');
+    for (let z = 0; z < H; z++) for (let x = 0; x < W; x++) if (deck(x, z) && !deck(x - 1, z)) {
+      let b = x; while (deck(b + 1, z)) b++; b++;
+      const r = isRail(x, z);
+      box(r ? 'metal' : 'trim', x, r ? -0.2 : -0.17, z, b, -0.03, z + 1, r ? ferro : cSol);
+      // una pila ogni tre caselle, mai attaccata alla riva
+      if (z % 3 === 1 && [-1, 1].every(d => { for (let q = x; q < b; q++) if (!deck(q, z + d)) return false; return true; })) {
+        for (const px of [x + 0.3, b - 0.3]) hd.chunkGB('trim', px, z).add(pila, hd.mtx(px, (FD - 0.17) / 2, z + 0.5, 0, 0, 0, 1, -0.17 - FD, 1), cPila);
+        box('trim', x + 0.06, -0.3, z + 0.32, b - 0.06, -0.17, z + 0.68, cPila);
+      }
+    }
+    // muri: pietra chiara sopra, cemento bagnato e alghe al pelo dell'acqua
+    const muro = [[0.0, -0.09, C('#d2c8b6'), 0.05], [-0.09, LV + 0.2, C('#a79f90'), 0], [LV + 0.2, LV + 0.07, C('#77766a'), 0], [LV + 0.07, FD, C('#3f4a3c'), 0]];
+    const parete = (v, L, sd, a, b) => { for (const [y1, y0, col, sp] of muro) { const A = L, B = L + sd * (0.03 + sp), lo = Math.min(A, B), hi = Math.max(A, B); if (v) box('trim', lo, y0, a, hi, y1 + (sp ? 0.012 : 0), b, col); else box('trim', a, y0, lo, b, y1 + (sp ? 0.012 : 0), hi, col); } };
+    const fuori = 60; // oltre il bordo della mappa la riva continua dritta
+    for (let x = 0; x < W; x++) for (const sd of [-1, 1]) { let a = null; for (let z = 0; z <= H; z++) { const ok = z < H && inM(x + sd, z) && !wet(x, z) && ty(x, z) !== 'B' && wet(x + sd, z); if (ok && a === null) a = z; if ((!ok || z - a >= 12) && a !== null) { parete(true, sd > 0 ? x + 1 : x, sd, a === 0 ? -fuori : a, z === H ? H + fuori : z); a = ok ? z : null; } } }
+    for (let z = 0; z < H; z++) for (const sd of [-1, 1]) { let a = null; for (let x = 0; x <= W; x++) { const ok = x < W && inM(x, z + sd) && !wet(x, z) && ty(x, z) !== 'B' && wet(x, z + sd); if (ok && a === null) a = x; if ((!ok || x - a >= 12) && a !== null) { parete(false, sd > 0 ? z + 1 : z, sd, a === 0 ? -fuori : a, x); a = ok ? x : null; } } }
+    // pontili dei trabocchi: bordo di legno e pali
+    const legno = C('#6b4a2c'), palo = new THREE.CylinderGeometry(0.05, 0.05, 1.3, 6);
+    for (let z = 0; z < H; z++) for (let x = 0; x < W; x++) if (ty(x, z) === 'Q') { box('trim', x, -0.1, z, x + 1, -0.02, z + 1, legno); for (const [dx, dz] of [[0.08, 0.08], [0.92, 0.92], [0.92, 0.08], [0.08, 0.92]]) hd.chunkGB('trim', x, z).add(palo, hd.mtx(x + dx, -0.66, z + dz), legno); }
+    // spiaggia: la sabbia scende sotto il mare (stesso materiale del suolo, preso da una casella di sabbia vicina)
+    const PO = [], UV = [], CO = [], OF = [], PEN = 0.48, sab = (x, z) => ty(x, z) === 'B';
+    const dSab = (x, z) => { let m = 9; for (let j = Math.floor(z) - 3; j <= Math.floor(z) + 3; j++) for (let i = Math.floor(x) - 3; i <= Math.floor(x) + 3; i++) if (i < W && sab(i, j)) { const ex = Math.max(i - x, 0, x - i - 1), ez = Math.max(j - z, 0, z - j - 1); m = Math.min(m, Math.hypot(ex, ez)); } return m; };
+    for (let z = -40; z < H + 40; z++) for (let x = 0; x < W; x++) {
+      if (!isW(ty(x, z))) continue; let near = false, ox = 0, oz = 0;
+      for (let k = 1; k < 3 && !near; k++) for (const [dx, dz] of [[-k, 0], [0, -k], [0, k], [k, 0], [-k, -k], [-k, k], [k, k], [k, -k]]) if (x + dx < W && sab(x + dx, z + dz) && (k < 2 || 'SB'.includes(ty(x + dx / 2, z + dz / 2)))) { near = true; ox = dx; oz = dz; break; }
+      if (!near) continue; const zz = Math.max(0, Math.min(H - 1, z + oz)) - z; oz = zz;
+      const N = 2, p = (i, j) => { const px = x + i / N, pz = z + j / N, d = dSab(px, pz); return [px, d > 8 ? FD : -d * PEN, pz, d]; };
+      for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) for (const [u, v] of [[i, j], [i, j + 1], [i + 1, j + 1], [i, j], [i + 1, j + 1], [i + 1, j]]) { const q = p(u, v), c = 1 - 0.45 * Math.max(0, Math.min(1, (q[3] - 0.6) / 0.7)); PO.push(q[0], q[1], q[2]); UV.push((x + ox + 0.02 + 0.96 * (q[0] - x)) / W, 1 - (z + oz + 0.02 + 0.96 * (q[2] - z)) / H); CO.push(c, c * 0.98, c * 0.94); OF.push(ox, oz); }
+    }
+    if (PO.length) {
+      const g = new THREE.BufferGeometry(), at = (n, a, k) => g.setAttribute(n, new THREE.Float32BufferAttribute(a, k)); at('position', PO, 3); at('uv', UV, 2); at('color', CO, 3); at('aOff', OF, 2); g.computeVertexNormals();
+      const m = hd.dbgGround.mkGround(hd.cfg.detail && hd.gl2, false, true); m.vertexColors = true; m.side = THREE.DoubleSide;
+      hd.patch(m, sh => { sh.vertexShader = sh.vertexShader.replace('varying vec2 vHdXZ;', 'varying vec2 vHdXZ; attribute vec2 aOff;').replace('( modelMatrix * vec4( transformed, 1.0 ) ).xz;', '( modelMatrix * vec4( transformed, 1.0 ) ).xz; vHdXZ += aOff;'); }, 'hd-battigia');
+      const o = new THREE.Mesh(g, m); o.receiveShadow = true; o.userData.hd = 1; scene.add(o); hd.battigia = o;
+    }
   }
 });

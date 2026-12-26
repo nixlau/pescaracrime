@@ -8,7 +8,7 @@ with sync_playwright() as p:
     pg=ctx.new_page();errs=[]
     pg.on("pageerror",lambda e:errs.append(str(e)[:200]))
     pg.route("**/*",lambda r:r.abort() if not r.request.url.startswith("file:") else r.continue_())
-    pg.goto(Path("out/pescara-crime.html").resolve().as_uri());pg.wait_for_timeout(5000)
+    pg.goto(Path("out/pescara-crime.html").resolve().as_uri()+"#senzafilm");pg.wait_for_timeout(5000)
     pg.screenshot(path=OUT.replace('.png','_title.png'))
     pg.tap("#bNew");pg.wait_for_timeout(500)
     for i in range(40):

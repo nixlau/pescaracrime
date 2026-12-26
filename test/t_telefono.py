@@ -4,7 +4,7 @@ from playwright.sync_api import sync_playwright
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path="/usr/bin/google-chrome",args=["--use-gl=swiftshader","--enable-unsafe-swiftshader","--ignore-gpu-blocklist"])
     pg=b.new_context(viewport={"width":997,"height":448},has_touch=True,is_mobile=True).new_page();errs=[];pg.on("pageerror",lambda e:errs.append(str(e)))
-    pg.goto(Path("out/pescara-crime.html").resolve().as_uri());pg.tap("#splash");pg.wait_for_function("window.__pc",timeout=60000);pg.wait_for_timeout(2500);pg.screenshot(path="out/f0.png")
+    pg.goto(Path("out/pescara-crime.html").resolve().as_uri()+"#senzafilm");pg.tap("#splash");pg.wait_for_function("window.__pc",timeout=60000);pg.wait_for_timeout(2500);pg.screenshot(path="out/f0.png")
     pg.tap("#bNew");pg.wait_for_timeout(2500);pg.tap("#card");pg.wait_for_timeout(5000);pg.screenshot(path="out/f1.png")
     dlg=lambda:pg.evaluate("!document.querySelector('#dlg').hidden");shot=False
     for i in range(40):

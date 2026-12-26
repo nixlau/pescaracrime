@@ -7,7 +7,7 @@ with sync_playwright() as p:
     b=p.chromium.launch(executable_path="/usr/bin/google-chrome",args=["--use-gl=swiftshader","--enable-unsafe-swiftshader","--ignore-gpu-blocklist"])
     c=b.new_context(viewport={"width":vp[0],"height":vp[1]},has_touch=tc,is_mobile=tc);pg=c.new_page();errs=[];n=vp[0]
     pg.on("pageerror",lambda e:errs.append(str(e)))
-    t=time.time();pg.goto(Path("out/pescara-crime.html").resolve().as_uri());print("caricato",round(time.time()-t,2));pg.wait_for_timeout(500);pg.screenshot(path=f"out/s_{n}_1.png")
+    t=time.time();pg.goto(Path("out/pescara-crime.html").resolve().as_uri()+"#senzafilm");print("caricato",round(time.time()-t,2));pg.wait_for_timeout(500);pg.screenshot(path=f"out/s_{n}_1.png")
     t=time.time();pg.tap("#splash");pg.wait_for_function("window.__pc",timeout=60000);print("città pronta",round(time.time()-t,2),pg.evaluate(Q))
     pg.wait_for_timeout(3000);print("titolo",pg.evaluate(Q));pg.screenshot(path=f"out/s_{n}_2.png")
     pg.tap("#bMus");pg.wait_for_timeout(300);print("musica no",pg.evaluate(Q),pg.inner_text("#bMus"));pg.tap("#bMus");pg.wait_for_timeout(500);print("musica sì",pg.evaluate(Q))

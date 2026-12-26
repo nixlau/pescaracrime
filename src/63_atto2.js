@@ -14,7 +14,7 @@ async function rifai(testo,ph){if(M.failing)return;M.failing=true;S.ph='wait';bi
  S.hp=Math.max(S.hp,70);S.heat=0;placeOnFoot(...freeSpotNear(VT.x+.5,VT.z-.5));go(ph)}
 /* N1 · il Saraceno manda a cercare Gettone */
 STEPS.n1={setup(){const q=DOOR('bar_n');togli('sar');togli('get');M.talk=false;M.dopo=!!S.flags.n1;
-  if(!M.dopo){M.sar=spawnPed('gang',q.x+1.6,q.z+.5,{keep:true,look:{shirt:'#7c1d1d',pants:'#111',hair:'#1a1a1a'},wep:'pist',hostile:false});M.sar.guardX=M.sar.x;M.sar.guardZ=M.sar.z;objAt('bar_n','Parla con il Saraceno, davanti al Bar Sport')}
+  if(!M.dopo){M.sar=spawnPed('gang',q.x-.9,q.z+.5,{keep:true,look:{shirt:'#7c1d1d',pants:'#111',hair:'#1a1a1a'},wep:'pist',hostile:false});M.sar.guardX=M.sar.x;M.sar.guardZ=M.sar.z;objAt('bar_n','Parla con il Saraceno, davanti al Bar Sport')}
   if(!VEH.some(v=>v.mission))vicino('fiat131','#8a1c1c',PL.x,PL.z);M.get=gettone(VT.x+.5,VT.z+.4)},
  tick(){if(busy())return;if(!M.dopo){if(M.sar)setObj(OBJ.txt,M.sar.x,M.sar.z);if(M.talk||PL.car||!M.sar||!nearXZ(M.sar.x,M.sar.z,1.8))return;M.talk=true;(async()=>{
    await say(['Guarda chi c\'è. Due anni e ancora ti chiami '+S.nick+'.','Le macchine non rendono più. Adesso il Ponte lavora a Rancitelli, in Via Tavo. Sta tutto dentro un palazzo a ferro di cavallo.','C\'è un pacco da ritirare in fondo alla corte. In macchina non ci entri: hanno messo i paletti.','Chiedi di Tonino. Lo chiamano Gettone, fa il palo sotto l\'arco. Lui sa da dove si passa.'],'IL SARACENO');

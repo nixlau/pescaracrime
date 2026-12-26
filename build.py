@@ -33,23 +33,43 @@ PATCH = {
    "    s.arms[0].rotation.x = -sw * 0.9; s.arms[1].rotation.x = sw * 0.9;\n"
    "    if (s.aim > 0) { s.arms[1].rotation.x = 1.5; s.arms[1].rotation.z = 0.05; s.aim -= dt; } else if (s.gun.visible) { s.arms[1].rotation.x = 0.3 + sw * 0.3; s.arms[1].rotation.z = 0.08; }\n"),
  ],
- 'atto3/hd_30_palazzi.js': [
+ 'atto3/hd_30_palazzi.js': [   # uffici pubblici e banca: a pianterreno finestre con le grate, niente vetrine né balconi
+  ("if (seg < 0.55) row = f === 0 && street(ot) ? 6 : 7;", "if (b.id === 'poste' || b.id === 'banca' || b.id === 'questura' || b.id === 'ospedale') row = f === 0 ? 6 : 0;\n        if (seg < 0.55) row = f === 0 && street(ot) ? 6 : 7;"),
   ("hd.demZone = ACT === 3 ? { x0: -9, x1: 3.0, z0: 35.9, z1: 42.1 } : null;", "hd.demZone = null; // 1982: nessuna demolizione davanti alla stazione nuova"),
  ],
  'atto3/hd_31_suolo.js': [   # il fiume passa SOTTO i ponti (niente schiuma a "bordo piscina") ed esce dalla mappa a ovest
   ("for (let i = 0; i < W * H; i++) { const t = G[Math.floor(i / W)][i % W]; dist[i] = isWater(t) ? 99 : 0; }",
-   "const hdSotto = new Uint8Array(W * H); for (let z = 0; z < H; z++) for (let x = 0; x < W; x++) { const i = z * W + x, t = G[z][x]; if (isWater(t)) continue; const near = isWater(T(x - 1, z)) || isWater(T(x + 1, z)) || isWater(T(x - 2, z)) || isWater(T(x + 2, z)) || isWater(T(x, z - 1)) || isWater(T(x, z + 1)); if (near && (BRIDGES.has(i) || t === 'T' || t === 'X')) hdSotto[i] = 1; }\n  hd.sottoPonte = hdSotto;\n  for (let i = 0; i < W * H; i++) { const t = G[Math.floor(i / W)][i % W]; dist[i] = isWater(t) || hdSotto[i] ? 99 : 0; }"),
+   "hd.LIVELLO = -0.75; const hdSotto = new Uint8Array(W * H); for (let z = 0; z < H; z++) for (let x = 0; x < W; x++) { const i = z * W + x, t = G[z][x]; if (isWater(t)) continue; const near = isWater(T(x - 1, z)) || isWater(T(x + 1, z)) || isWater(T(x - 2, z)) || isWater(T(x + 2, z)) || isWater(T(x, z - 1)) || isWater(T(x, z + 1)); if (near && (BRIDGES.has(i) || t === 'T' || t === 'X')) hdSotto[i] = 1; }\n  hd.sottoPonte = hdSotto;\n  for (let i = 0; i < W * H; i++) { const t = G[Math.floor(i / W)][i % W]; dist[i] = isWater(t) || hdSotto[i] ? 99 : 0; }"),
   ("wat[i] = isWater(t) ? 1 : 0; riv[i] = t === 'V' ? 1 : 0;", "wat[i] = isWater(t) || hdSotto[i] ? 1 : 0; riv[i] = t === 'V' || hdSotto[i] ? 1 : 0;"),
-  ("if ( hdT.g < 0.5 || vHdXZ.x < 0.0 ) discard;", "if ( hdT.g < 0.5 ) discard;"),
+  # l'acqua sta 0,75 (quasi tre metri) sotto la strada: il suolo è bucato dove c'è acqua, muri e piloni li fa src/08_world_extra.js
+  ("if ( hdT.g < 0.5 || vHdXZ.x < 0.0 ) discard;", ""),
+  ("float hdS = max( hdD - 0.5, 0.0 );", "float hdSab = hdSabB * ( 1.0 - hdRiver ); float hdS = max( hdD - mix( 0.5, 1.55, hdSab ), 0.0 );"),
+  # la battigia c'è solo dove c'è la spiaggia: contro i muri del porto l'acqua resta scura, con poca schiuma
+  ("float hdRiver = 0.0, hdD = 0.0;", "float hdRiver = 0.0, hdD = 0.0, hdSabB = 0.0;"),
+  ("hdD = hdDT.r * 12.0;\n", "hdD = hdDT.r * 12.0; hdSabB = smoothstep( 0.1, 0.7, hdDT.b );\n"),
+  ("smoothstep( 1.8, 0.0, hdS ) * ( 1.0 - hdRiver );", "smoothstep( 1.8, 0.0, hdS ) * hdSab;"),
+  ("mix( 1.0, 0.35, hdRiver );", "mix( 0.35, 1.0, hdSab );"),
+  ("dd[i * 4 + 2] = v; dd[i * 4 + 3] = 255; }", "let sb = 0; const X = i % W, Z = (i / W) | 0; for (let j = -1; j <= 1 && !sb; j++) for (let k = -5; k <= 2; k++) if (T(X + k, Z + j) === 'B') { sb = 1; break; } dd[i * 4 + 2] = sb * 255; dd[i * 4 + 3] = 255; }"),
+  (".replace('#include <map_fragment>', `#include <map_fragment>\n        vec4 hdDet = vec4( 0.5, 0.5, 0.5, 0.9 );",
+   ".replace('#include <map_fragment>', `#include <map_fragment>\n        if ( texture2D( tType, ( floor( vHdXZ ) + 0.5 ) / uMap ).g > 0.5 ) discard;\n        vec4 hdDet = vec4( 0.5, 0.5, 0.5, 0.9 );"),
+  ("outer.material = new THREE.MeshStandardMaterial({ map: t, roughness: 0.95 }); outer.receiveShadow = true;",
+   """outer.material = new THREE.MeshStandardMaterial({ map: t, roughness: 0.95 }); outer.receiveShadow = true;
+    hd.patch(outer.material, sh => { sh.uniforms.tType = GU.tType; sh.uniforms.uMap = GU.uMap;
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\\nvarying vec2 vHdXZ;').replace('#include <begin_vertex>', '#include <begin_vertex>\\nvHdXZ = ( modelMatrix * vec4( transformed, 1.0 ) ).xz;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\\nvarying vec2 vHdXZ; uniform sampler2D tType; uniform vec2 uMap;')
+        .replace('#include <map_fragment>', `#include <map_fragment>
+          if ( vHdXZ.x >= uMap.x || ( vHdXZ.x > 0.0 && vHdXZ.y > 0.0 && vHdXZ.y < uMap.y ) || texture2D( tType, ( floor( clamp( vHdXZ, vec2( 0.0 ), uMap - 1.0 ) ) + 0.5 ) / uMap ).g > 0.5 ) discard;`);
+    }, 'hd-outer');"""),
   ("const wgeo = new THREE.PlaneGeometry(W + 220, H + 300);", "const wgeo = new THREE.PlaneGeometry(W + 280, H + 300);"),
-  ("water.position.set((W + 220) / 2 - 20 + 0.0, 0.014, H / 2);", "water.position.set((W + 280) / 2 - 80 + 0.0, 0.014, H / 2);"),
+  ("water.position.set((W + 220) / 2 - 20 + 0.0, 0.014, H / 2);", "water.position.set((W + 280) / 2 - 80 + 0.0, hd.LIVELLO, H / 2); water.renderOrder = 1;"),
  ],
  'atto3/hd_33_luci.js': [   # lampade al sodio, più arancioni: è il look "poliziottesco adriatico"
   ("emissive: hd.col('#ffd08a')", "emissive: hd.col('#ffb050')"),
   ("gr.addColorStop(0, 'rgba(255,214,150,1)'); gr.addColorStop(0.25, 'rgba(255,190,120,0.55)'); gr.addColorStop(0.6, 'rgba(255,170,100,0.16)'); gr.addColorStop(1, 'rgba(255,160,90,0)');",
    "gr.addColorStop(0, 'rgba(255,196,118,1)'); gr.addColorStop(0.25, 'rgba(255,168,84,0.55)'); gr.addColorStop(0.6, 'rgba(255,146,64,0.16)'); gr.addColorStop(1, 'rgba(255,132,52,0)');"),
  ],
- 'atto3/hd_37_anni80.js': [   # Asse Attrezzato: la sopraelevata resta in quota ed esce dal bordo ovest della mappa, verso Chieti e i piloni stanno di lato alla strada
+ 'atto3/hd_37_anni80.js': [
+  ("m.position.set(x, 0.0, z); m.rotation.y = -a;", "m.position.set(x, hd.LIVELLO - 0.03, z); m.rotation.y = -a;"), ("y0: 0.0 });", "y0: hd.LIVELLO - 0.03 });"),   # Asse Attrezzato: la sopraelevata resta in quota ed esce dal bordo ovest della mappa, verso Chieti e i piloni stanno di lato alla strada
   ("""      if (!free(x - 0.3, z - 0.3) || !free(x + 0.3, z + 0.3) || !free(x - 0.3, z + 0.3) || !free(x + 0.3, z - 0.3)) { if (i + 1 < pts.length && free(pts[i + 1][0], pts[i + 1][1])) { i -= 4; } continue; } // il pilone non sta mai in strada: provo la posizione dopo
       const [nx, nz] = side(i), ang = Math.atan2(nx, nz) + Math.PI / 2;
       g(x, z).add(pil, hd.mtx(x, (y - 0.3) / 2, z, 0, ang, 0, 1, y - 0.3, 1), CONC2);
@@ -63,7 +83,18 @@ PATCH = {
       g(px, pz).add(pil, hd.mtx(px, (y - 0.3) / 2, pz, 0, ang, 0, 1, y - 0.3, 1), CONC2);
       g(x, z).add(cap, hd.mtx(x + nx * cc, y - 0.3, z + nz * cc, 0, ang, 0, (a1 - a0) / (2 * WD + 0.2), 1, 1), CONC); // pulvino di traverso, fino al pilone"""),
  ],
+ 'atto3/hd_10_core.js': [   # telefoni: gli stessi tre livelli, ma tagliati sulla scheda grafica di un telefono
+  ("  const H = {\n    D, PRESETS,", "  if (D.touch && matchMedia('(pointer:coarse)').matches) {\n    Object.assign(PRESETS.ultra, { px: 1.9e6, shadow: 2048, msaa: 2, lamps: 3, tilt: 0 });\n    Object.assign(PRESETS.alta, { px: 1.25e6, shadow: 1536, msaa: 2, lamps: 1, grain: 0 });\n    Object.assign(PRESETS.media, { px: 0.85e6, shadow: 1024 });\n  }\n  const H = {\n    D, PRESETS,"),
+  ("renderer.shadowMap.type = THREE.PCFSoftShadowMap;", "renderer.shadowMap.type = D.touch && matchMedia('(pointer:coarse)').matches ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;"),
+ ],
  'atto3/hd_40_resa.js': [
+  # sul telefono la risoluzione automatica punta a 50 fotogrammi, non a 30, e non risale oltre il punto che ha già fatto faticare
+  ("if (fps < 30 && hd.resScale > 0.56) setScale(Math.max(0.55, hd.resScale * (fps < 20 ? 0.8 : 0.88)));", "const tel = hd.D.touch, giu = tel ? 47 : 30;\n    if (fps < giu && hd.resScale > 0.56) { hd.tetto = hd.resScale * 0.97; hd.bene = 0; setScale(Math.max(0.55, hd.resScale * (fps < giu * 0.67 ? 0.8 : 0.9))); }"),
+  ("else if (fps > 52 && hd.resScale < 1) setScale(Math.min(1, hd.resScale * 1.1));", "else if (fps > (tel ? 57 : 52) && hd.resScale < 1 && (!tel || (hd.bene = (hd.bene || 0) + 1) >= 4)) { const k = Math.min(tel ? hd.tetto || 1 : 1, hd.resScale * 1.1); if (k > hd.resScale * 1.02) setScale(k); hd.bene = 0; }"),
+  ("hd.q = q; Object.assign(cfg, hd.PRESETS[q]); hd.resScale = 1;", "hd.q = q; Object.assign(cfg, hd.PRESETS[q]); hd.resScale = 1; hd.tetto = 1; hd.bene = 0; pool.forEach((l, i) => { l.visible = i < cfg.lamps; });"),
+
+  # scena iniziale: con la telecamera libera niente sagoma azzurra dietro i palazzi
+  ("if (!S || CINE) { silMat.opacity = 0; return; }", "if (!S || CINE || hd.dbgCam) { silMat.opacity = 0; silMat.visible = false; silA = 0; return; }"),
   ("const l = new THREE.PointLight(0xffc88a, 0, 5.5, 2);", "const l = new THREE.PointLight(0xffb060, 0, 5.5, 2);"),
   ("hd.exposure = 0.9 + night * 0.35;", "hd.exposure = 0.92 + night * 0.45;"),
   ("const g = S.inCar ? myCar : dino; addSil(g);", "const g = S.inCar ? myCar : dino; if (!g) { silMat.opacity = 0; return; } addSil(g);"),
@@ -85,7 +116,7 @@ WORLD = ['src/05_world_head.js', 'atto3/base_build.js', 'src/06_world_three.js',
          'atto3/hd_30_palazzi.js', 'atto3/hd_31_suolo.js', 'atto3/hd_32_natura.js', 'atto3/hd_33_luci.js', 'atto3/hd_34_luoghi.js',
          'atto3/hd_36_pescara.js', 'atto3/hd_37_anni80.js', 'src/08_world_extra.js', 'src/09_world_render.js', 'atto3/hd_40_resa.js', 'src/09z_world_tail.js']
 GAME = ['src/00_core.js', 'src/01_audio.js', 'src/02_tracce.js'] + WORLD + ['src/10_bridge.js', 'src/20_cars.js', 'src/30_people.js', 'src/40_world.js', 'src/45_traffico.js', 'src/46_treno.js',
-         'src/50_combat.js', 'src/55_fuga.js', 'src/65_insegne.js', 'src/60_missions.js', 'src/62_baretto.js', 'src/63_atto2.js', 'src/70_ui.js', 'src/72_tocco.js', 'src/75_freghete.js']
+         'src/50_combat.js', 'src/55_fuga.js', 'src/65_insegne.js', 'src/60_missions.js', 'src/62_baretto.js', 'src/63_atto2.js', 'src/64_rapine.js', 'src/70_ui.js', 'src/72_tocco.js', 'src/74_intro.js', 'src/75_freghete.js']
 if len(sys.argv) > 1 and sys.argv[1] == '--world': GAME = ['src/00_core.js'] + WORLD + ['src/zz_preview.js']
 
 fonts = []
