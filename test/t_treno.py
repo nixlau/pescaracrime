@@ -1,0 +1,13 @@
+"""Il treno passa, le sbarre si chiudono, il traffico si ferma e nessuna auto resta sui binari; niente ingorghi in vista."""
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+with sync_playwright() as p:
+    b=p.chromium.launch(executable_path="/usr/bin/google-chrome",args=["--use-gl=swiftshader","--enable-unsafe-swiftshader","--ignore-gpu-blocklist"])
+    pg=b.new_page(viewport={"width":1100,"height":620});e=[];pg.on("pageerror",lambda x:e.append(str(x)[:300]))
+    pg.goto(Path("out/pescara-crime.html").resolve().as_uri());pg.click("#splash");pg.wait_for_function("window.__pc",timeout=60000);pg.wait_for_timeout(1500);pg.click("#bNew");pg.wait_for_timeout(2500);pg.click("#card")
+    for i in range(50):
+        if pg.evaluate("__pc.S&&__pc.S.ph")=='m1':break
+        pg.keyboard.press("Enter");pg.wait_for_timeout(120)
+    print(pg.evaluate("""(()=>{const P=__pc;for(const k in P.M)delete P.M[k];P.go('libero');const C=P.WORLD.CROSS,o={passaggi:C.length,treni:0,investite:0,chiusure:0};let was=false,wc=false;const wr=()=>P.VEH.filter(v=>v.kind==='wreck').length;P.PL.car=null;for(const c of [C[1],C[(C.length/2)|0],C[C.length-2]]){const s=P.freeSpot(P.TRENO.RX+5,c[0]-1.5);P.PL.x=s[0];P.PL.z=s[1];let w0=wr();for(let i=0;i<2400;i++){P.S.hp=100;P.S.heat=0;P.S.clock=18*60;P.S.ph='libero';P.step(1,.05);if(P.TRENO.on&&!was)o.treni++;was=P.TRENO.on;const k=P.TRENO.chiuso(c[0]);if(k&&!wc)o.chiusure++;wc=k;const w=wr();if(w>w0)o.investite+=w-w0;w0=w}}return JSON.stringify(o)})()"""))
+    print(pg.evaluate("""(()=>{const P=__pc,out=[];for(const[x,z]of [[63.5,107],[66,101],[94.5,98.5],[79.5,86.5],[109,85.5],[84,109.5],[45,110],[30,160.5],[54.5,176]]){P.PL.car=null;const s=P.freeSpot(x,z);P.PL.x=s[0];P.PL.z=s[1];const T=new Map();let mx=0,w='';for(let i=0;i<1600;i++){P.S.hp=100;P.S.heat=0;P.S.clock=18*60;P.S.ph='libero';P.step(1,.05);for(const v of P.VEH)if(v.kind==='traffic'){const near=Math.hypot(v.x-P.PL.x,v.z-P.PL.z)<16;const t=near&&v.spd<.15?(T.get(v)||0)+.05:0;T.set(v,t);if(t>mx&&v.dbg!==P.PL){mx=t;w=v.id+' '+v.x.toFixed(1)+','+v.z.toFixed(1)+(v.dbg?' per '+(v.dbg===P.PL||v.dbg===P.PL.car?'GIOCATORE':v.dbg.kind||'persona'):'')+(P.TRENO.on?' treno':'')}}}out.push([P.quartiere(s[0],s[1]),+mx.toFixed(1),w])}return JSON.stringify(out)})()"""))
+    pg.evaluate("""(()=>{const P=__pc,C=P.WORLD.CROSS,c=C.find(q=>q[0]>=105&&q[0]<=109)||C[2];const s=P.freeSpot(P.TRENO.RX+4,c[0]-1.5);P.PL.x=s[0];P.PL.z=s[1];P.S.clock=20*60+10;P.S.ph='libero';for(let i=0;i<4000;i++){P.S.hp=100;P.S.heat=0;P.S.clock=20*60+10;P.step(1);if(P.TRENO.on){const[a,b]=P.TRENO.span();if(a<c[0]-4&&b>c[0]+6)break}}})()""");pg.wait_for_timeout(900);pg.screenshot(path="out/treno.png");print(e);b.close()

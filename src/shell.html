@@ -12,6 +12,7 @@
 html,body{margin:0;height:100%;overflow:hidden;background:#07090f;color:#fbf6e9;font-family:'Pixelify Sans',monospace;font-variant-ligatures:none;user-select:none;-webkit-user-select:none;touch-action:none}
 #gl{position:fixed;inset:0}#gl canvas{display:block;width:100%;height:100%}
 #vig{position:fixed;inset:0;pointer-events:none;z-index:5;background:radial-gradient(circle at center,transparent 55%,rgba(5,7,12,.6) 100%)}
+body.touch #hint{pointer-events:auto}
 #hurt{position:fixed;inset:0;pointer-events:none;z-index:6;opacity:0;background:radial-gradient(circle at center,transparent 40%,rgba(200,10,20,.7) 100%)}
 .hud{position:fixed;z-index:10;pointer-events:none;text-shadow:0 2px 0 #000,0 0 6px #000}
 #tl{left:calc(env(safe-area-inset-left) + 12px);top:calc(env(safe-area-inset-top) + 10px);font-size:16px;line-height:1.3}
@@ -21,14 +22,14 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07090f;color:#fbf6e9;
 #obj b{color:#ffd166}
 #side{right:calc(env(safe-area-inset-right) + 12px);top:calc(env(safe-area-inset-top) + 66px);display:flex;flex-direction:column;align-items:flex-end;gap:5px;font-size:13px}
 .row{display:flex;align-items:center;gap:6px}.bar{display:inline-block;width:72px;height:8px;border:2px solid #fff;background:#0009}.bar i{display:block;height:100%}
-#sirens{display:flex;gap:6px}.sir{width:14px;height:18px;border-radius:7px 7px 3px 3px;background:#23262f;border:2px solid #0b0c10;box-shadow:inset 0 -3px 0 #0007}
+#sirens{display:flex;gap:7px;padding:5px 7px;background:#0a0d16c9;border-radius:9px}.sir{width:27px;height:27px;border-radius:14px 14px 4px 4px;background:#39404f;border:2px solid #7d879b;box-shadow:inset 0 -3px 0 #0007}
 .sir.r{background:#ff2d55;box-shadow:0 0 12px #ff2d55,0 0 4px #fff}.sir.b{background:#29b6f6;box-shadow:0 0 12px #29b6f6,0 0 4px #fff}
-#wlab{font-weight:700;font-size:11px;letter-spacing:.8px;color:#ffd166;background:#0c0e16e0;border:1px solid #ff2d55;padding:2px 6px;border-radius:3px}
+#wlab{font-weight:700;font-size:16px;letter-spacing:.8px;color:#ffd166;background:#0c0e16e0;border:1px solid #ff2d55;padding:2px 6px;border-radius:3px}
 .pill{border-radius:6px;padding:3px 8px;font-size:12px}#wep{background:#14112be0;border:2px solid #ff4f8b;color:#ffd166}#veh{background:#0d1b2ae0;border:2px solid #4cc9f0;color:#e0fbfc}#evt{background:#0b3d1ee0;border:2px solid #ffd166}
 #radio{left:calc(env(safe-area-inset-left) + 12px);bottom:calc(env(safe-area-inset-bottom) + 150px);max-width:min(440px,46vw);background:#0d111acc;border-left:4px solid #ff4f8b;padding:6px 10px;font-size:13px}
 #hint{left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 28px);background:#0d111ae0;border-radius:8px;padding:6px 12px;font-size:14px;white-space:nowrap}
 #keys{left:calc(env(safe-area-inset-left) + 12px);bottom:calc(env(safe-area-inset-bottom) + 8px);font-size:12px;opacity:.85}#keys b{color:#ffd166}
-#big{left:50%;top:32%;transform:translate(-50%,-50%);font:clamp(26px,6vw,64px) Bungee,sans-serif;color:#ffd166;text-shadow:0 5px 0 #ce2b37,0 10px 0 #000;white-space:nowrap;opacity:0;transition:opacity .25s}
+#big{left:50%;top:38%;transform:translate(-50%,-50%);font:clamp(26px,6vw,64px) Bungee,sans-serif;color:#ffd166;text-shadow:0 5px 0 #ce2b37,0 10px 0 #000;white-space:nowrap;opacity:0;transition:opacity .25s}
 #toasts{left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 86px);display:flex;flex-direction:column;align-items:center;gap:6px}
 .toast{background:#0d111aee;border:2px solid #ffd166;border-radius:8px;padding:5px 12px;font-size:14px;max-width:80vw;text-align:center;animation:tin .2s}
 @keyframes tin{from{transform:translateY(-8px);opacity:0}to{transform:none;opacity:1}}
@@ -41,6 +42,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07090f;color:#fbf6e9;
 #title,#end{position:fixed;inset:0;z-index:60;display:grid;place-items:center;text-align:center;padding:18px;background:radial-gradient(ellipse at 50% 30%,#1a2335b0 0%,#07090fe6 75%)}
 #title h1,#end h1{font:clamp(40px,9vw,104px) Bungee,sans-serif;margin:0;color:#ffd166;text-shadow:0 6px 0 #ce2b37,0 12px 0 #000;letter-spacing:2px}
 #title h2{font:clamp(16px,3vw,26px) Bungee,sans-serif;margin:8px 0 4px;color:#29b6f6}#title p{margin:6px auto;max-width:640px;opacity:.9}
+.cod input{font:16px Roboto,system-ui,sans-serif;width:150px;padding:7px 10px;border-radius:8px;border:2px solid #3a4760;background:#0a0f1acc;color:#fff;text-align:center;user-select:text;-webkit-user-select:text}.cod button{font:15px Bungee,sans-serif;margin-left:6px;padding:7px 12px;border-radius:8px;border:2px solid #3a4760;background:#1b2740;color:#ffd166;cursor:pointer}
+#prove{position:fixed;inset:0;z-index:66;background:#07090ff2;display:flex;flex-direction:column;align-items:center;padding:14px;gap:8px}#prove[hidden]{display:none}#prove h3{font:22px Bungee,sans-serif;color:#ffd166;margin:0}#prove .L{flex:1;min-height:0;overflow:auto;width:min(860px,94vw);display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;align-content:start}#prove .it{background:#121a2b;border:2px solid #2c3a57;border-radius:10px;padding:10px 12px;cursor:pointer}#prove .it.sel{border-color:#ffd166;background:#1f2a44}#prove .it b{display:block;color:#5fd4ff;font:15px Bungee,sans-serif}#prove .it span{font-size:14px;opacity:.85}
 .btn{font:18px Bungee,sans-serif;padding:12px 22px;margin:8px;border-radius:12px;border:3px solid #1d1b26;background:#ffd166;color:#1d1b26;cursor:pointer;box-shadow:0 5px 0 #000a}.btn.alt{background:#4cc9f0}
 #title .small{font-size:13px;opacity:.7;max-width:620px;margin:14px auto 0}
 #end ul{list-style:none;padding:0;margin:14px auto;max-width:560px;text-align:left;line-height:1.8}#end b{color:#ffd166}
@@ -74,7 +77,7 @@ body.touch #obj{font-size:18px;line-height:1.2;max-width:52vw;padding:7px 14px}b
 body.touch #dlg{font-size:23px;line-height:1.3;width:min(860px,92vw);bottom:calc(env(safe-area-inset-bottom) + 14px);padding:14px 20px}body.touch #dlg .who{font-size:17px}body.touch #dlg .more{font-size:18px}
 body.touch #dlg .ch{display:grid;grid-template-columns:1fr 1fr;gap:10px}body.touch #dlg .ch button{font-size:20px;padding:11px 14px}
 body.touch.talk .tc,body.touch.talk #mini,body.touch.talk #toasts,body.touch.talk #big,body.touch.talk #tgt{display:none!important}
-body.touch #money{font-size:19px}body.touch #tr{font-size:17px}body.touch #wlab{font-size:14px}body.touch .pill{font-size:15px}body.touch .sir{width:18px;height:22px}body.touch .bar{width:74px;height:11px}
+body.touch #money{font-size:19px}body.touch #tr{font-size:17px}body.touch #wlab{font-size:15px}body.touch .pill{font-size:15px}body.touch .sir{width:23px;height:23px}body.touch .bar{width:74px;height:11px}
 body.touch #tgtD{font-size:15px}
 /* sul telefono il carattere a pixel confonde le cifre: i testi da leggere usano quello di sistema */
 body.touch #dlg,body.touch #dlg .ch button,body.touch .toast,body.touch #obj,body.touch #hint,body.touch .pill,body.touch .row,body.touch #nick,body.touch #title p{font-family:Roboto,'Segoe UI',system-ui,sans-serif;font-weight:600}body.touch #dlg .who{font-family:Bungee,sans-serif;font-weight:400}
@@ -136,8 +139,10 @@ body:not(.ingame) #mini,body:not(.ingame) #street{display:none}
  <p>Pescara, domenica 11 luglio 1982. Stasera c'è la finale dei Mondiali.<br>Tutta la città è davanti alla televisione. Quasi tutta.</p>
  <div><button class="btn" id="bNew">NUOVA PARTITA</button><button class="btn alt" id="bCont" hidden>CONTINUA</button><button class="btn" id="bMus"></button></div>
  <p class="small" id="help"></p>
+ <p class="cod"><input id="codice" placeholder="codice segreto" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="12"><button id="codOk">OK</button></p>
  <p class="small">Nomi, personaggi, bande e colpi sono inventati. La finale del 1982 e Pescara no.</p>
 </div></div>
+<div id="prove" hidden><h3>FREGHETE! · DOVE VUOI ANDARE?</h3><div class="L"></div><button class="btn x">INDIETRO</button></div>
 <div id="end" hidden></div>
 <div id="card" class="out" hidden><div><h1></h1><h2></h2><p></p><div class="lamps"><i></i><i></i><i></i><i></i><i></i></div></div></div>
 <div id="rot"><div><svg width="90" height="90" viewBox="0 0 90 90"><rect x="26" y="6" width="38" height="78" rx="7" fill="#141a28" stroke="#4cc9f0" stroke-width="4"/><circle cx="45" cy="75" r="3" fill="#4cc9f0"/></svg><b>GIRA IL TELEFONO</b><p>Pescara Crime si gioca in orizzontale. Se lo schermo non gira, tocca qui o attiva la rotazione automatica.</p></div></div>
@@ -156,7 +161,8 @@ const JUKE=(()=>{const ORD=['notte','napoli','remix'],url={},a=new Audio();a.pre
  document.addEventListener('visibilitychange',()=>J.refresh());return J})();
 /* telefono: schermo intero e orizzontale. Va chiesto dentro un tocco; dove il browser non lo permette resta l'invito a girarlo */
 const COARSE=matchMedia('(pointer:coarse)').matches;
-async function LANDSCAPE(){if(!COARSE)return;const d=document.documentElement;try{if(!document.fullscreenElement&&d.requestFullscreen)await d.requestFullscreen({navigationUI:'hide'})}catch(_){}
+async function LANDSCAPE(){if(!COARSE||window.Capacitor)return; // nell'app Android ci pensa già il sistema
+ const d=document.documentElement;try{if(!document.fullscreenElement&&d.requestFullscreen)await d.requestFullscreen({navigationUI:'hide'})}catch(_){}
  try{await screen.orientation.lock('landscape')}catch(_){}}
 document.getElementById('rot').addEventListener('click',LANDSCAPE);
 function BOOT(){

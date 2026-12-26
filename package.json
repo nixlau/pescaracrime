@@ -1,0 +1,67 @@
+{
+  "name": "pescara-crime",
+  "productName": "Pescara Crime",
+  "version": "0.1.0",
+  "description": "Pescara Crime. Atto I: Italia Campione. Pescara, 11 luglio 1982.",
+  "author": "Nicola",
+  "main": "main.js",
+  "scripts": {
+    "prepara": "node -e \"const f=require('fs');f.mkdirSync('app',{recursive:true});f.copyFileSync('index.html','app/index.html')\"",
+    "start": "npm run prepara && electron .",
+    "dist:win": "npm run prepara && electron-builder --win nsis portable --publish never"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/cli": "^6.2.0",
+    "@capacitor/core": "^6.2.0",
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8",
+    "resedit": "^2.0.3"
+  },
+  "build": {
+    "appId": "it.nicola.pescaracrime",
+    "productName": "Pescara Crime",
+    "copyright": "© 2026 Nicola",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "app/**/*",
+      "build/icon.png"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Pescara Crime",
+      "artifactName": "PescaraCrime-Setup-${version}.exe",
+      "installerLanguages": [
+        "it_IT"
+      ],
+      "language": "1040",
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": false
+    },
+    "portable": {
+      "artifactName": "PescaraCrime-Portable-${version}.exe"
+    },
+    "afterPack": "./build/afterPack.js",
+    "publish": null
+  }
+}

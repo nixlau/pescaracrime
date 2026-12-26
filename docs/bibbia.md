@@ -147,3 +147,9 @@ Se sei a piedi la volante inchioda, scendono in due, corrono (più piano di te s
 
 ### Asse Attrezzato
 Sopraelevata del 1978, quindi nel 1982 c'è. Dalla rampa segue la riva sud in quota ed esce dal bordo ovest della mappa, verso Chieti. È disegnata in arancione sulle mappe.
+
+### Dopo la fuga
+Si rientra dal confine sud-ovest (Rancitelli), non dalla rampa. Sulla Tiburtina quelli di San Donato hanno messo due auto di traverso: si sfonda, si spara o si gira al largo. Se ne restano in piedi più di uno, due ti aspettano al porto.
+
+### Il treno
+Passa sulla linea a raso ogni 30-60 secondi, nei due sensi. Sbarre, campanella, traffico fermo. Chi sta sui binari non ne esce bene.

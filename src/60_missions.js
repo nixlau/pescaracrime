@@ -16,7 +16,7 @@ const MATCH=[
  {t:21*60+36,big:"81' · GOL DI ALTOBELLI!",txt:"Italia 3 – Germania Ovest 0. Pertini in tribuna è in piedi.",radio:"81' · ALTOBELLI! Italia 3-0",goal:1},
  {t:21*60+38,big:"83' · BREITNER, 3-1",txt:"Breitner accorcia per la Germania Ovest. Italia 3 – 1.",radio:"83' · Breitner: Italia 3-1"},
  {t:21*60+47,big:"CAMPIONI DEL MONDO!",txt:"Fischio finale: Italia campione del mondo! Pescara si riversa in strada: caroselli, clacson, bandiere.",radio:"Campioni del mondo! Campioni del mondo! Campioni del mondo!",final:1}];
-const matchOn=()=>S&&S.clock>=20*60&&S.clock<21*60+47;
+const matchOn=()=>S&&!S.day&&S.atto!==2&&S.clock>=20*60&&S.clock<21*60+47;
 const STEPS={};// fasi: setup e tick
 const go=(ph,silent)=>{if(ph==='m2'||ph==='m2b'||ph==='m2fuga')snap(ph);S.ph=ph;const st=STEPS[ph];if(st&&st.setup)st.setup(silent);save()};
 function findFree(x,z,r){for(let t=0;t<80;t++){const a=Math.random()*6.283,d=Math.random()*r,tx=Math.floor(x+Math.cos(a)*d),tz=Math.floor(z+Math.sin(a)*d);if(walkable(tx,tz)&&!TREES.has(tz*W+tx)&&!vehAt(tx+.5,tz+.5,0.3)&&T(tx,tz)!=='R')return[tx+.5,tz+.5]}return freeSpotNear(x,z)}
@@ -83,26 +83,33 @@ STEPS.m2d={setup(){const a=M.alf;setObj('Carica la cassaforte nel bagagliaio del
 const caroselliTxt=()=>'Fatti largo tra i caroselli fino alla rampa dell\'Asse Attrezzato · '+(isTouch?'CLACSON':'H')+' per farti aprire';
 STEPS.m2fuga={setup(){objAt('asse','Raggiungi la rampa dell\'Asse Attrezzato');M.inF=false;
   // mentre carichi la cassaforte finisce la partita: un attimo dopo la città è in strada
-  if(S.clock>=21*60+47)S.festa=true;if(!S.festa){S.clock=21*60+45.8;toast('Ma che ore sono? In casa Volante il tempo è volato: la finale sta finendo.')}for(let i=0;i<(isTouch?7:12);i++){const v=spawnTraffic(false);if(v&&S.festa)addFlag(v.g)}},
+  if(S.clock>=21*60+47)S.festa=true;if(!S.festa){S.clock=21*60+45.8;toast('Ma che ore sono? In casa Volante il tempo è volato: la finale sta finendo.')}for(let i=VEH.filter(v=>v.kind==='traffic').length;i<(isTouch?16:26);i++){const v=spawnTraffic(false);if(v&&S.festa)addFlag(v.g)}},
  tick(){const a=M.alf;if(M.inF)return;if(!a||a.kind==='wreck')return fail('L\'Alfetta e la cassaforte sono andate.','m2');
   if(PL.car!==a){setObj('Torna sull\'Alfetta: dentro c\'è la cassaforte',a.x,a.z);return}
   objAt('asse',S.festa?caroselliTxt():'Raggiungi la rampa dell\'Asse Attrezzato');if(!nearPlace('asse',4.5))return;M.inF=true;corriFuga(a)}};
 async function corriFuga(a){_setMusic(null);let n=0;for(;;){n++;await loadCard('LA FUGA','ASSE ATTREZZATO · DIREZIONE CHIETI','Cinque chilometri con le volanti addosso. Stringile contro il guardrail, occhio ai posti di blocco e non far bollire il motore.',2600,()=>{},'napoli');
   JUKE.play('napoli');const r=await fuga('alfetta',a.col);if(r.win){a.hp=Math.max(a.s.hp*.35,a.s.hp*r.hp/100);break}
   const c=await choose(r.hp<=0?'L\'Alfetta è distrutta, e la cassaforte con lei.':'Ti hanno chiuso contro il guardrail, con la cassaforte nel bagagliaio.',n>1?['Riprova la fuga','Salta la fuga']:['Riprova la fuga'],'MISSIONE FALLITA');if(c===1)break}
- JUKE.stop(1500);S.heat=0;for(const v of[...VEH])if(v.kind==='police')killVeh(v);for(const p of PEDS)if(p.team==='cop')p.gone=true;const q=freeRoadNear(DOOR('asse'));a.x=q[0];a.z=q[1];a.vf=a.vl=0;a.fireT=0;turnCar(a,a.ang);
- M.inF=false;toast('Esci a Chieti Scalo, luci spente, e torni a Pescara per le strade basse. Le volanti cercano ancora verso Roma.');go('m3')}
+ JUKE.stop(1500);S.heat=0;for(const v of[...VEH])if(v.kind==='police')killVeh(v);for(const p of PEDS)if(p.team==='cop')p.gone=true;const q=freeRoadNear({x:8,z:158});a.x=q[0];a.z=q[1];a.ang=-Math.PI/2;a.vf=a.vl=0;a.fireT=0;turnCar(a,a.ang);
+ M.inF=false;toast('Esci a Chieti Scalo, luci spente, e rientri da sud-ovest, per la Tiburtina. Le volanti cercano ancora verso Roma.');go('m3')}
 const freeRoadNear=q=>{for(let r=0;r<10;r++)for(let dz=-r;dz<=r;dz++)for(let dx=-r;dx<=r;dx++)if(roadOK(q.x+dx,q.z+dz)&&!VEH.some(v=>v!==M.alf&&Math.hypot(v.x-q.x-dx-.5,v.z-q.z-dz-.5)<2))return[q.x+dx+.5,q.z+dz+.5];return[q.x+.5,q.z+.5]};
 /* ---------------- M3: l'Alfetta nel Porto Canale e l'agguato di San Donato ---------------- */
-STEPS.m3={setup(){objAt('porto','Brucia le prove: butta l\'Alfetta nel Porto Canale');M.amb=null;toast('Il Saraceno alla radio di bordo: «Svuota il bagagliaio e falla sparire in acqua.»')},
+/* si rientra dal confine sud-ovest: per tornare verso il porto si passa da San Donato, e lì aspettano la cassaforte */
+STEPS.m3={setup(){objAt('porto','Attraversa San Donato e butta l\'Alfetta nel Porto Canale');M.amb=null;const[px,pz]=ppos();
+  if(px<34&&pz>150){M.blc=[newVeh('parked','fiat131','#1f7a4d',42.6,159,0.12),newVeh('parked','fiat238','#3f5a45',44.9,158.9,-0.1)];for(const v of M.blc)v.mission=true;M.amb=[];
+   for(const[x,z,t]of[[41.4,157.6,'sd'],[43.8,160.4,'sd'],[46.2,157.5,'sd'],[46.4,159.6,'sd_boss']])M.amb.push(spawnPed(t,x,z,{keep:true,guardX:x,guardZ:z,leash:[44,159,15]}))}
+  else toast('Il Saraceno alla radio di bordo: «Svuota il bagagliaio e falla sparire in acqua.»')},
  tick(){const a=M.alf;if(!a||a.kind==='wreck'&&!a.sinking){if(S.loot>0&&!M.lost&&!M.sunk){M.lost=true;toast('Bruciata... ma la cassaforte l\'hai tirata fuori in tempo.')}}
-  if(!M.amb&&nearPlace('porto',20)){const q=DOOR('porto');M.amb=crew('sd','porto',3,{alert:true,leash:[q.x,q.z,14]}).concat(crew('sd_boss','porto',1,{alert:true,leash:[q.x,q.z,14]}));
-   big('AGGUATO DI SAN DONATO!');toast('«La cassaforte la volevamo noi, ragazzino.»');setMusic('questura')}
+  if(M.amb&&!M.agg&&dist2P(43,159)<15){M.agg=true;for(const p of alive(M.amb))p.alert=true;big('AGGUATO DI SAN DONATO!');toast('«La cassaforte la volevamo noi, ragazzino.» Sfonda, spara o gira al largo.');setMusic('questura')}
+  if(M.agg&&!M.oltre&&dist2P(43,159)>24){M.oltre=true;if(alive(M.amb).length)toast('Li hai lasciati in mezzo alla Tiburtina. Il Saraceno: «Adesso falla sparire in acqua.»')}
+  // se ne hai lasciati in piedi più di uno, due ti hanno preceduto al porto
+  if(M.agg&&!M.por&&nearPlace('porto',18)){M.por=true;const q=DOOR('porto');if(alive(M.amb).length>1){M.amb2=crew('sd','porto',2,{alert:true,leash:[q.x,q.z,14]});toast('Due di San Donato ti hanno preceduto sulla banchina.')}}
+  const vivi=alive(M.amb2).length,via=M.sunk||!a||a.kind==='wreck';
   if(a&&a.kind!=='wreck'&&PL.car!==a&&!a.sinking){if(nearPlace('porto',4)&&Math.hypot(a.x-DOOR('porto').x,a.z-DOOR('porto').z)<4.5){sinkCar(a);toast('L\'Alfetta scivola nel canale. Glu glu.');M.sunk=true}else setObj('Torna sull\'Alfetta',a.x,a.z)}
-  else if(a&&PL.car===a){objAt('porto','Fermati sulla banchina e scendi: l\'Alfetta va in acqua'+(M.amb&&alive(M.amb).length?' · attento a San Donato':''))}
-  if((M.sunk||!a||a.kind==='wreck')&&M.amb&&!alive(M.amb).length&&!M.done){M.done=true;go('m3b')}
-  else if((M.sunk||!a||a.kind==='wreck')&&M.amb&&alive(M.amb).length)setObj('Quelli di San Donato: '+alive(M.amb).length+' rimasti. O scappi, o li finisci.');
-  if((M.sunk||!a||a.kind==='wreck')&&M.amb&&!nearPlace('porto',32)&&!M.done){M.done=true;toast('Li hai lasciati al porto a bestemmiare.');go('m3b')}}};
+  else if(a&&PL.car===a)objAt('porto',nearPlace('porto',20)?'Fermati sulla banchina e scendi: l\'Alfetta va in acqua':'Attraversa San Donato e butta l\'Alfetta nel Porto Canale');
+  if(via&&!vivi&&!M.done){M.done=true;go('m3b')}
+  else if(via&&vivi)setObj('Quelli di San Donato: '+vivi+' rimasti. O scappi, o li finisci.');
+  if(via&&vivi&&!nearPlace('porto',32)&&!M.done){M.done=true;toast('Li hai lasciati al porto a bestemmiare.');go('m3b')}}};
 STEPS.m3b={setup(){objAt('bar_n','Torna al Bar Sport per la spartizione');setMusic('ferro78')},
  tick(){if(busy()||PL.car||!nearPlace('bar_n',1.6))return;if(lvl()>0){setHint('Prima seminale volanti');return}M.split=true;S.ph='finale';(async()=>{
   await say(['Trenta milioni. In una sera. Con l\'Italia campione del mondo.','Il Ponte prende il settanta. Tu il trenta. Le regole le sai.'],'IL SARACENO');
@@ -138,10 +145,10 @@ let shopCD=0;
 function shopsTick(dt){shopCD-=dt;if(busy()||shopCD>0)return;
  // a piedi
  if(!PL.car){
-  if(nearPlace('zio',1.2)){setHint('Officina Lo Zio · '+(isTouch?'B':'E'));if(PRESSED('ENTER')){shopCD=1;zioMenu()}return}
-  if(nearPlace('sarto',1.2)){setHint('Sarteria Blindata · giubbotto '+fmtL(800000)+' · '+(isTouch?'B':'E'));if(PRESSED('ENTER')){shopCD=1;if(S.arm>=100)toast('Il giubbotto ce l\'hai già.');else if(S.lire<800000)toast('Non hai abbastanza lire.');else{S.lire-=800000;S.arm=100;sfx.jingle();toast('Il sarto ti prende le misure. Giubbotto antiproiettile.')}}return}
-  if(nearPlace('ospedale',1.4)){setHint('Pronto soccorso · '+fmtL(150000)+' · '+(isTouch?'B':'E'));if(PRESSED('ENTER')){shopCD=1;if(S.hp>=100)toast('Stai benissimo. Tornatene a casa.');else if(S.lire<150000)toast('Non hai 150 mila lire.');else{S.lire-=150000;S.hp=100;sfx.jingle();toast('Medicato e rattoppato.')}}return}
-  if(nearPlace('autosilo',1.4)&&S.ph==='libero'){setHint('Autosilo Zanni · '+(isTouch?'B':'E'));if(PRESSED('ENTER')){shopCD=1;autosiloMenu()}return}}
+  if(nearPlace('zio',1.2)){if(bussa('Officina Lo Zio')){shopCD=1;zioMenu()}return}
+  if(nearPlace('sarto',1.2)){if(bussa('Sarteria Blindata, giubbotto '+fmtL(800000))){shopCD=1;if(S.arm>=100)toast('Il giubbotto ce l\'hai già.');else if(S.lire<800000)toast('Non hai abbastanza lire.');else{S.lire-=800000;S.arm=100;sfx.jingle();toast('Il sarto ti prende le misure. Giubbotto antiproiettile.')}}return}
+  if(nearPlace('ospedale',1.4)){if(bussa('Pronto soccorso, '+fmtL(150000))){shopCD=1;if(S.hp>=100)toast('Stai benissimo. Tornatene a casa.');else if(S.lire<150000)toast('Non hai 150 mila lire.');else{S.lire-=150000;S.hp=100;sfx.jingle();toast('Medicato e rattoppato.')}}return}
+  if(nearPlace('autosilo',1.4)&&S.ph==='libero'){if(bussa('Autosilo Zanni')){shopCD=1;autosiloMenu()}return}}
  // in macchina
  else{const v=PL.car;if(Math.abs(v.vf)>1.5)return;
   for(const k of['vernice_n','vernice_s'])if(nearPlace(k,2.6)){if(v.mission&&M.alf===v)return;setHint('Targa & Vernice: '+fmtL(500000)+' · '+(isTouch?'B':'E'));if(PRESSED('ENTER')){shopCD=1;
@@ -170,9 +177,12 @@ function respawn(k,msg,prev){if(PL.car){const v=PL.car;exitCar();if(v.mission&&M
  if(back==='intro'){S.ph='intro';STEPS.intro.setup();return}
  S.ph=back;if(STEPS[back].setup)STEPS[back].setup(true)}
 /* ---------------- orologio e finale ---------------- */
-function clockTick(dt){if(!S||S.ph==='dead')return;const before=S.clock;const cap=['intro','m1','m1b','m2','m2b','m2c','m2d','wait'].includes(S.ph)?21*60+44:24*60+50;
+function clockTick(dt){if(!S||S.ph==='dead')return;const before=S.clock;const cap=['intro','m1','m1b','m2','m2b','m2c','m2d','wait'].includes(S.ph)?21*60+44:S.ph==='libero'?1e9:24*60+50;
  S.clock=Math.min(cap,S.clock+dt/2);
- for(const e of MATCH)if(before<e.t&&S.clock>=e.t){big(e.big);toast(e.txt);if(e.radio)radioSay(e.radio);
+ // città libera: i caroselli finiscono a notte fonda, poi le notti si susseguono (di giorno si dorme)
+ if(S.ph==='libero'){if(S.festa&&S.clock>=(S.fineFesta||(S.fineFesta=Math.max(1500,S.clock+90)))){S.festa=false;S.fineFesta=0;for(const v of VEH)if(v.kind==='traffic'&&v.g.userData.flag)v.g.userData.flag.visible=false;toast('Le bandiere tornano a casa. In strada restano i tassisti, i cani e le volanti.')}
+  if(S.clock>=29*60){S.clock=20*60+30;S.day=(S.day||0)+1;toast('Fa giorno, dormi, e quando apri gli occhi è di nuovo sera.')}}
+ for(const e of S.day||S.atto===2?[]:MATCH)if(before<e.t&&S.clock>=e.t){big(e.big);toast(e.txt);if(e.radio)radioSay(e.radio);
   if(e.goal){for(let i=0;i<5;i++)setTimeout(()=>sfx.horn(0.45),i*240);sfx.firework&&sfx.firework()}
   if(e.final&&!S.festa){S.festa=true;for(const v of VEH)if(v.kind==='traffic')addFlag(v.g);for(let i=0;i<8;i++)setTimeout(()=>sfx.carosello&&sfx.carosello(),i*500)}}}
 function endCard(){_setMusic(null);JUKE.play('remix');const e=$('#end');e.hidden=false;e.innerHTML=`<div><h1>ATTO I · ITALIA CAMPIONE</h1><p>Pescara, notte tra l'11 e il 12 luglio 1982.<br>L'Italia è campione del mondo. ${S.nick} è entrato nella Banda del Ponte.</p>
@@ -180,5 +190,5 @@ function endCard(){_setMusic(null);JUKE.play('remix');const e=$('#end');e.hidden
  <p class="small">Atto II · "Il Ferro di Cavallo" (1984) arriverà. Intanto la città è tua: ordini dell'Autosilo, collezione, negozi.</p><button class="btn" id="bEnd">CONTINUA IN CITTÀ</button></div>`;
  $('#bEnd').onclick=()=>{JUKE.stop(1200);e.hidden=true;PRESS.length=0};save()}
 /* salvataggio */
-function save(){if(!S||S.ph==='dead')return;const[px,pz]=ppos();S.px=px;S.pz=pz;try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(_){}}
+function save(){if(!S||S.prova||S.ph==='dead')return;const[px,pz]=ppos();S.px=px;S.pz=pz;try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(_){}}
 function missionTick(dt){const st=STEPS[S.ph];if(st&&st.tick)st.tick(dt);if(S.ph!=='dead')shopsTick(dt)}

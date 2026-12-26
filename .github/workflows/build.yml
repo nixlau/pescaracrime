@@ -1,0 +1,104 @@
+name: Build (Windows, Android)
+
+# Parte da sola a ogni push su main che cambia il gioco o l'app; exe e apk finiscono nella Release "v0.1.N"
+# (N = numero della build). Si può avviare a mano da Actions → "Build" → Run workflow.
+on:
+  push:
+    branches: [main]
+    paths: ['index.html', 'main.js', 'package.json', 'package-lock.json', 'capacitor.config.json', 'build/**', '.github/workflows/build.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  VER: 0.1.${{ github.run_number }}
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ env.VER }}
+          name: "Pescara Crime ${{ env.VER }}"
+          target_commitish: ${{ github.sha }}
+          make_latest: true
+          body: |
+            | Dove | File |
+            |---|---|
+            | **Android** | [PescaraCrime-${{ env.VER }}.apk](https://github.com/${{ github.repository }}/releases/download/v${{ env.VER }}/PescaraCrime-${{ env.VER }}.apk) |
+            | **Windows (da installare)** | [PescaraCrime-Setup-${{ env.VER }}.exe](https://github.com/${{ github.repository }}/releases/download/v${{ env.VER }}/PescaraCrime-Setup-${{ env.VER }}.exe) |
+            | **Windows (senza installare)** | [PescaraCrime-Portable-${{ env.VER }}.exe](https://github.com/${{ github.repository }}/releases/download/v${{ env.VER }}/PescaraCrime-Portable-${{ env.VER }}.exe) |
+
+            I file compaiono in **Assets** qualche minuto dopo la pubblicazione.
+
+            - Windows può mostrare "PC protetto da Windows": *Ulteriori informazioni* → *Esegui comunque*. F11 per lo schermo intero.
+            - Android chiede di autorizzare l'installazione da origini sconosciute. Si gioca in orizzontale; il tasto indietro apre la pausa.
+            - Le versioni nuove si installano sopra le vecchie e i salvataggi restano.
+
+  windows:
+    needs: prepare
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - shell: bash
+        run: npm pkg set version=$VER && npm run prepara
+      - name: Setup e Portable
+        run: npx electron-builder --win nsis portable --publish never
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ env.VER }}
+          files: dist/*.exe
+          fail_on_unmatched_files: true
+
+  android:
+    needs: prepare
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - run: npm ci --ignore-scripts && npm run prepara
+      - name: Progetto Android (Capacitor)
+        run: |
+          npx cap add android
+          npx cap sync android
+          M=android/app/src/main
+          sed -i 's/<activity/<activity android:screenOrientation="sensorLandscape"/' $M/AndroidManifest.xml
+          cp build/android/MainActivity.java "$(find $M/java -name MainActivity.java | head -1)"
+          sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/; s/versionName \"1.0\"/versionName \"$VER\"/" android/app/build.gradle
+          grep -n "versionCode\|versionName" android/app/build.gradle
+          for f in $M/res/values/styles.xml; do
+            sed -i 's#<item name="windowNoTitle">true</item>#<item name="windowNoTitle">true</item>\n        <item name="android:windowBackground">@android:color/black</item>\n        <item name="android:windowLayoutInDisplayCutoutMode" tools:targetApi="28">shortEdges</item>#' $f
+            grep -q 'xmlns:tools' $f || sed -i 's#<resources>#<resources xmlns:tools="http://schemas.android.com/tools">#' $f
+          done
+          for d in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
+            n=${d%%:*}; px=${d##*:}
+            for f in ic_launcher ic_launcher_round ic_launcher_foreground; do convert build/icon-1024.png -resize ${px}x${px} $M/res/mipmap-$n/$f.png; done
+          done
+          rm -f $M/res/mipmap-anydpi-v26/ic_launcher*.xml
+          # sempre la stessa firma, così gli aggiornamenti si installano sopra e i salvataggi restano
+          mkdir -p ~/.android && cp build/android/debug.keystore ~/.android/debug.keystore
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-v1
+      - name: APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon || (sleep 60; ./gradlew assembleDebug --no-daemon)
+          mkdir -p ../dist && cp app/build/outputs/apk/debug/app-debug.apk ../dist/PescaraCrime-$VER.apk
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ env.VER }}
+          files: dist/*.apk
+          fail_on_unmatched_files: true

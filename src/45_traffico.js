@@ -21,6 +21,8 @@ const LANE=(()=>{const N=W*H,inR=(x,z)=>inb(x,z)&&roadOK(x,z);
  const succ=(x,z,d)=>{const s=raw(x,z,d);return s&&s.filter(q=>ok[key(q[1],q[2],q[3])])};
  const jAt=(x,z)=>{x=Math.floor(x);z=Math.floor(z);return inb(x,z)?jid[z*W+x]:0};
  return{succ,nodes,jAt,nj,ok,key}})();
+// niente auto in sosta a ridosso degli incroci: lì chi svolta ha bisogno di spazio
+for(let i=PARK.length-1;i>=0;i--){const p=PARK[i];let j=false;for(let b=-2;b<=2&&!j;b++)for(let a=-2;a<=2;a++)if(LANE.jAt(p.x+a,p.z+b)){j=true;break}if(j)PARK.splice(i,1)}
 const ARC=Math.PI/2,JOCC=new Map();
 /* aggiunge un tratto al percorso */
 function planMore(v){const e=v.end;if(!e)return false;const s=LANE.succ(e[0],e[1],e[2]);if(!s){v.path.push({x:e[0]+.5,z:e[1]+.5,d:e[2],t:0,nd:e[2],len:1.5,out:true});v.end=null;return true}
@@ -58,6 +60,14 @@ function trafficAI(v,dt){const hl=v.s.l*0.5;
    const a=railAt(v,ex+0.3),b=railAt(v,ex+hl*2),oa=blockedAt(v,a[0],a[1])||blockedAt(v,b[0],b[1]),full=oa&&!(Math.abs(oa.spd||oa.vf||0)>1.2);
    if(v.ghost<=0&&full||!joinJ(v,j,d0,!tr)){if(g<0.5)stop=true;else tg*=0.35}break}}
  if(v.J){const h=[-Math.sin(v.ang),-Math.cos(v.ang)];if(LANE.jAt(v.x,v.z)!==v.J&&LANE.jAt(v.x-h[0]*hl,v.z-h[1]*hl)!==v.J){const r=railAt(v,hl+0.8);if(LANE.jAt(r[0],r[1])!==v.J&&LANE.jAt(...railAt(v,hl))!==v.J)v.J=0}}
+ // passaggio a livello: ci si ferma prima delle sbarre, e non si resta mai sui binari
+ {const su=T(Math.floor(v.x),Math.floor(v.z))==='X';if(!su)for(const g of[0.85,1.4,2]){const r=railAt(v,hl+g),X=Math.floor(r[0]),Z=Math.floor(r[1]);if(T(X,Z)!=='X')continue;let ex=hl+g;while(ex<hl+7){const q=railAt(v,ex);if(T(Math.floor(q[0]),Math.floor(q[1]))!=='X')break;ex+=0.4}
+   const o=TRENO.chiuso(Z)?1:[0.4,hl,hl*2].some(k=>{const q=railAt(v,ex+k),w=blockedAt(v,q[0],q[1]);return w&&!(Math.abs(w.spd||w.vf||0)>1.2)});if(o){if(g<1){stop=true;why=null;v.binari=true}else tg*=0.4}break}else if(TRENO.chiuso(Math.floor(v.z)))v.ghost=0.5}
+ // un passante davanti al cofano si scansa; chi resta fermo troppo a lungo senza che sia colpa del giocatore si sfila a passo d'uomo
+ if(why&&why!==PL&&!why.kind&&why.p&&v.stopT>0.8){const r=railAt(v,hl),lx=r[3],lz=-r[2],sd=(why.x-v.x)*lx+(why.z-v.z)*lz>=0?1:-1;stepPed(why,lx*sd,lz*sd,2.6,dt)}
+ if(stop&&v.spd<0.15&&!v.binari&&why!==PL&&why!==PL.car&&!(v.angry>0))v.fermoT=(v.fermoT||0)+dt;else if(!stop)v.fermoT=0;v.binari=false;
+ if(v.fermoT>(v.J?3.5:9)){v.fermoT=0;v.sfila=2.6}
+ if(v.sfila>0){v.sfila-=dt;const p=at(hl+0.3,L),me=PL.car?Math.hypot(PL.car.x-p[0],PL.car.z-p[1])<PL.car.s.l*0.6:Math.hypot(PL.x-p[0],PL.z-p[1])<0.8;if(!me){stop=false;why=null;tg=1.6}}
  // ostacolo fermo davanti: se l'altra corsia è libera lo si supera, con uno spostamento dolce
  const dritto=()=>{for(let d=0;d<=5;d+=1){const r=railAt(v,d);if(r[4].t||LANE.jAt(r[0],r[1]))return false}return true};
  if(stop&&why){v.stopT+=dt;const fermo=why.kind!=='traffic'&&!(Math.abs(why.vf||0)>0.5);

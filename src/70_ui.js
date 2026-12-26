@@ -6,7 +6,7 @@ function vehiclesTick(dt){const[px,pz]=ppos(),now=performance.now()/1000;let sir
   if(v.sinking!=null&&v.sinking!==false){v.sinking-=dt*0.45;const[tx,tz]=v.sinkTo;v.x+=(tx-v.x)*Math.min(1,dt*1.5);v.z+=(tz-v.z)*Math.min(1,dt*1.5);v.g.position.set(v.x,-(1-Math.max(0,v.sinking))*1.3,v.z);v.g.rotation.z=(1-v.sinking)*0.25;
    if(Math.random()<dt*20)sp3(v.x+rnd(-.6,.6),0,v.z+rnd(-.6,.6),0,0.6,0,0.75,0.85,0.95,0.15,0.6,1);if(v.sinking<=0)killVeh(v);continue}
   if(v.kind==='traffic'&&d>42){killVeh(v);continue}
-  if(v.kind==='wreck'){v.wreckT=(v.wreckT||0)+dt;if(v.wreckT>45&&d>30){killVeh(v);continue}}
+  if(v.kind==='wreck'){v.wreckT=(v.wreckT||0)+dt;if(v.wreckT>45&&d>30||v.wreckT>10&&d>(isTouch?14:20)&&!v.mission){killVeh(v);continue}}
   if(v.fireT>0){v.fireT-=dt;if(v.fireT<=0){explodeVeh(v);continue}}
   if(d<40){smokeFor(v,dt);act.push(v)}
   if(v.kind==='player')carControl(v,dt);else if(v.kind==='police'){policeAI(v,dt);sirK=Math.max(sirK,lvl()>=1?clamp(1-d/34,0,1):0)}else if(v.kind==='traffic'){trafficAI(v,dt)}
@@ -15,11 +15,12 @@ function vehiclesTick(dt){const[px,pz]=ppos(),now=performance.now()/1000;let sir
   v.g.position.set(v.x,0,v.z);v.g.rotation.y=v.ang;const b=v.g.userData.body;b.rotation.z=clamp((v.vl||0)*0.012,-0.06,0.06);b.rotation.x=clamp(-(v.acc||0)*0.002,-0.03,0.03);
   const u=v.g.userData;if(u.sir.length){const on=v.kind==='police'&&lvl()>=1||(v===PL.car&&v.sirOn);for(const q of u.sir)q.mt.emissiveIntensity=on?(Math.sin(now*14+q.ph*Math.PI)>0?3:0.1):0}}
  collideCars(act);if(PL.car&&PL.car.sirOn)sirK=1;sirenUpdate(sirK,dt);
+ TRENO.tick(dt);
  // traffico vivo intorno
  const caos=S.ph==='m2fuga'&&S.festa,want=(caos?1.55:S.festa?1.35:matchOn()?0.55:1)*(isTouch?13:20),n=VEH.filter(v=>v.kind==='traffic').length;if(n<want&&Math.random()<dt*(caos?12:4)){const v=spawnTraffic(false);if(v&&S.festa)addFlag(v.g)}}
 let noseT=0,backT=0,ancX=0,ancZ=0,ancT=0;
 /* ultima risorsa: gas premuto da oltre 3 secondi senza spostarsi (incuneata tra alberi o muretti) → torna sulla strada più vicina */
-function rescueCar(v,gas,dt){if(Math.abs(gas)<0.3||Math.hypot(v.x-ancX,v.z-ancZ)>0.5){ancX=v.x;ancZ=v.z;ancT=0;return}ancT+=dt;if(ancT<3.2)return;ancT=0;
+function rescueCar(v,gas,dt){if(Math.abs(gas)<0.3||Math.hypot(v.x-ancX,v.z-ancZ)>0.5){ancX=v.x;ancZ=v.z;ancT=0;return}ancT+=dt;if(S.festa&&ancT>1.2)for(const o of VEH)if(o.kind==='traffic'&&!(o.varco>0.5)&&Math.hypot(o.x-v.x,o.z-v.z)<6)o.varco=3.2;if(ancT<3.2)return;ancT=0;
  if(VEH.some(o=>o!==v&&Math.hypot(o.x-v.x,o.z-v.z)<(o.s.l+v.s.l)/2+0.25))return; // tamponata da altre auto: non è un incastro
  for(let r=0;r<9;r++)for(let dz=-r;dz<=r;dz++)for(let dx=-r;dx<=r;dx++){if(Math.max(Math.abs(dx),Math.abs(dz))!==r)continue;const x=Math.floor(v.x)+dx,z=Math.floor(v.z)+dz;if(!roadOK(x,z))continue;
   for(const a of[v.ang,0,Math.PI/2])if(fits(v.id,x+.5,z+.5,a)&&!VEH.some(o=>o!==v&&Math.hypot(o.x-x-.5,o.z-z-.5)<2)){v.x=x+.5;v.z=z+.5;v.ang=a;v.vf=v.vl=v.pvx=v.pvz=0;return}}}
@@ -51,6 +52,7 @@ function drawMini(){const R=isTouch?20:26,sz=miniC.width,sc=sz/(R*2),[px,pz]=ppo
  g.imageSmoothingEnabled=false;g.drawImage(MINI,px-R,pz-R,R*2,R*2,0,0,sz,sz);const P=(x,z)=>[(x-px+R)*sc,(z-pz+R)*sc];
  for(const k in ICONS){const q=PLACES[k];if(!q)continue;const[x,y]=P(q.x+.5,q.z+.5);if(x<-6||y<-6||x>sz+6||y>sz+6)continue;g.fillStyle='#000a';g.beginPath();g.arc(x,y,7,0,6.283);g.fill();g.fillStyle=ICONS[k][1];g.font='bold 10px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(ICONS[k][0],x,y+0.5)}
  const blink=Math.floor(performance.now()/250)%2;for(const v of VEH){if(v.kind!=='police')continue;const[x,y]=P(v.x,v.z);g.fillStyle=blink?'#ff2d55':'#29b6f6';g.fillRect(x-3,y-3,6,6)}
+ if(TRENO.on){const[a,b]=TRENO.span(),A=P(TRENO.RX,a),B=P(TRENO.RX,b);g.strokeStyle='#f4f1ea';g.lineWidth=4;g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1]);g.stroke()}
  for(const p of PEDS){if(p.dead||!p.hostile&&!(p.team==='cop'&&lvl()))continue;const[x,y]=P(p.x,p.z);g.fillStyle='#ff4f4f';g.beginPath();g.arc(x,y,2.5,0,6.283);g.fill()}
  if(OBJ.txt&&OBJ.x!=null){let[x,y]=P(OBJ.x,OBJ.z);const dx=x-sz/2,dy=y-sz/2,m=Math.hypot(dx,dy),lim=sz/2-8;if(m>lim){x=sz/2+dx/m*lim;y=sz/2+dy/m*lim}g.fillStyle='#ffd166';g.strokeStyle='#000';g.lineWidth=2;g.beginPath();g.arc(x,y,5+blink,0,6.283);g.fill();g.stroke()}
  const a=PL.car?PL.car.ang:PL.ang;g.translate(sz/2,sz/2);g.rotate(-a);g.fillStyle='#fff';g.strokeStyle='#000';g.lineWidth=1.5;g.beginPath();g.moveTo(0,-7);g.lineTo(5,5);g.lineTo(0,2);g.lineTo(-5,5);g.closePath();g.fill();g.stroke();g.restore()}
@@ -98,16 +100,18 @@ const SIRS=[];{const box=$('#sirens');for(let i=0;i<5;i++){const d=document.crea
 const setT=(sel,t)=>{const e=$(sel);if(e._t!==t){e._t=t;e.textContent=t}};
 let radioT=0;function radioSay(t){radioT=6;setT('#radio','RADIO · '+t)}
 const _setMusic=setMusic; // il nome del brano non compare mai a schermo
-function hudTick(dt){streetTick(dt);{const e=$('#street');if(e._t>0){e._t-=dt;if(e._t<0.6)e.style.opacity=Math.max(0,e._t/0.6)}}const h=Math.floor(S.clock/60)%24,m=Math.floor(S.clock%60);setT('#date','DOM 11 LUG 1982');setT('#clock',String(h).padStart(2,'0')+':'+String(m).padStart(2,'0'));setT('#money',fmtL(S.lire));setT('#nick',S.nick||'');
- const l=lvl(),bl=Math.floor(performance.now()/200)%2;SIRS.forEach((d,i)=>{const c=i<l?((i+bl)%2?'sir r':'sir b'):'sir';if(d.className!==c)d.className=c});const wl=$('#wlab');wl.hidden=l<1;if(l)setT('#wlab',WANTED_LABELS[l]);
+function hudTick(dt){streetTick(dt);{const e=$('#street');if(e._t>0){e._t-=dt;if(e._t<0.6)e.style.opacity=Math.max(0,e._t/0.6)}}const h=Math.floor(S.clock/60)%24,m=Math.floor(S.clock%60);setT('#date',dataTxt());setT('#clock',String(h).padStart(2,'0')+':'+String(m).padStart(2,'0'));setT('#money',fmtL(S.lire));setT('#nick',S.nick||'');
+ const l=lvl(),bl=Math.floor(performance.now()/200)%2;SIRS.forEach((d,i)=>{const c=i<l?((i+bl)%2?'sir r':'sir b'):'sir';if(d.className!==c)d.className=c});const wl=$('#wlab');wl.hidden=l<1;if(l)setT('#wlab',l+' SU 5 · '+WANTED_LABELS[l]);
  $('#hpb').style.width=clamp(S.hp,0,100)+'%';$('#arb').style.width=clamp(S.arm,0,100)+'%';const w=curW();setT('#wep',w.n+(w.id==='mani'?'':' · '+(S.ammo[w.id]||0)));
  const ve=$('#veh');ve.hidden=!PL.car;if(PL.car){const v=PL.car;setT('#veh',spec(v.id).n+' · '+Math.round(Math.abs(v.vf)*9)+' km/h · '+Math.max(0,Math.round(v.hp/v.s.hp*100))+'%')}
  const ev=$('#evt');ev.hidden=!S.festa;if(S.festa)setT('#evt','CAROSELLI · calore dimezzato');
  radioT-=dt;$('#radio').hidden=radioT<=0;bigT-=dt;if(bigT<0.6)$('#big').style.opacity=Math.max(0,bigT/0.6);
  const hn=$('#hint');hn.hidden=!hintTxt;if(hintTxt)setT('#hint',hintTxt);hintTxt=null;
- guideTick(dt);
+ guideTick(dt);INSEGNE.tick();
  miniT-=dt;if(miniT<=0){miniT=0.06;drawMini()}}
 let miniT=0;
+const GG=['DOM','LUN','MAR','MER','GIO','VEN','SAB'],MM=['GEN','FEB','MAR','APR','MAG','GIU','LUG','AGO','SET','OTT','NOV','DIC'];
+function dataTxt(){const d=S.atto===2?new Date(1984,5,15):new Date(1982,6,11);d.setDate(d.getDate()+(S.day||0)+(S.clock>=1440?1:0));return GG[d.getDay()]+' '+d.getDate()+' '+MM[d.getMonth()]+' '+d.getFullYear()}
 /* ---------------- un fotogramma di gioco ---------------- */
 let musicCD=0;
 function gameTick(dt){
@@ -182,4 +186,4 @@ function frame(t){requestAnimationFrame(frame);const dt=Math.min(0.05,(t-last)/1
  if(!S)return;camTick(dt);hudTick(dt);if(SET.music)musicTick();WORLD.draw(dt)}
 requestAnimationFrame(frame);
 WORLD.setToast(t=>toast(t));
-window.__pc={step:(n,dt)=>{for(let i=0;i<n;i++){if(DLG)break;gameTick(dt||0.05)}},get S(){return S},PL,VEH,PEDS,PICKS,PLACES,LM,M,go,STEPS,OBJ,addHeat,lvl,giveWeapon,newGame,T,G,WORLD,streetAt,quartiere,joy:JOY,fits,enter:enterCar,LANE,addTraffic,fuga,reachable,press:PRESS,freeSpot:freeSpotNear,riparti,busted,wasted,keys:KEYS,get FUGA(){return FUGA}};
+window.__pc={step:(n,dt)=>{for(let i=0;i<n;i++){if(DLG)break;gameTick(dt||0.05)}},get S(){return S},PL,VEH,PEDS,PICKS,PLACES,LM,M,go,STEPS,OBJ,addHeat,lvl,giveWeapon,newGame,T,G,WORLD,streetAt,quartiere,joy:JOY,fits,enter:enterCar,LANE,TRENO,addTraffic,fuga,reachable,press:PRESS,freeSpot:freeSpotNear,riparti,busted,wasted,keys:KEYS,get FUGA(){return FUGA}};

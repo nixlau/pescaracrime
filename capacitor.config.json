@@ -1,0 +1,8 @@
+{
+  "appId": "it.nicola.pescaracrime",
+  "appName": "Pescara Crime",
+  "webDir": "app",
+  "android": {
+    "backgroundColor": "#07090f"
+  }
+}

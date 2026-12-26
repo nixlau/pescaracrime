@@ -2,13 +2,14 @@
 
 Gioco d'azione 3D visto dall'alto, ambientato a Pescara. **Atto I · Italia Campione**: 11 luglio 1982, la sera della finale dei Mondiali.
 
-**Per giocare:** scarica `index.html` e aprilo nel browser. È un file solo e funziona senza internet. Sul telefono si gioca in orizzontale.
+**Per giocare:** nella pagina [Releases](https://github.com/nixlau/pescaracrime/releases/latest) ci sono la versione Windows (da installare o portatile) e quella Android. In alternativa scarica `index.html` e aprilo nel browser: è un file solo e funziona senza internet. Sul telefono si gioca in orizzontale.
 
 | | Computer | Telefono |
 | :--- | :--- | :--- |
 | Muoversi e guidare | WASD o frecce | levetta |
 | Correre / freno a mano | Shift | A |
-| Salire, scendere, entrare | E | B |
+| Salire, scendere, entrare | E o X | B |
+| Entrare in un negozio con l'auto accanto | Z | tocca la scritta |
 | Sparare · cambiare arma | Spazio · Q | FUOCO · ARMA |
 | Clacson · mappa · pausa | H · M · Esc | CLACSON · menu · MENU |
 

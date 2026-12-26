@@ -1,3 +1,8 @@
 out/
 __pycache__/
 *.pyc
+node_modules/
+dist/
+android/
+!build/android/
+app/

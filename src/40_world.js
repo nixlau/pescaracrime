@@ -69,7 +69,7 @@ function satMTV(A,B){let best=null;const dx=B.x-A.x,dz=B.z-A.z;
   const d=dx*ax[0]+dz*ax[1],ov=pa+pb-Math.abs(d);if(ov<=0)return null;if(!best||ov<best.dep){const sg=d<0?1:-1;best={dep:ov,nx:ax[0]*sg,nz:ax[1]*sg}}}
  return best}
 function pushOut(v,dx,dz){if(fits(v.id,v.x+dx,v.z+dz,v.ang)){v.x+=dx;v.z+=dz;return true}if(fits(v.id,v.x+dx,v.z,v.ang)){v.x+=dx;return false}if(fits(v.id,v.x,v.z+dz,v.ang)){v.z+=dz;return false}return false}
-function collideCars(list){for(let it=0;it<2;it++)for(let i=0;i<list.length;i++){const a=list[i];for(let j=i+1;j<list.length;j++){const b=list[j];if(a.kind==='traffic'&&b.kind==='traffic')continue; // tra loro si regolano con distanze e precedenze
+function collideCars(list){for(let it=0;it<2;it++)for(let i=0;i<list.length;i++){const a=list[i];for(let j=i+1;j<list.length;j++){const b=list[j];if(a.kind==='traffic'&&b.kind==='traffic'||(a.sfila>0&&b!==PL.car)||(b.sfila>0&&a!==PL.car))continue; // tra loro si regolano con distanze e precedenze
   if(Math.abs(a.x-b.x)>3||Math.abs(a.z-b.z)>3)continue;
  const best=satMTV(obb(a),obb(b));if(!best)continue;
  const fixed=v=>v.kind==='parked'||v.kind==='wreck',ma=a.s.mass*(fixed(a)?1.6:1),mb=b.s.mass*(fixed(b)?1.6:1);let ka=mb/(ma+mb),kb=ma/(ma+mb);const dep=best.dep+0.005;
@@ -107,14 +107,14 @@ function explodeVeh(v){const wasPol=v.kind==='police';v.kind='wreck';v.vf=v.vl=0
 const lvl=()=>S?Math.floor(S.heat):0;
 /* quanto può salire la caccia: si impara un lampeggiante alla volta, il resto arriva a città libera */
 const HEATCAP={intro:1.9,m1:1.9,m1b:1.9,wait:1.9,m2:1.9,m2b:1.9,m2c:2.9,m2d:2.9,m2fuga:1.9,m3:2.9,m3b:2.9};
-function addHeat(n){if(!S)return;if(n>0&&S.festa)n*=0.5;const b=lvl();S.heat=clamp(S.heat+n,0,Math.max(S.heat,HEATCAP[S.ph]||5.99));if(b<1&&lvl()>=1){spawnCD=Math.max(spawnCD,5);for(const v of VEH)if(v.patrol&&v.kind==='traffic'&&dist2P(v.x,v.z)<24)patrolToPolice(v)}if(n>0){S.calmT=0;S.maxHeat=Math.max(S.maxHeat,S.heat)}
+function addHeat(n){if(!S)return;if(n>0&&S.festa&&S.ph==='libero'&&S.heat<1&&n>=0.8)n=1;else if(n>0&&S.festa)n*=0.5; /* i caroselli coprono le ragazzate, non i reati veri */const b=lvl();S.heat=clamp(S.heat+n,0,Math.max(S.heat,HEATCAP[S.ph]||5.99));if(b<1&&lvl()>=1){spawnCD=Math.max(spawnCD,5);for(const v of VEH)if(v.patrol&&v.kind==='traffic'&&dist2P(v.x,v.z)<24)patrolToPolice(v)}if(n>0){S.calmT=0;S.maxHeat=Math.max(S.maxHeat,S.heat)}
  if(lvl()>b){big(WANTED_LABELS[lvl()]);tone(660,0.12,'square',0.04);tone(880,0.14,'square',0.04,0.14)}}
 const ppos=()=>PL.car?[PL.car.x,PL.car.z]:[PL.x,PL.z];
 const dist2P=(x,z)=>{const[px,pz]=ppos();return Math.hypot(x-px,z-pz)};
 const policeNear=r=>VEH.some(v=>(v.kind==='police'||v.patrol&&v.kind==='traffic')&&dist2P(v.x,v.z)<r)||PEDS.some(p=>p.team==='cop'&&!p.dead&&dist2P(p.x,p.z)<r);
 /* pattuglia: una Pantera che gira nel traffico. Finché non ti vede fare qualcosa, è un'auto come le altre */
 function patrolToPolice(v){v.kind='police';v.patrol=false;v.vf=v.spd||0;v.vl=0;v.stuck=0;v.rev=0;v.crew=true}
-let patrolT=25;function patrolTick(dt){patrolT-=dt;if(patrolT>0)return;patrolT=12;if(lvl()>0||matchOn()||S.festa||VEH.some(v=>v.patrol))return;if(Math.random()<0.5){const v=spawnTraffic(false,'pantera');if(v)v.patrol=true;patrolT=45}}
+let patrolT=25;function patrolTick(dt){patrolT-=dt;if(patrolT>0)return;patrolT=12;if(lvl()>0||matchOn()||S.festa&&S.ph!=='libero'||VEH.some(v=>v.patrol))return;if(Math.random()<0.7){const v=spawnTraffic(false,'pantera');if(v)v.patrol=true;patrolT=30}}
 const FIELD=new Int16Array(W*H),QB=new Int32Array(W*H);let fieldT=0;const DIRS=[[0,-1],[1,0],[0,1],[-1,0]];
 function bfs(sx,sz){FIELD.fill(32767);if(!inb(sx,sz))return;let h=0,t=0;const s0=sz*W+sx;FIELD[s0]=0;QB[t++]=s0;
  while(h<t){const k=QB[h++],x=k%W,z=(k/W)|0,d=FIELD[k]+1;for(let i=0;i<4;i++){const nx=x+DIRS[i][0],nz=z+DIRS[i][1];if(!inb(nx,nz))continue;const nk=nz*W+nx;if(FIELD[nk]<=d||!drivable(nx,nz))continue;FIELD[nk]=d;QB[t++]=nk}}}
@@ -137,6 +137,8 @@ function policeAI(v,dt){const s=v.s,l=lvl(),[px,pz]=ppos(),dx=px-v.x,dz=pz-v.z,d
   for(const[a,b]of[[0,-1],[1,0],[0,1],[-1,0],[1,-1],[1,1],[-1,1],[-1,-1]]){if(a&&b&&!(drivable(cx+a,cz)&&drivable(cx,cz+b)))continue;const q=fld(cx+a,cz+b);if(q<bf){bf=q;bx=cx+a;bz=cz+b}}if(bx===cx&&bz===cz)break;cx=bx;cz=bz}wx=cx+.5;wz=cz+.5}}
  const da=wrapA(Math.atan2(-(wx-v.x),-(wz-v.z))-v.ang);let gas=1,steer=clamp(da*2.2,-1,1);
  if(Math.abs(da)>1.3)gas=0.45;if(d<3&&(!PL.car||Math.abs(PL.car.vf)<3))gas=d<1.8?-0.3:0.3;
+ // nella calca dei caroselli la volante arranca pure lei e non riesce a metterti di traverso
+ if(S.festa&&PL.car){gas*=0.6;if(d<3.6)gas=v.vf>0.5?-0.8:0}
  if(v.rev>0){v.rev-=dt;gas=-1;steer=-steer}else if(Math.abs(v.vf)<0.6&&d>2.5){v.stuck+=dt;if(v.stuck>1.1){v.stuck=0;v.rev=0.8}}else if(Math.abs(v.vf)>1.5)v.stuck=0;
  stepCar(v,{gas,steer,hand:Math.abs(da)>1.6&&Math.abs(v.vf)>8},dt);}
 let bustT=0,spawnCD=0;
@@ -148,13 +150,14 @@ function heatTick(dt){const l=lvl();if(S.lire>=50000000&&l>=2&&l<4)addHeat(0.02*
  for(const v of pol)if((l<1&&dist2P(v.x,v.z)>16)||dist2P(v.x,v.z)>50)killVeh(v);
  for(const p of PEDS)if(p.team==='cop'&&l<1&&!p.dead&&dist2P(p.x,p.z)>14)p.gone=true;
  if(l>=1){const[px,pz]=ppos(),slow=!PL.car||Math.abs(PL.car.vf)<1.2;const close=pol.some(v=>Math.hypot(v.x-px,v.z-pz)<(PL.car?PL.car.s.l*0.5+v.s.l*0.5+0.4:1.8)&&Math.abs(v.vf)<4)||PEDS.some(p=>p.team==='cop'&&!p.dead&&Math.hypot(p.x-px,p.z-pz)<0.9);
-  if(close&&slow){bustT+=dt;if(bustT>0.6)setHint('FERMO! POLIZIA!')}else bustT=Math.max(0,bustT-dt*0.6);if(bustT>(S.festa?5:l<2?3:1.9)){bustT=0;busted()}}else bustT=0}
+  // nei caroselli chi sta ancora spingendo non è fermo: ti prendono solo se ti arrendi
+  if(close&&slow){bustT+=dt*(S.festa&&PL.car&&Math.abs(PL.car.gas||0)>0.3?0.25:1);if(bustT>0.6)setHint('FERMO! POLIZIA!')}else bustT=Math.max(0,bustT-dt*(S.festa?2:0.6));if(bustT>(S.festa?8:l<2?3:1.9)){bustT=0;busted()}}else bustT=0}
 /* ---------------- traffico su binari di strada, con la destra ---------------- */
 const TRAFFIC_W={fiat127:5,fiat500:4,fiat131:4,giulia:2,alfetta:2,a112:2,golfgti:1.2,bmw320:1,mercedes:1.2,fiat238:2,vespa:2.5,ferrari308:0.25,spider:0.6};
 const pickW=o=>{let t=0;for(const k in o)if(spec(k).minYear<=YEAR)t+=o[k];let r=Math.random()*t;for(const k in o){if(spec(k).minYear>YEAR)continue;r-=o[k];if(r<=0)return k}return'fiat127'};
 const roadOK=(x,z)=>{const t=T(x,z);return t==='R'||t==='X'};
 /* posti auto lungo i marciapiedi */
-const PARK=[];for(let z=1;z<H-1;z++)for(let x=1;x<W-1;x++){if(G[z][x]!=='.')continue;if(DOORS.some(k=>PLACES[k]&&Math.abs(PLACES[k].x-x)<2&&Math.abs(PLACES[k].z-z)<2))continue;
+const PARK=[];for(let z=1;z<H-1;z++)for(let x=1;x<W-1;x++){if(G[z][x]!=='.')continue;if(DOORS.some(k=>PLACES[k]&&Math.abs(PLACES[k].x-x)<3&&Math.abs(PLACES[k].z-z)<3))continue;
  for(let k=0;k<4;k++){const[dx,dz]=DIRS[k];if(!roadOK(x+dx,z+dz))continue;const along=k%2===1?[[0,-1],[0,1]]:[[-1,0],[1,0]];if(!along.every(([a,c])=>G[z+c]&&G[z+c][x+a]==='.'))continue;
   PARK.push({x:x+0.5,z:z+0.5,ang:k%2===1?(Math.random()<0.5?0:Math.PI):(Math.random()<0.5?Math.PI/2:-Math.PI/2),used:false});break}}
 const parkNear=(x,z,maxD)=>{let best=null,bd=maxD||1e9;for(const p of PARK){if(p.used)continue;const d=Math.hypot(p.x-x,p.z-z);if(d<bd&&!VEH.some(v=>Math.hypot(v.x-p.x,v.z-p.z)<2.2)){bd=d;best=p}}return best};
@@ -168,7 +171,7 @@ function placeOnFoot(x,z){PL.car=null;PL.x=x;PL.z=z;PL.p.g.visible=true;PL.p.dea
 function freeSpotNear(x,z){for(let r=0;r<6;r++)for(let dz=-r;dz<=r;dz++)for(let dx=-r;dx<=r;dx++){const tx=Math.floor(x)+dx,tz=Math.floor(z)+dz;if(walkable(tx,tz)&&!vehAt(tx+.5,tz+.5,0.3))return[tx+.5,tz+.5]}return[x,z]}
 function vehAt(x,z,r,skip){for(const v of VEH){if(v===skip||Math.abs(v.x-x)>2.5||Math.abs(v.z-z)>2.5)continue;const fx=-Math.sin(v.ang),fz=-Math.cos(v.ang),t=clamp((x-v.x)*fx+(z-v.z)*fz,-v.s.l*0.36,v.s.l*0.36);if(Math.hypot(v.x+fx*t-x,v.z+fz*t-z)<v.s.w*0.45+r)return v}return null}
 const canStand=(x,z,r,noVeh)=>{for(const[a,b]of[[-r,-r],[r,-r],[-r,r],[r,r]])if(!walkable(Math.floor(x+a),Math.floor(z+b)))return false;return noVeh||!vehAt(x,z,r)};
-function nearestEnterable(){let best=null,bd=1e9;for(const v of VEH){if(v.kind==='wreck'||v.fireT>0||v.sinking)continue;if((v.kind==='traffic'&&v.spd>4)||(v.kind==='police'&&Math.abs(v.vf)>3))continue;const d=Math.hypot(v.x-PL.x,v.z-PL.z);if(d<v.s.l*0.5+0.9&&d<bd){bd=d;best=v}}return best}
+function nearestEnterable(){let best=null,bd=1e9;for(const v of VEH){if(v.kind==='wreck'||v.fireT>0||v.sinking)continue;if((v.kind==='traffic'&&v.spd>4)||(v.kind==='police'&&Math.abs(v.vf)>3))continue;const d=Math.hypot(v.x-PL.x,v.z-PL.z),w=v.mission||v.mine?d-3:d; /* tra due auto vicine vince quella della missione */if(d<v.s.l*0.5+0.9&&w<bd){bd=w;best=v}}return best}
 function enterCar(v){const k=v.patrol&&v.kind==='traffic'?'police':v.kind,id=v.id;v.patrol=false;if(!v.mine)S.stolen++;
  // un furto fa arrivare le volanti solo se una pattuglia lo vede; chi ruba auto in corsa una dopo l'altra però si fa notare
  const seen=policeNear(12);
