@@ -125,4 +125,10 @@ Per non appesantire la mappa principale con città intere, ogni trasferta fuori 
 * Rubare un'auto parcheggiata non attira nessuno, a meno che una pattuglia lo veda da vicino. Le auto rubate in corsa si sommano: alla terza di fila scatta il primo lampeggiante.
 * Nel traffico gira ogni tanto una Pantera di pattuglia. Durante la finale no: sono tutti davanti al televisore.
 * Dal primo lampeggiante all'arrivo della prima volante passano almeno 5 secondi.
-* La caccia cresce con la storia: massimo 1 lampeggiante fino all'Alfetta, 2 dopo la rapina, tutti e 5 a città libera.
+* La caccia cresce con la storia: massimo 1 lampeggiante fino all'Alfetta di Walter, 2 dopo la rapina, tutti e 5 a città libera.
+
+### Atto I, missione 2
+L'auto per il colpo in casa di Dino Volante non è più di Vincenzo: è l'Alfetta blu di Walter, rappresentante di gioielli, parcheggiata fuori dal Bar Astoria. Vincenzo esce con la doppietta quando gli rubi la Spider.
+
+### Traffico
+Corsie di destra, strade strette a senso unico, curve ad arco, precedenza agli incroci. Codice in `src/45_traffico.js`.

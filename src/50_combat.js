@@ -23,6 +23,8 @@ const TEAMS={
  cop:{hp:70,spd:2.6,wep:'pist',acc:0.45,look:{shirt:'#2b3f73',pants:'#1c2541',cap:'#1c2541',sleeve:'#2b3f73'}},
  fal:{hp:55,spd:2.4,wep:'mani',acc:0.5,look:{shirt:'#7a5c3e',pants:'#3e2c1c',sleeve:'#e8e1c8'}},
  vincenzo:{hp:120,spd:2.1,wep:'lup',acc:0.5,look:{shirt:'#e8e1c8',pants:'#3e2c1c',hair:'#bdbdbd'}},
+ bar:{hp:50,spd:2.4,wep:'mani',acc:0.5,look:{shirt:'#cbd5e1',pants:'#334155'}},
+ walter:{hp:80,spd:2.4,wep:'pist',acc:0.34,look:{shirt:'#8c6f3f',pants:'#4a3b22',hair:'#2a1a10',sleeve:'#8c6f3f'}},
  guard:{hp:80,spd:2.5,wep:'pist',acc:0.42,look:{shirt:'#111827',pants:'#111827',hair:'#1a1a1a'}},
  sd:{hp:75,spd:2.6,wep:'pist',acc:0.42,look:{shirt:'#1f7a4d',pants:'#1f2937'}},
  sd_boss:{hp:130,spd:2.3,wep:'mitra',acc:0.45,look:{shirt:'#0f3d26',pants:'#111',hair:'#333'}},

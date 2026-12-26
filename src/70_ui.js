@@ -9,7 +9,7 @@ function vehiclesTick(dt){const[px,pz]=ppos(),now=performance.now()/1000;let sir
   if(v.kind==='wreck'){v.wreckT=(v.wreckT||0)+dt;if(v.wreckT>45&&d>30){killVeh(v);continue}}
   if(v.fireT>0){v.fireT-=dt;if(v.fireT<=0){explodeVeh(v);continue}}
   if(d<40){smokeFor(v,dt);act.push(v)}
-  if(v.kind==='player')carControl(v,dt);else if(v.kind==='police'){policeAI(v,dt);sirK=Math.max(sirK,lvl()>=1?clamp(1-d/34,0,1):0)}else if(v.kind==='traffic'){if(d<40)trafficAI(v,dt)}
+  if(v.kind==='player')carControl(v,dt);else if(v.kind==='police'){policeAI(v,dt);sirK=Math.max(sirK,lvl()>=1?clamp(1-d/34,0,1):0)}else if(v.kind==='traffic'){trafficAI(v,dt)}
   else if(v.kind==='parked'||v.kind==='wreck'){if(v.pvx||v.pvz){const nx=v.x+v.pvx*dt,nz=v.z+v.pvz*dt;if(fits(v.id,nx,nz,v.ang)){v.x=nx;v.z=nz}else{v.pvx*=-0.3;v.pvz*=-0.3}const k=Math.exp(-3*dt);v.pvx*=k;v.pvz*=k;if(Math.abs(v.pvx)+Math.abs(v.pvz)<0.03)v.pvx=v.pvz=0}
    if(v.pva){if(fits(v.id,v.x,v.z,v.ang+v.pva*dt))v.ang+=v.pva*dt;v.pva*=Math.exp(-3*dt);if(Math.abs(v.pva)<0.02)v.pva=0}}
   v.g.position.set(v.x,0,v.z);v.g.rotation.y=v.ang;const b=v.g.userData.body;b.rotation.z=clamp((v.vl||0)*0.012,-0.06,0.06);b.rotation.x=clamp(-(v.acc||0)*0.002,-0.03,0.03);
@@ -175,4 +175,4 @@ function frame(t){requestAnimationFrame(frame);const dt=Math.min(0.05,(t-last)/1
  if(!S)return;camTick(dt);hudTick(dt);if(SET.music)musicTick();WORLD.draw(dt)}
 requestAnimationFrame(frame);
 WORLD.setToast(t=>toast(t));
-window.__pc={step:(n,dt)=>{for(let i=0;i<n;i++){if(DLG)break;gameTick(dt||0.05)}},get S(){return S},PL,VEH,PEDS,PICKS,PLACES,LM,M,go,STEPS,OBJ,addHeat,lvl,giveWeapon,newGame,T,G,WORLD,streetAt,quartiere,joy:JOY,fits,enter:enterCar};
+window.__pc={step:(n,dt)=>{for(let i=0;i<n;i++){if(DLG)break;gameTick(dt||0.05)}},get S(){return S},PL,VEH,PEDS,PICKS,PLACES,LM,M,go,STEPS,OBJ,addHeat,lvl,giveWeapon,newGame,T,G,WORLD,streetAt,quartiere,joy:JOY,fits,enter:enterCar,LANE,addTraffic};

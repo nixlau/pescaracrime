@@ -3868,7 +3868,7 @@ const sp3=PART.spawn;
 const VEH=[];
 function newVeh(kind,id,c,x,z,ang,extra){const s=spec(id),v=Object.assign({kind,id,s,col:c||pick(s.colors),x,z,ang,vf:0,vl:0,hp:s.hp,fireT:0,hitCD:0,pvx:0,pvz:0,g:null,stopT:0},extra||{});
  v.g=makeCar(id,v.col);v.g.position.set(x,0,z);v.g.rotation.y=ang;scene.add(v.g);VEH.push(v);return v}
-const killVeh=v=>{const i=VEH.indexOf(v);if(i>=0)VEH.splice(i,1);scene.remove(v.g)};
+const killVeh=v=>{const i=VEH.indexOf(v);if(i>=0)VEH.splice(i,1);v.gone=true;scene.remove(v.g)};
 /* sagoma per i muri: angoli, metà dei lati e (per le auto lunghe) i quarti, così uno spigolo di palazzo non entra mai nella carrozzeria */
 const HB={};const hbFor=id=>HB[id]||(HB[id]=(()=>{const s=spec(id),hw=s.w*0.47,hl=s.l*0.48,p=[[hw,hl],[-hw,hl],[hw,-hl],[-hw,-hl],[hw,0],[-hw,0],[0,hl],[0,-hl]];if(s.l>1.4)p.push([hw,hl/2],[-hw,hl/2],[hw,-hl/2],[-hw,-hl/2]);return p})());
 const vehDrv=v=>(x,z)=>drivable(x,z)&&(!(v.s.body!=='moto')||true);
@@ -3909,7 +3909,8 @@ function satMTV(A,B){let best=null;const dx=B.x-A.x,dz=B.z-A.z;
   const d=dx*ax[0]+dz*ax[1],ov=pa+pb-Math.abs(d);if(ov<=0)return null;if(!best||ov<best.dep){const sg=d<0?1:-1;best={dep:ov,nx:ax[0]*sg,nz:ax[1]*sg}}}
  return best}
 function pushOut(v,dx,dz){if(fits(v.id,v.x+dx,v.z+dz,v.ang)){v.x+=dx;v.z+=dz;return true}if(fits(v.id,v.x+dx,v.z,v.ang)){v.x+=dx;return false}if(fits(v.id,v.x,v.z+dz,v.ang)){v.z+=dz;return false}return false}
-function collideCars(list){for(let it=0;it<2;it++)for(let i=0;i<list.length;i++){const a=list[i];for(let j=i+1;j<list.length;j++){const b=list[j];if(Math.abs(a.x-b.x)>3||Math.abs(a.z-b.z)>3)continue;
+function collideCars(list){for(let it=0;it<2;it++)for(let i=0;i<list.length;i++){const a=list[i];for(let j=i+1;j<list.length;j++){const b=list[j];if(a.kind==='traffic'&&b.kind==='traffic')continue; // tra loro si regolano con distanze e precedenze
+  if(Math.abs(a.x-b.x)>3||Math.abs(a.z-b.z)>3)continue;
  const best=satMTV(obb(a),obb(b));if(!best)continue;
  const fixed=v=>v.kind==='parked'||v.kind==='wreck',ma=a.s.mass*(fixed(a)?1.6:1),mb=b.s.mass*(fixed(b)?1.6:1);let ka=mb/(ma+mb),kb=ma/(ma+mb);const dep=best.dep+0.005;
  // se uno dei due è contro un muro, la spinta va tutta all'altro: niente auto compenetrate
@@ -3985,35 +3986,10 @@ function heatTick(dt){const l=lvl();if(S.lire>=50000000&&l>=2&&l<4)addHeat(0.02*
 const TRAFFIC_W={fiat127:5,fiat500:4,fiat131:4,giulia:2,alfetta:2,a112:2,golfgti:1.2,bmw320:1,mercedes:1.2,fiat238:2,vespa:2.5,ferrari308:0.25,spider:0.6};
 const pickW=o=>{let t=0;for(const k in o)if(spec(k).minYear<=YEAR)t+=o[k];let r=Math.random()*t;for(const k in o){if(spec(k).minYear>YEAR)continue;r-=o[k];if(r<=0)return k}return'fiat127'};
 const roadOK=(x,z)=>{const t=T(x,z);return t==='R'||t==='X'};
-function spawnTraffic(near,forceId){for(let t=0;t<40;t++){const[x,z]=pick(ROADT),d=dist2P(x+.5,z+.5);if(near?d>30:(d<19||d>34))continue;if(VEH.some(v=>Math.abs(v.x-x-.5)<2.2&&Math.abs(v.z-z-.5)<2.2))continue;
- const opts=[0,1,2,3].filter(k=>roadOK(x+DIRS[k][0],z+DIRS[k][1]));if(!opts.length)continue;const dir=pick(opts),id=forceId||pickW(TRAFFIC_W);
- const v=newVeh('traffic',id,null,x+.5,z+.5,Math.atan2(-DIRS[dir][0],-DIRS[dir][1]),{dir,tx:x,tz:z,spd:0,base:3.6+Math.random()*2.4});if(S&&S.festa)addFlag(v.g);return v}return null}
-const crossClosed=()=>false;
-function blockedAt(self,ax,az){const[px,pz]=ppos();if(Math.hypot(px-ax,pz-az)<(PL.car?PL.car.s.l*0.5+0.5:0.7))return true;
- for(const o of VEH){if(o===self)continue;const dx=o.x-ax,dz=o.z-az;if(dx>1.8||dx<-1.8||dz>1.8||dz<-1.8)continue;// conta l'ingombro vero (lungo e stretto): chi è parcheggiato di lato o viaggia nell'altra corsia non blocca
-  const fx=-Math.sin(o.ang),fz=-Math.cos(o.ang),t=clamp(-dx*fx-dz*fz,-o.s.l*0.4,o.s.l*0.4);if(Math.hypot(dx+fx*t,dz+fz*t)<o.s.w*0.4+0.24)return true}
- for(const p of PEDS)if(!p.dead&&Math.hypot(p.x-ax,p.z-az)<0.6)return true;return false}
-function trafficAI(v,dt){if(v.rev>0){v.rev-=dt;const fx=-Math.sin(v.ang),fz=-Math.cos(v.ang),nx=v.x-fx*1.3*dt,nz=v.z-fz*1.3*dt;if(fits(v.id,nx,nz,v.ang)){v.x=nx;v.z=nz}v.spd=0;
-  if(v.rev<=0){v.tx=Math.floor(v.x);v.tz=Math.floor(v.z);v.dir=(v.dir+2)%4;v.ghost=1.4;v.blk=0}return}
- if((v.blk||0)>2.5){v.blk=0;if(dist2P(v.x,v.z)>18){killVeh(v);spawnTraffic(false);return}v.rev=0.8;return}
- if(v.angry>0){v.angry-=dt;v.spd=Math.max(0,v.spd-10*dt);if(Math.random()<dt*0.8)sfx.horn(Math.max(0,1-dist2P(v.x,v.z)/20));moveTraffic(v,dt,0,0);return}
- const cx=v.tx+.5,cz=v.tz+.5;let dx=cx-v.x,dz=cz-v.z,d=Math.hypot(dx,dz);
- if(d<0.15){const opts=[];for(const[k,wt]of[[0,4],[1,1.6],[3,1.2]]){const nd=(v.dir+k)%4;if(roadOK(v.tx+DIRS[nd][0],v.tz+DIRS[nd][1]))opts.push([nd,wt])}
-  let nd;if(opts.length){let tt=opts.reduce((a,o)=>a+o[1],0),r=Math.random()*tt;for(const o of opts){r-=o[1];if(r<=0){nd=o[0];break}}if(nd==null)nd=opts[0][0]}else nd=(v.dir+2)%4;
-  let nx=v.tx+DIRS[nd][0],nz=v.tz+DIRS[nd][1];const r2=(nd+1)%4;if(roadOK(nx+DIRS[r2][0],nz+DIRS[r2][1])&&roadOK(v.tx+DIRS[r2][0],v.tz+DIRS[r2][1])){nx+=DIRS[r2][0];nz+=DIRS[r2][1]}
-  if(!roadOK(nx,nz)){nd=(v.dir+2)%4;nx=v.tx+DIRS[nd][0];nz=v.tz+DIRS[nd][1];if(!roadOK(nx,nz)){nx=v.tx;nz=v.tz}}v.dir=nd;v.tx=nx;v.tz=nz;dx=nx+.5-v.x;dz=nz+.5-v.z;d=Math.hypot(dx,dz)||1}
- const ux=dx/(d||1),uz=dz/(d||1),reach=v.s.l*0.5+0.75,gh=v.ghost>0,stop=!gh&&blockedAt(v,v.x+ux*reach,v.z+uz*reach);
- const far=reach+0.6+v.spd*0.3,slow=!gh&&!stop&&blockedAt(v,v.x+ux*far,v.z+uz*far);v.ghost=(v.ghost||0)-dt;
- const tg=(S&&S.festa?0.8:1)*Math.min(v.base,v.s.vmax*0.35)*(slow?0.4:1);
- if(stop){v.spd=Math.max(0,v.spd-14*dt);v.stopT+=dt;if(v.stopT>3.5&&!v.honked&&dist2P(v.x,v.z)<14){v.honked=true;sfx.horn(Math.max(0.2,1-dist2P(v.x,v.z)/14))}
-  if(v.stopT>5){v.stopT=0;v.honked=false;v.ghost=1.8;v.dir=(v.dir+2)%4;v.tx=Math.floor(v.x);v.tz=Math.floor(v.z)}}else{v.stopT=0;v.honked=false;v.spd+=(tg-v.spd)*Math.min(1,2.5*dt)}
- moveTraffic(v,dt,ux,uz,d)}
-function moveTraffic(v,dt,ux,uz,d){const st=Math.min(d||0,v.spd*dt);const nx=v.x+ux*st+v.pvx*dt,nz=v.z+uz*st+v.pvz*dt;if(fits(v.id,nx,nz,v.ang)){v.x=nx;v.z=nz;v.blk=0}else{v.pvx*=-0.3;v.pvz*=-0.3;if(v.spd>0.3)v.blk=(v.blk||0)+dt}
- const k=Math.exp(-4*dt);v.pvx*=k;v.pvz*=k;if(d>0.05){const ta=Math.atan2(-ux,-uz);turnCar(v,v.ang+wrapA(ta-v.ang)*Math.min(1,7*dt))}}
 /* posti auto lungo i marciapiedi */
 const PARK=[];for(let z=1;z<H-1;z++)for(let x=1;x<W-1;x++){if(G[z][x]!=='.')continue;if(DOORS.some(k=>PLACES[k]&&Math.abs(PLACES[k].x-x)<2&&Math.abs(PLACES[k].z-z)<2))continue;
  for(let k=0;k<4;k++){const[dx,dz]=DIRS[k];if(!roadOK(x+dx,z+dz))continue;const along=k%2===1?[[0,-1],[0,1]]:[[-1,0],[1,0]];if(!along.every(([a,c])=>G[z+c]&&G[z+c][x+a]==='.'))continue;
-  PARK.push({x:x+0.5+dx*0.1,z:z+0.5+dz*0.1,ang:k%2===1?(Math.random()<0.5?0:Math.PI):(Math.random()<0.5?Math.PI/2:-Math.PI/2),used:false});break}}
+  PARK.push({x:x+0.5,z:z+0.5,ang:k%2===1?(Math.random()<0.5?0:Math.PI):(Math.random()<0.5?Math.PI/2:-Math.PI/2),used:false});break}}
 const parkNear=(x,z,maxD)=>{let best=null,bd=maxD||1e9;for(const p of PARK){if(p.used)continue;const d=Math.hypot(p.x-x,p.z-z);if(d<bd&&!VEH.some(v=>Math.hypot(v.x-p.x,v.z-p.z)<2.2)){bd=d;best=p}}return best};
 function spawnParked(){const sh=PARK.slice().sort(()=>Math.random()-0.5);let n=0;for(const p of sh){if(n>=80)break;if(p.used||VEH.some(v=>Math.hypot(v.x-p.x,v.z-p.z)<3.4))continue;const id=pickW(TRAFFIC_W);p.used=true;newVeh('parked',id,null,p.x,p.z,p.ang);n++}
  {const f=LM.ferro_w;if(f){const p=parkNear(21,f.r[1]-3,8);if(p){p.used=true;newVeh('parked','vespa','#6f8f5a',p.x,p.z,p.ang)}}}
@@ -4036,6 +4012,83 @@ function enterCar(v){const k=v.patrol&&v.kind==='traffic'?'police':v.kind,id=v.i
  if(!S.coll.includes(id)){S.coll.push(id);toast('Nuovo modello: '+spec(id).n+' · collezione '+S.coll.length+'/'+NMOD)}sfx.blip()}
 function exitCar(){const v=PL.car;if(!v)return;if(Math.abs(v.vf)>3&&!(v.fireT>0)){toast('Rallenta per scendere');return}v.kind=v.hp<=0&&!(v.fireT>0)?'wreck':'parked';v.vl=0;v.vf=0;if(v.g.userData.rider)v.g.userData.rider.g.visible=false;
  const side=[Math.cos(v.ang)*-(v.s.w*0.5+0.4),Math.sin(v.ang)*(v.s.w*0.5+0.4)];PL.car=null;let[x,z]=[v.x+side[0],v.z+side[1]];if(!canStand(x,z,0.25)){[x,z]=freeSpotNear(v.x,v.z)}placeOnFoot(x,z);PL.ang=v.ang}
+
+/* ======== src/45_traffico.js ======== */
+/* ===================== traffico: corsie, curve, precedenze =====================
+   La rete si ricava dalla mappa. Un nodo è (casella, direzione) e vale solo sulla corsia di destra; le strade larghe una casella sono a senso unico.
+   Le auto seguono tratti dritti e archi di cerchio: niente diagonali, niente inversioni sul posto. */
+const LANE=(()=>{const N=W*H,inR=(x,z)=>inb(x,z)&&roadOK(x,z);
+ const run=(x,z,d)=>{const[dx,dz]=DIRS[d];let n=0;while(n<6){x+=dx;z+=dz;if(!inb(x,z))return 6;if(!roadOK(x,z))break;n++}return n};
+ const hr=new Uint8Array(N),vr=new Uint8Array(N);for(const[x,z]of ROADT.concat([]))0;
+ for(let z=0;z<H;z++)for(let x=0;x<W;x++)if(roadOK(x,z)){hr[z*W+x]=run(x,z,1)+run(x,z,3)+1;vr[z*W+x]=run(x,z,0)+run(x,z,2)+1}
+ const isJ=(x,z)=>inb(x,z)&&hr[z*W+x]>=5&&vr[z*W+x]>=5;
+ const laneOK=(x,z,d)=>{if(!inR(x,z))return false;if(isJ(x,z))return true;const k=z*W+x,vert=d%2===0;if((vert?vr:hr)[k]<5)return false;
+  const r=DIRS[(d+1)%4],l=DIRS[(d+3)%4];if(inR(x+r[0],z+r[1]))return false;if(!inR(x+l[0],z+l[1]))return vert?d===((x&1)?0:2):d===((z&1)?1:3);return true};
+ const turnOK=(mx,mz,nd)=>{const[a,c]=DIRS[nd];if(!isJ(mx,mz)||!laneOK(mx+a,mz+c,nd)&&inb(mx+a,mz+c))return false;for(let k=1;k<7;k++){const x=mx+a*k,z=mz+c*k;if(!inb(x,z))return k>1;if(!roadOK(x,z))return false;if(!isJ(x,z))return laneOK(x,z,nd)}return false};
+ const key=(x,z,d)=>(z*W+x)*4+d,ok=new Uint8Array(N*4);
+ // seguiti possibili di un nodo: [curva?, x, z, direzione]; null = si esce dalla mappa
+ const raw=(x,z,d)=>{const[a,c]=DIRS[d],mx=x+a,mz=z+c,o=[];if(!inb(mx,mz))return null;if(!roadOK(mx,mz))return o;if(laneOK(mx,mz,d))o.push([0,mx,mz,d]);
+  for(const t of[1,3]){const nd=(d+t)%4;if(turnOK(mx,mz,nd)){const[p,q]=DIRS[nd];if(inb(mx+p,mz+q))o.push([t,mx+p,mz+q,nd])}}return o};
+ for(let z=0;z<H;z++)for(let x=0;x<W;x++)for(let d=0;d<4;d++)if(laneOK(x,z,d))ok[key(x,z,d)]=1;
+ // si tolgono i vicoli ciechi: resta solo ciò da cui si può proseguire
+ for(let ch=true;ch;){ch=false;for(let k=0;k<N*4;k++)if(ok[k]){const d=k%4,t=k>>2,s=raw(t%W,(t/W)|0,d);if(s&&!s.some(q=>ok[key(q[1],q[2],q[3])])){ok[k]=0;ch=true}}}
+ const jid=new Int32Array(N);let nj=0;for(let k0=0;k0<N;k0++){if(jid[k0]||!isJ(k0%W,(k0/W)|0))continue;nj++;const Q=[k0];jid[k0]=nj;while(Q.length){const k=Q.pop(),x=k%W,z=(k/W)|0;for(const[a,c]of DIRS)for(let g=1;g<=4;g++){const X=x+a*g,Z=z+c*g;if(!inR(X,Z))break;if(!isJ(X,Z))continue;for(let h=1;h<g;h++)jid[(z+c*h)*W+x+a*h]=nj;if(!jid[Z*W+X]){jid[Z*W+X]=nj;Q.push(Z*W+X)}break}}} // incroci a meno di un'auto di distanza valgono come uno solo
+ const nodes=[];for(let k=0;k<N*4;k++)if(ok[k]&&!isJ((k>>2)%W,((k>>2)/W)|0))nodes.push(k);
+ const succ=(x,z,d)=>{const s=raw(x,z,d);return s&&s.filter(q=>ok[key(q[1],q[2],q[3])])};
+ const jAt=(x,z)=>{x=Math.floor(x);z=Math.floor(z);return inb(x,z)?jid[z*W+x]:0};
+ return{succ,nodes,jAt,nj,ok,key}})();
+const ARC=Math.PI/2,JOCC=new Map();
+/* aggiunge un tratto al percorso */
+function planMore(v){const e=v.end;if(!e)return false;const s=LANE.succ(e[0],e[1],e[2]);if(!s){v.path.push({x:e[0]+.5,z:e[1]+.5,d:e[2],t:0,nd:e[2],len:1.5,out:true});v.end=null;return true}
+ if(!s.length){v.end=null;return false}let tt=0;const w=s.map(q=>{const k=q[0]===0?4:q[0]===1?1.6:1.2;tt+=k;return k});let r=Math.random()*tt,i=0;while(i<s.length-1&&(r-=w[i])>0)i++;const q=s[i];
+ v.path.push({x:e[0]+.5,z:e[1]+.5,d:e[2],t:q[0],nd:q[3],len:q[0]?ARC:1});v.end=[q[1],q[2],q[3]];return true}
+/* punto e direzione del percorso, a una certa distanza davanti all'auto */
+function railAt(v,dist){let q=v.q+dist,i=0;for(;;){while(i>=v.path.length)if(!planMore(v)){const p=v.path[v.path.length-1];if(!p)return null;q=p.len;i=v.path.length-1;break}const p=v.path[i];if(q<=p.len||(i===v.path.length-1&&!v.end))break;q-=p.len;i++}
+ const p=v.path[i],D=DIRS[p.d];if(!p.t)return[p.x+D[0]*q,p.z+D[1]*q,D[0],D[1],p];const E=DIRS[p.nd],a=Math.min(ARC,Math.max(0,q)),s=Math.sin(a),c=Math.cos(a);return[p.x+D[0]*s+E[0]*(1-c),p.z+D[1]*s+E[1]*(1-c),D[0]*c+E[0]*s,D[1]*c+E[1]*s,p]}
+/* chi è dentro l'incrocio non aspetta chi sta fermo alla linea in un'altra direzione; se due si aspettano a vicenda, passa il primo della lista */
+const cede=(v,o,inJ)=>o.kind!=='traffic'||!(Math.abs(wrapA(o.ang-v.ang))>0.6&&inJ&&!o.J&&o.spd<0.3||o.dbg===v&&o.spd<0.1&&v.spd<0.1&&VEH.indexOf(v)<VEH.indexOf(o));
+function blockedAt(self,ax,az,inJ){const[px,pz]=ppos();if(!PL.car&&Math.hypot(px-ax,pz-az)<0.7)return PL;
+ for(const o of VEH){if(o===self||o.sinking)continue;if(!cede(self,o,inJ))continue;const dx=o.x-ax,dz=o.z-az;if(dx>1.8||dx<-1.8||dz>1.8||dz<-1.8)continue;
+  const fx=-Math.sin(o.ang),fz=-Math.cos(o.ang),t=clamp(-dx*fx-dz*fz,-o.s.l*0.45,o.s.l*0.45);if(Math.hypot(dx+fx*t,dz+fz*t)<o.s.w*0.4+0.14)return o}
+ for(const p of PEDS)if(!p.dead&&Math.hypot(p.x-ax,p.z-az)<0.55)return p;return null}
+/* incroci: entra chi non taglia la strada a chi è già dentro */
+function joinJ(v,j,d,straight){let L=JOCC.get(j);if(!L)JOCC.set(j,L=[]);for(let i=L.length-1;i>=0;i--){const o=L[i].v;if(o.kind!=='traffic'||o.J!==j||o.gone)L.splice(i,1)}
+ for(const o of L)if(o.v!==v&&!(o.d===d||straight&&o.straight&&(o.d+2)%4===d))return false;if(!L.some(o=>o.v===v))L.push({v,d,straight});v.J=j;return true}
+function addTraffic(k,forceId){const d=k%4,c=k>>2,x=c%W,z=(c/W)|0,v=newVeh('traffic',forceId||pickW(TRAFFIC_W),null,x+.5,z+.5,Math.atan2(-DIRS[d][0],-DIRS[d][1]),{spd:2,base:3.8+Math.random()*2.2,path:[],q:0,end:[x,z,d],lat:0,latT:0,ex:0,ez:0,lx:x+.5,lz:z+.5,J:0});if(S&&S.festa)addFlag(v.g);return v}
+function spawnTraffic(near,forceId){for(let t=0;t<60;t++){const k=pick(LANE.nodes),d=k%4,c=k>>2,x=c%W,z=(c/W)|0,e=dist2P(x+.5,z+.5);if(near?(e>30||e<4):(e<19||e>34))continue;if(VEH.some(v=>Math.abs(v.x-x-.5)<2.6&&Math.abs(v.z-z-.5)<2.6))continue;
+ return addTraffic(k,forceId)}return null}
+function dropDriver(v){v.kind='parked';v.J=0;v.vf=v.vl=0;v.pvx*=0.5;v.pvz*=0.5;const p=spawnCiv(v.x+Math.cos(v.ang)*-0.9,v.z+Math.sin(v.ang)*0.9);if(p)p.flee=5}
+function trafficAI(v,dt){const hl=v.s.l*0.5;
+ // spinte ricevute dall'ultimo fotogramma: avanti e indietro spostano lungo il percorso, di lato si rientra piano
+ let R=railAt(v,0);if(!R){v.gone=true;killVeh(v);return}
+ v.ex+=v.x-v.lx+v.pvx*dt;v.ez+=v.z-v.lz+v.pvz*dt;const kd=Math.exp(-4*dt);v.pvx*=kd;v.pvz*=kd;
+ const al=v.ex*R[2]+v.ez*R[3];v.q=Math.max(0,v.q+al);v.ex-=al*R[2];v.ez-=al*R[3];
+ if(Math.hypot(v.ex,v.ez)>1.15){dropDriver(v);return} // botta forte: l'auto resta lì e il guidatore scappa
+ let tg=(S&&S.festa?0.8:1)*Math.min(v.base,v.s.vmax*0.35),stop=false,why=null;v.ghost=(v.ghost||0)-dt;
+ if(v.angry>0){v.angry-=dt;stop=true;if(Math.random()<dt*0.8)sfx.horn(Math.max(0,1-dist2P(v.x,v.z)/20))}
+ const L=v.lat,at=(d,l)=>{const r=railAt(v,d);return[r[0]+r[3]*l,r[1]-r[2]*l,r]}; // l>0: verso sinistra
+ for(const[g,f]of[[0.2,0],[0.9,0.3],[1.8,0.62]]){const p=at(hl+g,L),o=blockedAt(v,p[0],p[1],v.J);if(o){if(!f){stop=true;why=o}else tg*=f;break}}
+ for(const g of[0,0.8,1.5])if(railAt(v,g)[4].t)tg=Math.min(tg,2.9);
+ // precedenza all'incrocio, senza occuparlo se dopo è pieno
+ if(!stop){for(const g of[0.12,0.45,0.8]){const r=railAt(v,hl+g),j=LANE.jAt(r[0],r[1]);if(!j||j===v.J)continue;let ex=hl+g,tr=false,d0=railAt(v,0)[4].d;while(ex<hl+9){const q=railAt(v,ex);if(q[4].t)tr=true;if(LANE.jAt(q[0],q[1])!==j)break;ex+=0.5}
+   const a=railAt(v,ex+0.3),b=railAt(v,ex+hl*2),oa=blockedAt(v,a[0],a[1])||blockedAt(v,b[0],b[1]),full=oa&&!(Math.abs(oa.spd||oa.vf||0)>1.2);
+   if(v.ghost<=0&&full||!joinJ(v,j,d0,!tr)){if(g<0.5)stop=true;else tg*=0.35}break}}
+ if(v.J){const h=[-Math.sin(v.ang),-Math.cos(v.ang)];if(LANE.jAt(v.x,v.z)!==v.J&&LANE.jAt(v.x-h[0]*hl,v.z-h[1]*hl)!==v.J){const r=railAt(v,hl+0.8);if(LANE.jAt(r[0],r[1])!==v.J&&LANE.jAt(...railAt(v,hl))!==v.J)v.J=0}}
+ // ostacolo fermo davanti: se l'altra corsia è libera lo si supera, con uno spostamento dolce
+ const dritto=()=>{for(let d=0;d<=5;d+=1){const r=railAt(v,d);if(r[4].t||LANE.jAt(r[0],r[1]))return false}return true};
+ if(stop&&why){v.stopT+=dt;const fermo=why.kind!=='traffic'&&!(Math.abs(why.vf||0)>0.5);
+  if(v.stopT>3.5&&!v.honked&&dist2P(v.x,v.z)<14){v.honked=true;sfx.horn(Math.max(0.2,1-dist2P(v.x,v.z)/14))}
+  if(fermo&&v.stopT>1.5&&!v.latT&&dritto()){let ok=true;for(let d=-0.5;d<=6.5&&ok;d+=0.8){const p=at(Math.max(d,-v.q),1);if(!roadOK(Math.floor(p[0]),Math.floor(p[1]))||blockedAt(v,p[0],p[1]))ok=false}if(ok){v.latT=1;v.passT=0;v.q=Math.max(0,v.q-0.25)}}
+  if(v.stopT>10&&dist2P(v.x,v.z)>(isTouch?13:19)){v.gone=true;killVeh(v);return}}
+ else{if(!stop){v.stopT=0;v.honked=false}else if((v.waitJ=(v.waitJ||0)+dt)>14){v.waitJ=0;v.ghost=2;const j=LANE.jAt(...railAt(v,hl+0.3));if(j&&dist2P(v.x,v.z)>19)JOCC.delete(j)}}
+ v.dbg=why;if(!stop)v.waitJ=0;
+ if(v.latT){if(stop&&v.lat<0.7&&v.stopT<6&&!(v.angry>0))stop=false,tg=1.3;let ok=true;for(let d=-1.2;d<=hl+1.6&&ok;d+=0.7){const p=at(Math.max(d,-v.q),0);if(blockedAt(v,p[0],p[1]))ok=false}if(ok||!dritto()&&v.lat>0.9)v.latT=0}
+ if(stop)v.spd=Math.max(0,v.spd-15*dt);else v.spd+=clamp(tg-v.spd,-10*dt,5*dt);
+ const ds=v.spd*dt;v.q+=ds;while(v.path.length&&v.q>v.path[0].len){if(v.path[0].out){v.gone=true;killVeh(v);return}if(v.path.length<2&&!planMore(v)){v.gone=true;killVeh(v);return}v.q-=v.path[0].len;v.path.shift()}
+ // spostamenti di lato mai più ripidi di 20 gradi
+ const mx=0.36*ds,dl=clamp(v.latT-v.lat,-mx,mx);v.lat+=dl;const em=Math.hypot(v.ex,v.ez);let cx=0,cz=0;if(em>1e-4){const s=Math.min(em,mx);cx=-v.ex/em*s;cz=-v.ez/em*s;v.ex+=cx;v.ez+=cz}
+ R=railAt(v,0);v.x=R[0]+R[3]*v.lat+v.ex;v.z=R[1]-R[2]*v.lat+v.ez;v.lx=v.x;v.lz=v.z;
+ if(ds>1e-4){const hx=R[2]*ds+R[3]*dl+cx,hz=R[3]*ds-R[2]*dl+cz;v.ang=wrapA(v.ang+clamp(wrapA(Math.atan2(-hx,-hz)-v.ang),-6*dt,6*dt))}}
 
 /* ======== src/50_combat.js ======== */
 /* ===================== a piedi: armi, passanti, bande, agenti, raccolte ===================== */
@@ -4063,6 +4116,8 @@ const TEAMS={
  cop:{hp:70,spd:2.6,wep:'pist',acc:0.45,look:{shirt:'#2b3f73',pants:'#1c2541',cap:'#1c2541',sleeve:'#2b3f73'}},
  fal:{hp:55,spd:2.4,wep:'mani',acc:0.5,look:{shirt:'#7a5c3e',pants:'#3e2c1c',sleeve:'#e8e1c8'}},
  vincenzo:{hp:120,spd:2.1,wep:'lup',acc:0.5,look:{shirt:'#e8e1c8',pants:'#3e2c1c',hair:'#bdbdbd'}},
+ bar:{hp:50,spd:2.4,wep:'mani',acc:0.5,look:{shirt:'#cbd5e1',pants:'#334155'}},
+ walter:{hp:80,spd:2.4,wep:'pist',acc:0.34,look:{shirt:'#8c6f3f',pants:'#4a3b22',hair:'#2a1a10',sleeve:'#8c6f3f'}},
  guard:{hp:80,spd:2.5,wep:'pist',acc:0.42,look:{shirt:'#111827',pants:'#111827',hair:'#1a1a1a'}},
  sd:{hp:75,spd:2.6,wep:'pist',acc:0.42,look:{shirt:'#1f7a4d',pants:'#1f2937'}},
  sd_boss:{hp:130,spd:2.3,wep:'mitra',acc:0.45,look:{shirt:'#0f3d26',pants:'#111',hair:'#333'}},
@@ -4233,22 +4288,23 @@ STEPS.m1={setup(){M.spider=parkMission('spider','#c1121f','falegnameria',6);M.ga
   if(dist2P(sp.x,sp.z)<7)for(const p of alive(M.gar)){if(!p.hostile){p.hostile=true;p.alert=true;if(!M.warned){M.warned=true;toast('«Oh! Lascia stare la macchina del principale!»')}}}
   if(sp.kind==='wreck'||sp.sinking)return fail('La Spider è distrutta. Il Saraceno non sarà contento.','m1');
   if(PL.car===sp)go('m1b')}};
-STEPS.m1b={setup(){objAt('autosilo','Porta la Spider all\'Autosilo di Zanni');toast('Il telo vola via. La Spider è tua.');M.callT=12},
+STEPS.m1b={setup(){objAt('autosilo','Porta la Spider all\'Autosilo di Zanni');toast('Il telo vola via. La Spider è tua.');M.callT=12;const q=DOOR('falegnameria');M.vin=spawnPed('vincenzo',q.x+.5,q.z+.5,{keep:true,alert:true,guardX:q.x+.5,guardZ:q.z+.5,leash:[q.x,q.z,9]});setTimeout(()=>{if(S&&S.ph==='m1b')toast('Vincenzo esce con la doppietta da caccia. Via, via!')},1500)},
  tick(dt){const sp=M.spider;if(!sp||sp.kind==='wreck')return fail('La Spider è distrutta.','m1');if(PL.car!==sp){OBJ.x=sp.x;OBJ.z=sp.z;setObj('Torna sulla Spider',sp.x,sp.z);return}
   // la prima volante: arriva dopo un po', una sola, e serve a imparare a seminarla
   if(M.callT>0&&(M.callT-=dt)<=0&&!nearPlace('autosilo',14)){toast('Dalla falegnameria hanno chiamato il 113: una Pantera ti cerca.');addHeat(Math.max(0,1-S.heat))}
   objAt('autosilo','Porta la Spider all\'Autosilo di Zanni'+(lvl()?' · prima seminale volanti':''));
   if(nearPlace('autosilo',3.2)&&Math.abs(sp.vf)<1.5){if(lvl()>0){setHint('Con le volanti alle calcagna il garage non apre');return}
    S.ph='wait';exitCar();killVeh(sp);M.spider=null;S.lire+=2000000;sfx.jingle();big('+ L. 2.000.000');
-   (async()=>{await say(['Bella. Il garagista la smonta stanotte, domani è un\'altra macchina.','Adesso il lavoro vero. Dino Volante, quello della televisione, tiene una cassaforte in casa, sul lungomare.','Ci vai con l\'Alfetta di Vincenzo: così, se qualcuno vede, vede la macchina di un falegname.'],'IL SARACENO (al telefono del garage)');go('m2')})()}}};
-/* ---------------- M2: l'Alfetta di Vincenzo e la cassaforte di Dino Volante ---------------- */
-STEPS.m2={setup(){M.alf=parkMission('alfetta','#1e293b','falegnameria',8);const q=DOOR('falegnameria');
- M.vin=spawnPed('vincenzo',q.x+.5,q.z+.5,{keep:true,guardX:q.x+.5,guardZ:q.z+.5,leash:[q.x,q.z,10]});M.gar2=alive(M.gar).length?alive(M.gar):crew('fal','falegnameria',2,{leash:[q.x,q.z,9]});
- for(const p of M.gar2.concat([M.vin]))p.hostile=true;objAt('falegnameria','Prendi l\'Alfetta di Vincenzo. Lui ha la doppietta da caccia.');big('L\'ALFETTA DEL FALEGNAME')},
- tick(){const a=M.alf;if(!a)return;OBJ.x=a.x;OBJ.z=a.z;if(a.kind==='wreck')return fail('Hai distrutto l\'Alfetta.','m2');
-  if(M.vin&&M.vin.dead&&!M.vinD){M.vinD=true;toast('Vincenzo è a terra. La doppietta pure.')}
+   (async()=>{await say(['Bella. Il garagista la smonta stanotte, domani è un\'altra macchina.','Adesso il lavoro vero. Dino Volante, quello della televisione, tiene una cassaforte in casa, sul lungomare.','Ti serve una macchina seria, col bagagliaio grande. Al Bar Astoria c\'è Walter, rappresentante di gioielli: ha un\'Alfetta blu parcheggiata fuori.','Lui sta dentro, davanti al televisore. Prendila e vai al lungomare. Occhio che gira armato, per via del campionario.'],'IL SARACENO (al telefono del garage)');go('m2')})()}}};
+/* ---------------- M2: l'Alfetta di Walter al Bar Astoria e la cassaforte di Dino Volante ---------------- */
+STEPS.m2={setup(){M.alf=parkMission('alfetta','#1e293b','astoria',9);const q=DOOR('astoria');M.bar=crew('bar','astoria',2,{hostile:false,leash:[q.x,q.z,11]});M.walT=0;
+ objAt('astoria','Bar Astoria: ruba l\'Alfetta blu di Walter');big('L\'ALFETTA DEL BAR ASTORIA')},
+ tick(dt){const a=M.alf;if(!a)return;OBJ.x=a.x;OBJ.z=a.z;if(a.kind==='wreck')return fail('Hai distrutto l\'Alfetta.','m2');
+  // ti avvicini: i due che fumano fuori se ne accorgono, poi esce Walter
+  if(!M.visto&&dist2P(a.x,a.z)<6){M.visto=true;M.walT=2.5;for(const p of alive(M.bar)){p.hostile=true;p.alert=true}toast('«Walter! Esci, che ti stanno a guardare la macchina!»')}
+  if(M.walT>0&&(M.walT-=dt)<=0){const q=DOOR('astoria');M.wal=spawnPed('walter',q.x+.5,q.z+.5,{keep:true,alert:true,guardX:q.x+.5,guardZ:q.z+.5,leash:[q.x,q.z,12]});toast('«Oh! C\'è il campionario là dentro!»')}
   if(PL.car===a)go('m2b')}};
-STEPS.m2b={setup(){objAt('casa','Parcheggia l\'Alfetta davanti a Casa Volante, sul lungomare');toast('Le chiavi erano nel cruscotto. Falegnami.')},
+STEPS.m2b={setup(){objAt('casa','Parcheggia l\'Alfetta davanti a Casa Volante, sul lungomare');if(M.alf)M.alf.mission=true;toast('Le chiavi nel cruscotto, il campionario sul sedile. Orologi. Falsi.')},
  tick(){const a=M.alf;if(!a||a.kind==='wreck')return fail('Hai distrutto l\'Alfetta.','m2');const q=DOOR('casa');
   if(Math.hypot(a.x-q.x-.5,a.z-q.z-.5)<4.5&&Math.abs(a.vf||0)<1){if(PL.car===a){setHint('Scendi dall\'Alfetta ('+(isTouch?'B':'E')+')');return}go('m2c')}
   else if(PL.car!==a)setObj('Torna sull\'Alfetta',a.x,a.z);else objAt('casa','Parcheggia l\'Alfetta davanti a Casa Volante, sul lungomare')}};
@@ -4356,7 +4412,7 @@ function vehiclesTick(dt){const[px,pz]=ppos(),now=performance.now()/1000;let sir
   if(v.kind==='wreck'){v.wreckT=(v.wreckT||0)+dt;if(v.wreckT>45&&d>30){killVeh(v);continue}}
   if(v.fireT>0){v.fireT-=dt;if(v.fireT<=0){explodeVeh(v);continue}}
   if(d<40){smokeFor(v,dt);act.push(v)}
-  if(v.kind==='player')carControl(v,dt);else if(v.kind==='police'){policeAI(v,dt);sirK=Math.max(sirK,lvl()>=1?clamp(1-d/34,0,1):0)}else if(v.kind==='traffic'){if(d<40)trafficAI(v,dt)}
+  if(v.kind==='player')carControl(v,dt);else if(v.kind==='police'){policeAI(v,dt);sirK=Math.max(sirK,lvl()>=1?clamp(1-d/34,0,1):0)}else if(v.kind==='traffic'){trafficAI(v,dt)}
   else if(v.kind==='parked'||v.kind==='wreck'){if(v.pvx||v.pvz){const nx=v.x+v.pvx*dt,nz=v.z+v.pvz*dt;if(fits(v.id,nx,nz,v.ang)){v.x=nx;v.z=nz}else{v.pvx*=-0.3;v.pvz*=-0.3}const k=Math.exp(-3*dt);v.pvx*=k;v.pvz*=k;if(Math.abs(v.pvx)+Math.abs(v.pvz)<0.03)v.pvx=v.pvz=0}
    if(v.pva){if(fits(v.id,v.x,v.z,v.ang+v.pva*dt))v.ang+=v.pva*dt;v.pva*=Math.exp(-3*dt);if(Math.abs(v.pva)<0.02)v.pva=0}}
   v.g.position.set(v.x,0,v.z);v.g.rotation.y=v.ang;const b=v.g.userData.body;b.rotation.z=clamp((v.vl||0)*0.012,-0.06,0.06);b.rotation.x=clamp(-(v.acc||0)*0.002,-0.03,0.03);
@@ -4522,7 +4578,7 @@ function frame(t){requestAnimationFrame(frame);const dt=Math.min(0.05,(t-last)/1
  if(!S)return;camTick(dt);hudTick(dt);if(SET.music)musicTick();WORLD.draw(dt)}
 requestAnimationFrame(frame);
 WORLD.setToast(t=>toast(t));
-window.__pc={step:(n,dt)=>{for(let i=0;i<n;i++){if(DLG)break;gameTick(dt||0.05)}},get S(){return S},PL,VEH,PEDS,PICKS,PLACES,LM,M,go,STEPS,OBJ,addHeat,lvl,giveWeapon,newGame,T,G,WORLD,streetAt,quartiere,joy:JOY,fits,enter:enterCar};
+window.__pc={step:(n,dt)=>{for(let i=0;i<n;i++){if(DLG)break;gameTick(dt||0.05)}},get S(){return S},PL,VEH,PEDS,PICKS,PLACES,LM,M,go,STEPS,OBJ,addHeat,lvl,giveWeapon,newGame,T,G,WORLD,streetAt,quartiere,joy:JOY,fits,enter:enterCar,LANE,addTraffic};
 
 })();
 }

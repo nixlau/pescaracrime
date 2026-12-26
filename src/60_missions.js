@@ -40,22 +40,23 @@ STEPS.m1={setup(){M.spider=parkMission('spider','#c1121f','falegnameria',6);M.ga
   if(dist2P(sp.x,sp.z)<7)for(const p of alive(M.gar)){if(!p.hostile){p.hostile=true;p.alert=true;if(!M.warned){M.warned=true;toast('«Oh! Lascia stare la macchina del principale!»')}}}
   if(sp.kind==='wreck'||sp.sinking)return fail('La Spider è distrutta. Il Saraceno non sarà contento.','m1');
   if(PL.car===sp)go('m1b')}};
-STEPS.m1b={setup(){objAt('autosilo','Porta la Spider all\'Autosilo di Zanni');toast('Il telo vola via. La Spider è tua.');M.callT=12},
+STEPS.m1b={setup(){objAt('autosilo','Porta la Spider all\'Autosilo di Zanni');toast('Il telo vola via. La Spider è tua.');M.callT=12;const q=DOOR('falegnameria');M.vin=spawnPed('vincenzo',q.x+.5,q.z+.5,{keep:true,alert:true,guardX:q.x+.5,guardZ:q.z+.5,leash:[q.x,q.z,9]});setTimeout(()=>{if(S&&S.ph==='m1b')toast('Vincenzo esce con la doppietta da caccia. Via, via!')},1500)},
  tick(dt){const sp=M.spider;if(!sp||sp.kind==='wreck')return fail('La Spider è distrutta.','m1');if(PL.car!==sp){OBJ.x=sp.x;OBJ.z=sp.z;setObj('Torna sulla Spider',sp.x,sp.z);return}
   // la prima volante: arriva dopo un po', una sola, e serve a imparare a seminarla
   if(M.callT>0&&(M.callT-=dt)<=0&&!nearPlace('autosilo',14)){toast('Dalla falegnameria hanno chiamato il 113: una Pantera ti cerca.');addHeat(Math.max(0,1-S.heat))}
   objAt('autosilo','Porta la Spider all\'Autosilo di Zanni'+(lvl()?' · prima seminale volanti':''));
   if(nearPlace('autosilo',3.2)&&Math.abs(sp.vf)<1.5){if(lvl()>0){setHint('Con le volanti alle calcagna il garage non apre');return}
    S.ph='wait';exitCar();killVeh(sp);M.spider=null;S.lire+=2000000;sfx.jingle();big('+ L. 2.000.000');
-   (async()=>{await say(['Bella. Il garagista la smonta stanotte, domani è un\'altra macchina.','Adesso il lavoro vero. Dino Volante, quello della televisione, tiene una cassaforte in casa, sul lungomare.','Ci vai con l\'Alfetta di Vincenzo: così, se qualcuno vede, vede la macchina di un falegname.'],'IL SARACENO (al telefono del garage)');go('m2')})()}}};
-/* ---------------- M2: l'Alfetta di Vincenzo e la cassaforte di Dino Volante ---------------- */
-STEPS.m2={setup(){M.alf=parkMission('alfetta','#1e293b','falegnameria',8);const q=DOOR('falegnameria');
- M.vin=spawnPed('vincenzo',q.x+.5,q.z+.5,{keep:true,guardX:q.x+.5,guardZ:q.z+.5,leash:[q.x,q.z,10]});M.gar2=alive(M.gar).length?alive(M.gar):crew('fal','falegnameria',2,{leash:[q.x,q.z,9]});
- for(const p of M.gar2.concat([M.vin]))p.hostile=true;objAt('falegnameria','Prendi l\'Alfetta di Vincenzo. Lui ha la doppietta da caccia.');big('L\'ALFETTA DEL FALEGNAME')},
- tick(){const a=M.alf;if(!a)return;OBJ.x=a.x;OBJ.z=a.z;if(a.kind==='wreck')return fail('Hai distrutto l\'Alfetta.','m2');
-  if(M.vin&&M.vin.dead&&!M.vinD){M.vinD=true;toast('Vincenzo è a terra. La doppietta pure.')}
+   (async()=>{await say(['Bella. Il garagista la smonta stanotte, domani è un\'altra macchina.','Adesso il lavoro vero. Dino Volante, quello della televisione, tiene una cassaforte in casa, sul lungomare.','Ti serve una macchina seria, col bagagliaio grande. Al Bar Astoria c\'è Walter, rappresentante di gioielli: ha un\'Alfetta blu parcheggiata fuori.','Lui sta dentro, davanti al televisore. Prendila e vai al lungomare. Occhio che gira armato, per via del campionario.'],'IL SARACENO (al telefono del garage)');go('m2')})()}}};
+/* ---------------- M2: l'Alfetta di Walter al Bar Astoria e la cassaforte di Dino Volante ---------------- */
+STEPS.m2={setup(){M.alf=parkMission('alfetta','#1e293b','astoria',9);const q=DOOR('astoria');M.bar=crew('bar','astoria',2,{hostile:false,leash:[q.x,q.z,11]});M.walT=0;
+ objAt('astoria','Bar Astoria: ruba l\'Alfetta blu di Walter');big('L\'ALFETTA DEL BAR ASTORIA')},
+ tick(dt){const a=M.alf;if(!a)return;OBJ.x=a.x;OBJ.z=a.z;if(a.kind==='wreck')return fail('Hai distrutto l\'Alfetta.','m2');
+  // ti avvicini: i due che fumano fuori se ne accorgono, poi esce Walter
+  if(!M.visto&&dist2P(a.x,a.z)<6){M.visto=true;M.walT=2.5;for(const p of alive(M.bar)){p.hostile=true;p.alert=true}toast('«Walter! Esci, che ti stanno a guardare la macchina!»')}
+  if(M.walT>0&&(M.walT-=dt)<=0){const q=DOOR('astoria');M.wal=spawnPed('walter',q.x+.5,q.z+.5,{keep:true,alert:true,guardX:q.x+.5,guardZ:q.z+.5,leash:[q.x,q.z,12]});toast('«Oh! C\'è il campionario là dentro!»')}
   if(PL.car===a)go('m2b')}};
-STEPS.m2b={setup(){objAt('casa','Parcheggia l\'Alfetta davanti a Casa Volante, sul lungomare');toast('Le chiavi erano nel cruscotto. Falegnami.')},
+STEPS.m2b={setup(){objAt('casa','Parcheggia l\'Alfetta davanti a Casa Volante, sul lungomare');if(M.alf)M.alf.mission=true;toast('Le chiavi nel cruscotto, il campionario sul sedile. Orologi. Falsi.')},
  tick(){const a=M.alf;if(!a||a.kind==='wreck')return fail('Hai distrutto l\'Alfetta.','m2');const q=DOOR('casa');
   if(Math.hypot(a.x-q.x-.5,a.z-q.z-.5)<4.5&&Math.abs(a.vf||0)<1){if(PL.car===a){setHint('Scendi dall\'Alfetta ('+(isTouch?'B':'E')+')');return}go('m2c')}
   else if(PL.car!==a)setObj('Torna sull\'Alfetta',a.x,a.z);else objAt('casa','Parcheggia l\'Alfetta davanti a Casa Volante, sul lungomare')}};
