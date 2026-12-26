@@ -173,7 +173,7 @@ function freeTick(){if(!S.order&&S.orders<1&&!S.flags.orderHint){S.flags.orderHi
 let downT=0;
 function busted(){if(S.ph==='dead')return;const prev=S.ph;S.busted++;downT=3;S.ph='dead';big('ARRESTATO');sfx.carosello&&tone(300,0.5,'square',0.05);
  setTimeout(()=>respawn('questura','Due ore di Questura, un avvocato di Chieti e una multa salata.',prev),2600)}
-function wasted(){if(S.ph==='dead')return;const prev=S.ph;S.wasted++;S.ph='dead';PL.p.die();big('SEI A TERRA');tone(110,0.8,'sawtooth',0.06);
+function wasted(){if(S.ph==='dead')return;const prev=S.ph;S.wasted++;S.ph='dead';PL.p.die();big('SEI A TERRA');tone(110,0.8,'sawtooth',0.06);if(SCONTRI[prev]){setTimeout(()=>rialzati(prev),1900);return}
  setTimeout(()=>respawn('ospedale','Ti hanno ricucito al Santo Spirito. Il conto lo paghi tu.',prev),2600)}
 function respawn(k,msg,prev){if(RAP||S.borsa>0){const b=Math.floor(RAP?RAP.b:S.borsa);RAP=null;S.borsa=0;msg+=' In borsa c\'erano '+fmtL(Math.floor(b/10000)*10000)+': persi, non erano ancora tuoi.'}if(PL.car){const v=PL.car;exitCar();if(v.mission&&M.alf!==v)killVeh(v)}const q=DOOR(k);PL.p.g.rotation.set(0,0,0);PL.p.g.position.y=0;PL.p=Object.assign(PL.p,{dead:false});
  scene.remove(PL.p.g);PL.p=makePerson({shirt:'#c98a2e',pants:'#26344f',hair:'#141414',skin:'#d9a57c'});scene.add(PL.p.g);placeOnFoot(q.x+.5,q.z+.5);

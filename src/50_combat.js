@@ -40,7 +40,7 @@ function spawnCop(v,lato){const sd=lato?-1:1,fx=Math.cos(v.ang)*-(v.s.w*0.5+0.35
  return spawnPed('cop',x,z,{alert:true,look:v.id==='gazzella'?{shirt:'#151b28',pants:'#151b28',cap:'#151b28'}:{}})}
 const removePed=p=>{const i=PEDS.indexOf(p);if(i>=0)PEDS.splice(i,1);scene.remove(p.g||p.p.g);if(p.pool)scene.remove(p.pool)};
 const poolGeo=new THREE.CircleGeometry(0.5,14).rotateX(-Math.PI/2),poolMat=new THREE.MeshStandardMaterial({color:col('#5a0b0b'),roughness:0.3,transparent:true,opacity:0.85,depthWrite:false});
-function pedHurt(p,dmg,byPlayer,dir){if(p.dead)return;p.hp-=dmg;p.alert=true;
+function pedHurt(p,dmg,byPlayer,dir){if(p.dead||p.amico&&byPlayer)return;p.hp-=dmg;p.alert=true;
  const j=()=>Math.random()-.5;for(let i=0;i<6;i++)sp3(p.x,0.55,p.z,(dir?dir[0]*2:0)+j()*2,0.6+Math.random(),(dir?dir[1]*2:0)+j()*2,0.5,0.03,0.03,0.12,0.5,1);
  if(p.team==='civ'){p.flee=8;if(byPlayer&&Math.random()<0.5)sfx.hit()}
  if(byPlayer&&p.team==='gang')p.hostile=true;
@@ -59,20 +59,20 @@ function pHurt(dmg){if(!S||S.ph==='dead'||PL.god)return;if(S.arm>0){const a=Math
 let fireCD=0;
 const hostileTo=p=>!p.dead&&(p.hostile||(p.team==='cop'&&lvl()>=1));
 function aimTarget(ox,oz,ang,range,cone,inCar){let best=null,bs=1e9;const fx=-Math.sin(ang),fz=-Math.cos(ang);
- for(const p of PEDS){if(p.dead||p.gone)continue;const dx=p.x-ox,dz=p.z-oz,d=Math.hypot(dx,dz);if(d>range||d<0.2)continue;const c=(dx*fx+dz*fz)/d;const lim=hostileTo(p)?cone:Math.min(cone,0.35);if(Math.acos(clamp(c,-1,1))>lim)continue;
+ for(const p of PEDS){if(p.dead||p.gone||p.amico)continue;const dx=p.x-ox,dz=p.z-oz,d=Math.hypot(dx,dz);if(d>range||d<0.2)continue;const c=(dx*fx+dz*fz)/d;const lim=hostileTo(p)?cone:Math.min(cone,0.35);if(Math.acos(clamp(c,-1,1))>lim)continue;
   if(!losClear(ox,oz,p.x,p.z))continue;const sc=d*(hostileTo(p)?1:2.5)+(1-c)*6;if(sc<bs){bs=sc;best={x:p.x,z:p.z,p}}}
  if(!best||inCar)for(const v of VEH){if(v===PL.car||v.kind==='wreck')continue;if(!(v.kind==='police'||v.hostile))continue;const dx=v.x-ox,dz=v.z-oz,d=Math.hypot(dx,dz);if(d>range)continue;const c=(dx*fx+dz*fz)/d;if(Math.acos(clamp(c,-1,1))>cone)continue;
   if(!losClear(ox,oz,v.x,v.z))continue;const sc=d+(1-c)*6+2;if(sc<bs){bs=sc;best={x:v.x,z:v.z,v}}}
  return best}
 function rayHit(ox,oz,dx,dz,range,shooter){const st=0.12;let x=ox,z=oz;for(let t=0;t<range;t+=st){x=ox+dx*t;z=oz+dz*t;
   if(T(Math.floor(x),Math.floor(z))==='B'){for(let i=0;i<3;i++)sp3(x-dx*0.1,0.6,z-dz*0.1,rnd(-1,1),rnd(0.5,1.5),rnd(-1,1),1,0.85,0.5,0.07,0.25,1);return{x,z}}
-  for(const p of PEDS){if(p===shooter||p.dead||p.gone)continue;if(Math.abs(p.x-x)<0.26&&Math.abs(p.z-z)<0.26)return{x,z,p}}
+  for(const p of PEDS){if(p===shooter||p.dead||p.gone||p.amico&&shooter==='pl')continue;if(Math.abs(p.x-x)<0.26&&Math.abs(p.z-z)<0.26)return{x,z,p}}
   if(shooter!=='pl'&&!PL.car&&Math.abs(PL.x-x)<0.26&&Math.abs(PL.z-z)<0.26)return{x,z,pl:true}
   const v=vehAt(x,z,0,shooter==='pl'?PL.car:null);if(v)return{x,z,v}}return{x,z}}
 function playerFire(){const w=curW();if(fireCD>0)return;if(w.id!=='mani'&&!(S.ammo[w.id]>0)){S.wep=0;toast('Caricatore vuoto.');return}
  const inCar=!!PL.car;if(inCar&&!w.driveBy){toast(w.n+': non si spara dal finestrino');fireCD=0.6;return}
  const ox=inCar?PL.car.x:PL.x,oz=inCar?PL.car.z:PL.z,ang=inCar?PL.car.ang:PL.ang;fireCD=w.cd;
- if(w.id==='mani'){PL.p.aim=0.25;sfx.punch();let best=null,bd=w.range;for(const p of PEDS){if(p.dead)continue;const d=Math.hypot(p.x-ox,p.z-oz);if(d<bd){const a=Math.abs(wrapA(Math.atan2(-(p.x-ox),-(p.z-oz))-ang));if(a<1.1){bd=d;best=p}}}
+ if(w.id==='mani'){PL.p.aim=0.25;sfx.punch();let best=null,bd=w.range;for(const p of PEDS){if(p.dead||p.amico)continue;const d=Math.hypot(p.x-ox,p.z-oz);if(d<bd){const a=Math.abs(wrapA(Math.atan2(-(p.x-ox),-(p.z-oz))-ang));if(a<1.1){bd=d;best=p}}}
   if(best){const d=[best.x-ox,best.z-oz],m=Math.hypot(...d)||1;pedHurt(best,w.dmg,true,[d[0]/m,d[1]/m]);best.x+=d[0]/m*0.25;best.z+=d[1]/m*0.25;if(best.team==='civ'&&lvl()<1&&policeNear(12))addHeat(1)}return}
  S.ammo[w.id]--;if(S.ammo[w.id]<=0){S.ammo[w.id]=0;setTimeout(()=>{if(S&&!(S.ammo[w.id]>0)){S.wep=0;toast('Munizioni finite: '+w.n)}},250)}
  // dal finestrino: si mira di lato verso il bersaglio più vicino

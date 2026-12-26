@@ -2,12 +2,12 @@
 import sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-V={'n5':'La corte è loro','n6':'La dedica','n7':'Il ragioniere','n8':'Un nome','n9':'La cassa'};Q=sys.argv[1:] or list(V)
+V={'n5':'Difendi il cortile','n6':'La dedica','n7':'Il ragioniere','n8':'Un nome','n9':'La cassa'};Q=sys.argv[1:] or list(V)
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path="/usr/bin/google-chrome",args=["--use-gl=swiftshader","--enable-unsafe-swiftshader","--ignore-gpu-blocklist"])
     def apri(k):
         pg=b.new_page(viewport={"width":916,"height":420});pg.e=[];pg.on("pageerror",lambda x:pg.e.append(str(x)[:400]));pg.add_init_script("localStorage.setItem('dv-hd-q','media')")
-        pg.goto(Path("out/pescara-crime.html").resolve().as_uri());pg.click("#splash");pg.wait_for_function("window.__pc",timeout=90000);pg.wait_for_timeout(2500);pg.fill("#codice","freghete");pg.click("#codOk");pg.click(f"#prove .it:has-text('{V[k]}')");pg.wait_for_function(f"__pc.S&&__pc.S.ph==='{k}'&&document.querySelector('#card').hidden",timeout=90000);pg.wait_for_timeout(600);return pg
+        pg.goto(Path("out/pescara-crime.html").resolve().as_uri()+"#senzafilm");pg.click("#splash");pg.wait_for_function("window.__pc",timeout=90000);pg.wait_for_timeout(2500);pg.fill("#codice","freghete");pg.click("#codOk");pg.click(f"#prove .it:has-text('{V[k]}')");pg.wait_for_function(f"__pc.S&&__pc.S.ph==='{k}'&&document.querySelector('#card').hidden",timeout=90000);pg.wait_for_timeout(600);return pg
     st=lambda pg:pg.evaluate("JSON.stringify({ph:__pc.S.ph,obj:__pc.OBJ.txt,lire:__pc.S.lire,heat:__pc.lvl(),hp:Math.round(__pc.S.hp),f:__pc.M.f})")
     def dial(pg,scelte=None,n=70):
         t=[]

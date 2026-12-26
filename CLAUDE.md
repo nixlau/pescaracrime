@@ -21,6 +21,7 @@ Gioco di Nicola. Leggere prima `docs/bibbia.md` (la sezione 9 e "Polizia" preval
   - `test/t_mobile.py` quattro misure di telefono: ogni pulsante di ogni schermata si raggiunge
   - `test/t_intro.py [film|salto]` scena iniziale, inquadrature e salto · `test/t_rapine.py` colpi alle Poste e in banca
   - Le prove aprono la pagina con `#senzafilm`: la partita nuova parte senza scena iniziale
+  - `test/t_cortile.py [file] [partite]` quanto è dura la difesa del cortile per un giocatore da telefono · `test/t_vita.py` voci e suoni della città
   - `test/t_telefono.py` schermate da telefono, furti e polizia
   - `test/t_match.py` gol al minuto esatto
   - `test/t_coll.py`, `t_dmg.py`, `t_save.py`, `t_traffic.py`, `t_rot.py`, `t_audio.py`
@@ -70,5 +71,13 @@ Le strade stanno a y=0, l'acqua a `HDX.LIVELLO` (−0,75). Il suolo è bucato su
 I tre livelli hanno numeri propri per gli schermi tattili (`PATCH` di `hd_10_core.js`): meno pixel, ombre più piccole, meno lampioni veri, MSAA 2. La risoluzione automatica sul telefono punta a 50 fotogrammi.
 
 ## Atto II, seconda parte
-`src/63b_atto2.js`: `n5` la corte, `n6` la dedica (tre cabine, indizi dalla radio), `n7` il pedinamento, `n8` il nome, `n9` la cassa e i ponti chiusi, poi `finaleA2`. Scelte salvate in `S.flags`: `difeso`, `corteCivili`, `quaderno`, `nome` (nando, nessuno, gettone), `cesto`, `telefonata`, `gettoni`: servono agli atti dopo.
+`src/63b_atto2.js`: `n5` il cortile (nei testi del gioco si dice sempre "cortile", non "corte"), `n6` la dedica (tre cabine, indizi dalla radio), `n7` il pedinamento, `n8` il nome, `n9` la cassa e i ponti chiusi, poi `finaleA2`. Scelte salvate in `S.flags`: `difeso`, `corteCivili`, `quaderno`, `nome` (nando, nessuno, gettone), `cesto`, `telefonata`, `gettoni`: servono agli atti dopo.
 `autista(modello, colore, x, z, arrivoX, arrivoZ, velocità)` mette in strada un'auto che va da un punto all'altro rispettando corsie e incroci (`v.rot`, `rotteVerso`). `fiuta:true` su un nemico gli fa girare gli angoli per cercarti. `HDX.ferro(anno)` cambia il Ferro di Cavallo: cantiere nel 1982, panni stesi e balconi dal 1984.
+
+Scontri con alleati: `amico()` (cerchio azzurro, i colpi del giocatore non lo toccano) e `nemA2()` (cerchio rosso). Chi cade in `SCONTRI` si rialza lì, senza ospedale. Solo nella difesa del cortile, dalla seconda caduta (`S.flags.koA2`), diventa più facile finché non la si supera.
+
+## Filmati di storia
+`filmato(inquadrature, musica)` in `src/74_intro.js` usa il motore della scena iniziale. Ogni inquadratura può avere `voce` e `chi` (sottotitolo), `ora`, `cast`, `fermo`. Quando una missione chiede qualcosa di importante, il perché si racconta così, non in due righe.
+
+## Atmosfera
+`src/66_vita.js`: suoni d'ambiente per zona (mare, grilli, città, cani, motorini, finestre), `VOCI` dei passanti secondo quartiere e situazione (partita, festa, rapina, pistola in mano, volanti) e `fumetto(chi, testo)`. I testi dei dialoghi devono dire chi, dove e cosa fare: niente frasi da indovinare.

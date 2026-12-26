@@ -29,6 +29,8 @@
 - [x] Missione "Cinque minuti", con la cabina facoltativa (`flags.telefonata`, serve all'Atto V)
 - [x] Seconda parte: la corte ripresa e tenuta, la dedica alla radio, il pedinamento di Nando, il nome da dare al Saraceno, la cassa di San Donato coi ponti chiusi, l'alba in Via Tavo
 - [x] Via Tavo più ricca: panni stesi, balconi abitati, paletti; nel 1984 niente più cantiere
+- [x] Difesa del cortile rifatta: filmato, alleati riconoscibili, rinforzi alla seconda auto, più facile dalla seconda caduta
+- [x] La città parla: voci dei passanti, suoni per zona
 - [x] Rifugi per la borsa (casa, Targa & Vernice), cambio d'auto per confondere le volanti, guida VOLANTE sul telefono
 
 ## Atto III · Soldi di Velluto (1986)

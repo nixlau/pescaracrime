@@ -116,7 +116,7 @@ WORLD = ['src/05_world_head.js', 'atto3/base_build.js', 'src/06_world_three.js',
          'atto3/hd_30_palazzi.js', 'atto3/hd_31_suolo.js', 'atto3/hd_32_natura.js', 'atto3/hd_33_luci.js', 'atto3/hd_34_luoghi.js',
          'atto3/hd_36_pescara.js', 'atto3/hd_37_anni80.js', 'src/08_world_extra.js', 'src/09_world_render.js', 'atto3/hd_40_resa.js', 'src/09z_world_tail.js']
 GAME = ['src/00_core.js', 'src/01_audio.js', 'src/02_tracce.js'] + WORLD + ['src/10_bridge.js', 'src/20_cars.js', 'src/30_people.js', 'src/40_world.js', 'src/45_traffico.js', 'src/46_treno.js',
-         'src/50_combat.js', 'src/55_fuga.js', 'src/65_insegne.js', 'src/60_missions.js', 'src/62_baretto.js', 'src/63_atto2.js', 'src/63b_atto2.js', 'src/64_rapine.js', 'src/70_ui.js', 'src/72_tocco.js', 'src/74_intro.js', 'src/75_freghete.js']
+         'src/50_combat.js', 'src/55_fuga.js', 'src/65_insegne.js', 'src/60_missions.js', 'src/62_baretto.js', 'src/63_atto2.js', 'src/63b_atto2.js', 'src/64_rapine.js', 'src/66_vita.js', 'src/70_ui.js', 'src/72_tocco.js', 'src/74_intro.js', 'src/75_freghete.js']
 if len(sys.argv) > 1 and sys.argv[1] == '--world': GAME = ['src/00_core.js'] + WORLD + ['src/zz_preview.js']
 
 fonts = []

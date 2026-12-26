@@ -87,6 +87,7 @@ function drawMini(){const R=isTouch?20:26,sz=miniC.width,sc=sz/(R*2),[px,pz]=ppo
  const blink=Math.floor(performance.now()/250)%2;for(const v of VEH){if(v.kind!=='police')continue;const[x,y]=P(v.x,v.z);g.fillStyle=blink?'#ff2d55':'#29b6f6';g.fillRect(x-3,y-3,6,6)}
  if(TRENO.on){const[a,b]=TRENO.span(),A=P(TRENO.RX,a),B=P(TRENO.RX,b);g.strokeStyle='#f4f1ea';g.lineWidth=4;g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1]);g.stroke()}
  for(const p of PEDS){if(p.dead||!p.hostile&&!(p.team==='cop'&&lvl()))continue;const[x,y]=P(p.x,p.z);g.fillStyle='#ff4f4f';g.beginPath();g.arc(x,y,2.5,0,6.283);g.fill()}
+ for(const p of PEDS)if(p.amico&&!p.dead){const[x,y]=P(p.x,p.z);g.fillStyle='#39c6ff';g.beginPath();g.arc(x,y,2.6,0,6.283);g.fill()}
  if(OBJ.txt&&OBJ.x!=null){let[x,y]=P(OBJ.x,OBJ.z);const dx=x-sz/2,dy=y-sz/2,m=Math.hypot(dx,dy),lim=sz/2-8;if(m>lim){x=sz/2+dx/m*lim;y=sz/2+dy/m*lim}g.fillStyle='#ffd166';g.strokeStyle='#000';g.lineWidth=2;g.beginPath();g.arc(x,y,5+blink,0,6.283);g.fill();g.stroke()}
  const a=PL.car?PL.car.ang:PL.ang;g.translate(sz/2,sz/2);g.rotate(-a);g.fillStyle='#fff';g.strokeStyle='#000';g.lineWidth=1.5;g.beginPath();g.moveTo(0,-7);g.lineTo(5,5);g.lineTo(0,2);g.lineTo(-5,5);g.closePath();g.fill();g.stroke();g.restore()}
 /* indirizzo: la via solo se ci sei sopra davvero, altrimenti il quartiere */
@@ -123,7 +124,7 @@ function guideTick(dt){const has=OBJ.txt&&OBJ.x!=null&&S&&S.ph!=='dead';const[px
  // freccia che gira attorno al giocatore (davanti alla macchina), sempre puntata sull'obiettivo: non lo copre mai
  const A=GUIDE.arrow;A.visible=d>2.2;const inCar=!!PL.car,ux=dx/(d||1),uz=dz/(d||1),r=inCar?1.75:1.05;
  A.position.set(px+ux*r,(inCar?1.35:0.95)+Math.sin(t*4)*0.07,pz+uz*r);A.rotation.y=Math.atan2(-dx,-dz);A.scale.setScalar(inCar?1.15:0.8);
- GUIDE.spot.visible=true;GUIDE.spot.position.set(OBJ.x,0,OBJ.z);GUIDE.beam.material.opacity=0.65+Math.sin(t*3)*0.2;GUIDE.ring.scale.setScalar(1+((t*0.8)%1)*0.6);GUIDE.ring.material.opacity=0.9*(1-((t*0.8)%1));
+ GUIDE.spot.visible=true;GUIDE.beam.visible=d>3.2&&!DLG;GUIDE.spot.position.set(OBJ.x,0,OBJ.z);GUIDE.beam.material.opacity=0.65+Math.sin(t*3)*0.2;GUIDE.ring.scale.setScalar(1+((t*0.8)%1)*0.6);GUIDE.ring.material.opacity=0.9*(1-((t*0.8)%1));
  // fuori dallo schermo: freccia sul bordo, girata verso l'obiettivo, con la distanza
  _v3.set(OBJ.x,0.5,OBJ.z).project(cam);const W2=innerWidth/2,H2=innerHeight/2;let sx=_v3.x*W2,sy=-_v3.y*H2;const behind=_v3.z>1;
  const mx=W2-46,my=H2-(isTouch?70:58),off=behind||Math.abs(sx)>mx||Math.abs(sy)>my;
@@ -142,7 +143,7 @@ function hudTick(dt){streetTick(dt);{const e=$('#street');if(e._t>0){e._t-=dt;if
  const ev=$('#evt');ev.hidden=!S.festa;if(S.festa)setT('#evt','CAROSELLI · calore dimezzato');
  radioT-=dt;$('#radio').hidden=radioT<=0;bigT-=dt;if(bigT<0.6)$('#big').style.opacity=Math.max(0,bigT/0.6);
  const hn=$('#hint');hn.hidden=!hintTxt;if(hintTxt)setT('#hint',hintTxt);hintTxt=null;hintNow=labB||hintAct==='OK'||!PL.car&&nearestEnterable()?hintAct:'';etichette();labB='';hintAct='ENTER';PASSO.tick(Math.min(.1,(performance.now()-(PASSO.l||0))/1000));PASSO.l=performance.now();
- guideTick(dt);INSEGNE.tick();
+ guideTick(dt);INSEGNE.tick();vitaTick(dt);
  miniT-=dt;if(miniT<=0){miniT=0.06;drawMini()}}
 let miniT=0;
 const GG=['DOM','LUN','MAR','MER','GIO','VEN','SAB'],MM=['GEN','FEB','MAR','APR','MAG','GIU','LUG','AGO','SET','OTT','NOV','DIC'];
@@ -167,7 +168,7 @@ function gameTick(dt){
   const v=nearestEnterable();if(v&&!hintTxt)setHint(isTouch?(v.mine?'Sali: ':'Ruba: ')+spec(v.id).n:'E · ruba '+spec(v.id).n)}
  vehiclesTick(dt);combatTick(dt);PART.tick(dt);
  const v=PL.car;engineUpdate(v?v.s:null,v?Math.abs(v.vf):0,v?Math.abs(v.gas||0):0,!!v&&SET.sfx);
- musicCD-=dt;if(musicCD<=0){musicCD=1;const want=lvl()>=3?'questura':S.ph==='libero'||S.ph==='finale'?(S.festa?'asse84':'londraNoir'):S.ph.startsWith('m2')?'poliziottesco74':S.ph==='m3'?'questura':'ferro78';setMusic(want)}
+ musicCD-=dt;if(musicCD<=0){musicCD=1;const want=M.mus!==undefined?M.mus:lvl()>=3?'questura':S.ph==='libero'||S.ph==='finale'?(S.festa?'asse84':'londraNoir'):S.ph.startsWith('m2')?'poliziottesco74':S.ph==='m3'?'questura':'ferro78';setMusic(want)}
  autosave-=dt;if(autosave<=0){autosave=20;if(S.ph==='libero'&&!PL.car&&lvl()<1)save()}}
 let autosave=20;
 /* ---------------- menu di pausa ---------------- */
@@ -232,4 +233,4 @@ function frame(t){requestAnimationFrame(frame);fpsTick();const dt=Math.min(0.05,
  if(!S)return;camTick(dt);hudTick(dt);if(SET.music)musicTick();WORLD.draw(dt)}
 requestAnimationFrame(frame);
 WORLD.setToast(t=>toast(t));
-window.__pc={SET,wasted,makeCar,carDetail,setCarBrake,updateCarWheels,burnCar,addFlag,MODELS,paintMat,step:(n,dt)=>{for(let i=0;i<n;i++){if(DLG)break;gameTick(dt||0.05)}},get S(){return S},PL,VEH,PEDS,PICKS,PLACES,LM,M,go,STEPS,OBJ,addHeat,lvl,giveWeapon,newGame,T,G,WORLD,streetAt,quartiere,joy:JOY,fits,enter:enterCar,LANE,TRENO,sponda,fuoriVista,addTraffic,fuga,reachable,CAB,get GIRO(){return GIRO},get RAP(){return RAP},CABT,MARCHI,autista,guidaTel,LEV:levettaVolante,get DLG(){return DLG},get INTRO(){return INTRO},get INTRO_SHOTS(){return INTRO_SHOTS},press:PRESS,freeSpot:freeSpotNear,riparti,busted,wasted,keys:KEYS,get FUGA(){return FUGA}};
+window.__pc={SET,wasted,FUM,vitaTick,VITA,fumetto,scegliVoce,sfx,makeCar,carDetail,setCarBrake,updateCarWheels,burnCar,addFlag,MODELS,paintMat,step:(n,dt)=>{for(let i=0;i<n;i++){if(DLG)break;gameTick(dt||0.05)}},get S(){return S},PL,VEH,PEDS,PICKS,PLACES,LM,M,go,STEPS,OBJ,addHeat,lvl,giveWeapon,newGame,T,G,WORLD,streetAt,quartiere,joy:JOY,fits,enter:enterCar,LANE,TRENO,sponda,fuoriVista,addTraffic,fuga,reachable,CAB,get GIRO(){return GIRO},get RAP(){return RAP},CABT,MARCHI,autista,guidaTel,LEV:levettaVolante,get DLG(){return DLG},get INTRO(){return INTRO},get INTRO_SHOTS(){return INTRO?INTRO.shots:INTRO_SHOTS},filmato,get FILM_CORTILE(){return FILM_CORTILE},press:PRESS,freeSpot:freeSpotNear,riparti,busted,wasted,keys:KEYS,get FUGA(){return FUGA}};

@@ -193,3 +193,7 @@ Zi' Rocco è il capo di San Donato. Loredana è la voce di Radio Libera. Tutti i
 
 ### Il cavallo al balcone
 Nella scena iniziale, la sera della finale, c'è un cavallo affacciato a un balcone del Ferro di Cavallo. Nessuno ci fa caso. Due anni dopo Gettone racconta che una ha giurato di averlo visto. Lo dice una volta sola e non se ne parla più.
+
+### Perché il cortile va difeso
+Lo racconta il Saraceno in un filmato prima dello scontro: un solo ingresso, le volanti si vedono dai balconi, le auto non entrano, e per questo si spaccia lì. Chi tiene il cortile prende i soldi del quartiere. Qui il giocatore scopre che il pacco dello stadio non era zucchero, e può dire che in quella fila c'era Gettone.
+Quelli del Ponte hanno la camicia chiara, quelli di San Donato la maglia verde.

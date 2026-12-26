@@ -51,20 +51,40 @@ function camGioco(){const m=Math.min(innerWidth,innerHeight),h=17*(isTouch?(m<60
 const introNascosti=v=>{for(const o of INSEGNE.L)o.g.visible=false;for(const p of PICKS)p.m.visible=p.r.visible=v;for(const p of PICKS)p.sp.visible=false;if(!v){GUIDE.spot.visible=false;if(GUIDE.arrow&&GUIDE.arrow.isObject3D)GUIDE.arrow.visible=false}};
 /* sposta il centro della città viva (traffico, passanti) dove guarda la telecamera */
 const introVia=I=>{for(const g of I.cast||[])scene.remove(g);if(I.cast&&I.cast.length)sirenUpdate(0,.1);I.cast=[];I.anima=null};
-function introScena(i){const I=INTRO,s=INTRO_SHOTS[i],qui=s.nome||s.arrivo;PL.x=qui?I.pl[0]:s.guarda[0];PL.z=qui?I.pl[1]:s.guarda[2];PL.p.g.visible=!!s.arrivo;PL.p.g.position.set(I.pl[0],0,I.pl[1]);I.i=i;I.t=0;introVia(I);S.clock=s.ora||I.ora;if(s.cast)I.anima=s.cast(I.cast);
+function introScena(i){const I=INTRO,s=I.shots[i],qui=s.nome||s.arrivo;PL.x=qui?I.pl[0]:s.guarda[0];PL.z=qui?I.pl[1]:s.guarda[2];PL.p.g.visible=!!s.arrivo;PL.p.g.position.set(I.pl[0],0,I.pl[1]);I.i=i;I.t=0;introVia(I);S.clock=s.ora||I.ora;if(s.cast)I.anima=s.cast(I.cast);
  const F=WORLD.FOLLOW;F.title=!s.arrivo;F.shakeX=F.shakeZ=0;F.x=PL.x;F.z=PL.z}
 function introCam(s,k){const e=k*k*(3-2*k),L=(p,q)=>p.map((v,n)=>v+(q[n]-v)*e);if(!s.arrivo)return[L(s.da,s.a),L(s.guarda,s.verso)];const[G,O]=camGioco();return[L(s.da,G),L(s.guarda,O)]}
-function introCutscene(){return new Promise(done=>{const c=$('#introCard');INTRO={i:0,t:0,tot:0,nato:performance.now(),cast:[],ora:S.clock,pl:[PL.x,PL.z],done,scritta:null};document.body.classList.add('cine');introNascosti(false);
+function introCutscene(shots,musica){return new Promise(done=>{const c=$('#introCard');INTRO={shots:shots||INTRO_SHOTS,i:0,t:0,tot:0,nato:performance.now(),cast:[],ora:S.clock,pl:[PL.x,PL.z],done,scritta:null};document.body.classList.add('cine');introNascosti(false);
   const salta=e=>{if(!INTRO)return;if(e.type==='keydown'&&![' ','Enter','Escape'].includes(e.key))return;e.preventDefault();e.stopPropagation();if(performance.now()-INTRO.nato>350)introFine()};INTRO.salta=salta;addEventListener('keydown',salta,true);addEventListener('pointerdown',salta,true);
-  c.classList.remove('su');$('#introSalta').textContent=isTouch?'TOCCA PER SALTARE':'SPAZIO PER SALTARE';JUKE.play('notte');introScena(0);$('#cineNero').style.opacity=1;requestAnimationFrame(()=>requestAnimationFrame(()=>$('#cineNero').style.opacity=0))})}
+  c.classList.remove('su');$('#introSalta').textContent=isTouch?'TOCCA PER SALTARE':'SPAZIO PER SALTARE';JUKE.play(musica||'notte');introScena(0);$('#cineNero').style.opacity=1;requestAnimationFrame(()=>requestAnimationFrame(()=>$('#cineNero').style.opacity=0))})}
 /* fine o salto: tutto torna com'era, anche se qualcosa va storto a metà */
-function introFine(){const I=INTRO;if(!I)return;INTRO=null;introVia(I);S.clock=I.ora;removeEventListener('keydown',I.salta,true);removeEventListener('pointerdown',I.salta,true);HDX.dbgCam=null;document.body.classList.remove('cine');$('#introCard').classList.remove('su');$('#cineNero').style.opacity=0;
- PL.x=I.pl[0];PL.z=I.pl[1];PL.p.g.visible=true;PL.p.g.position.set(PL.x,0,PL.z);WORLD.FOLLOW.title=false;introNascosti(true);for(const k in KEYS)KEYS[k]=false;PRESS.length=0;JUKE.stop(1600);I.done()}
+function introFine(){const I=INTRO;if(!I)return;INTRO=null;introVia(I);S.clock=I.ora;removeEventListener('keydown',I.salta,true);removeEventListener('pointerdown',I.salta,true);HDX.dbgCam=null;document.body.classList.remove('cine');$('#introCard').classList.remove('su');{const v=$('#cineVoce');v._t='';v.textContent='';v.classList.remove('su')}$('#cineNero').style.opacity=0;
+ PL.x=I.pl[0];PL.z=I.pl[1];PL.p.g.visible=!PL.car;PL.p.g.position.set(PL.x,0,PL.z);WORLD.FOLLOW.title=false;introNascosti(true);for(const k in KEYS)KEYS[k]=false;PRESS.length=0;JUKE.stop(1600);I.done()}
 const introOra=()=>WORLD.update({min:S.clock,inCar:false,cx:PL.x,cz:PL.z,ang:0,dino:PL.p.g});
-function introTick(dt){const I=INTRO;try{I.t+=dt;I.tot+=dt;if(I.t>=INTRO_SHOTS[I.i].dur){if(I.i+1>=INTRO_SHOTS.length)return introFine();introScena(I.i+1)}
-  const s=INTRO_SHOTS[I.i],c=$('#introCard'),su=!!s.title&&I.t>.5&&I.t<s.dur-.45;
-  if(su&&I.scritta!==I.i){I.scritta=I.i;c.querySelector('b').textContent=s.title;c.querySelector('span').textContent=s.sub;c.classList.toggle('nome',!!s.nome)}c.classList.toggle('su',su);
-  HDX.dbgCam=introCam(s,clamp(I.t/s.dur,0,1));if(!s.vuota)vehiclesTick(dt);combatTick(dt);if(I.anima){const q=I.anima(I.t,dt);if(q)HDX.dbgCam[1]=q}PL.p.g.visible=!!s.arrivo;
+function introTick(dt){const I=INTRO;try{I.t+=dt;I.tot+=dt;if(I.t>=I.shots[I.i].dur){if(I.i+1>=I.shots.length)return introFine();introScena(I.i+1)}
+  const s=I.shots[I.i],c=$('#introCard'),su=!!s.title&&I.t>.5&&I.t<s.dur-.45;
+  if(su&&I.scritta!==I.i){I.scritta=I.i;c.querySelector('b').textContent=s.title;c.querySelector('span').textContent=s.sub;c.classList.toggle('nome',!!s.nome)}c.classList.toggle('su',su);{const v=$('#cineVoce'),t=s.voce&&I.t>.25&&I.t<s.dur-.2?s.voce:'';if(v._t!==t){v._t=t;v.innerHTML=t?'<b>'+(s.chi||'')+'</b>'+t:'';v.classList.toggle('su',!!t)}}
+  HDX.dbgCam=introCam(s,clamp(I.t/s.dur,0,1));if(!s.vuota)vehiclesTick(dt);if(!s.fermo)combatTick(dt);if(I.anima){const q=I.anima(I.t,dt);if(q)HDX.dbgCam[1]=q}PL.p.g.visible=!!s.arrivo;
   if(s.nome&&M.sar){const q=HDX.dbgCam[0];M.sar.ang=Math.atan2(-(q[0]-M.sar.x),-(q[2]-M.sar.z));M.sar.p.g.rotation.y=M.sar.ang}introNascosti(false);introOra();WORLD.draw(dt)}catch(e){console.error('scena iniziale',e);introFine()}}
 /* sotto il cartello di caricamento si disegna una volta ogni inquadratura: così gli stacchi non scattano */
 function introPrepara(){const ora=S.clock;try{for(const s of INTRO_SHOTS)if(!s.arrivo){S.clock=s.ora||ora;introOra();HDX.dbgCam=[s.da,s.guarda];const F=WORLD.FOLLOW;F.title=true;F.x=s.guarda[0];F.z=s.guarda[2];WORLD.draw(.016)}}catch(_){}S.clock=ora;introOra();HDX.dbgCam=null}
+
+/* ===================== FILMATI DI STORIA: stesso motore, con una voce sotto le immagini ===================== */
+/* perché il cortile del Ferro di Cavallo va difeso, raccontato dal Saraceno (Atto II) */
+const verdi={shirt:'#27b34f',pants:'#1f2937',sleeve:'#27b34f'};
+function scVedette(C){const v=cAuto(C,'pantera','#1d4ed8',36,158.5,Math.PI/2);cUomo(C,{shirt:'#dfe9f7',pants:'#2b3a55'},20.4,160.6,30,158.5);cUomo(C,{shirt:'#8a5a3a',pants:'#22252b'},22.4,161.6,30,159);if(v.userData.beam)v.userData.beam.visible=true;
+ return(t,dt)=>{const V=t<2.6?5.2:5.2*Math.max(.35,1-(t-2.6)*.5);v.userData.px=(v.userData.px==null?36:v.userData.px)-V*dt;v.position.x=v.userData.px;updateCarWheels(v,V,0,dt)}}
+function scFila(C){[['#5b6472',0],['#7b5a44',1],['#6b7fa8',2],['#8a8f98',3],['#54476b',4]].forEach(([c,i])=>cUomo(C,{shirt:c,pants:'#2b2f38'},24.35,163.4+i*.82,24.35,170));cUomo(C,{shirt:'#dfe9f7',pants:'#2b3a55'},24.5,167.9,24.3,160);return()=>{}}
+function scSoldi(C){const a=cUomo(C,{shirt:'#dfe9f7',pants:'#2b3a55'},19.35,161.4,20.6,161.6),b=cUomo(C,{shirt:'#7c1d1d',pants:'#111',hair:'#1a1a1a'},20.75,161.65,19.3,161.4),m=new THREE.Mesh(new THREE.BoxGeometry(.44,.26,.2),new THREE.MeshStandardMaterial({color:col('#4a2f1c'),roughness:.8}));m.castShadow=true;scene.add(m);C.push(m);
+ for(let i=0;i<3;i++){const s=new THREE.Mesh(new THREE.BoxGeometry(.13,.05,.08),new THREE.MeshStandardMaterial({color:col('#4f8f5a'),roughness:.9}));s.position.set(20.02+i*.15,.14,161.95+(i%2)*.1);s.rotation.y=i;scene.add(s);C.push(s)}
+ return t=>{const k=clamp((t-1.2)/1.6,0,1),e=k*k*(3-2*k);m.position.set(19.75+e*.65,.34+Math.sin(e*Math.PI)*.1,161.5+e*.08)}}
+function scEntrano(C){const v=cAuto(C,'fiat131','#1f7a4d',21.5,157.6,Math.PI);if(v.userData.beam)v.userData.beam.visible=true;const u=[-1.1,-.35,.45,1.2].map((x,i)=>{const q=cUomo(C,verdi,21.4+x*.6,159.3-i%2*.5,21.4+x,168,true);q.x0=21.4+x*.6;q.x1=21.4+x*1.5;q.z0=159.3-i%2*.5;return q});
+ return t=>{const k=clamp(t/4.6,0,1);for(const q of u)q.g.position.set(q.x0+(q.x1-q.x0)*k,0,q.z0+k*5)}}
+const FILM_CORTILE=[
+ {da:[21.5,7.6,152.6],a:[21.5,5.8,156],guarda:[21.5,.6,168],verso:[21.5,.8,168],dur:5.2,ora:1130,voce:'Questo è il Ferro di Cavallo. Palazzi su tre lati, un cortile in mezzo e un solo ingresso.'},
+ {da:[24.3,3.4,165],a:[24.1,3.5,164.4],guarda:[21,.2,157.6],verso:[20.4,.2,157.6],dur:5.4,ora:1190,cast:scVedette,voce:'Dai balconi una volante si vede arrivare da lontano. E nel cortile, con le macchine, non ci entra nessuno.'},
+ {da:[22.7,.85,161.6],a:[22.5,.9,162.3],guarda:[24.3,.55,166],verso:[24.3,.6,166.4],dur:6,ora:1225,cast:scFila,voce:'Per questo si spaccia qui. Quello che hai portato allo stadio non era zucchero, e la gente in fila non aspettava il pane.'},
+ {da:[20.1,.75,163.6],a:[20.1,.7,163.1],guarda:[20.05,.42,161.4],verso:[20.05,.4,161.4],dur:5.6,ora:1240,cast:scSoldi,voce:'Chi tiene il cortile prende i soldi di mezzo quartiere. Chi lo perde lavora per gli altri, oppure non lavora più.'},
+ {da:[21.5,.75,168.6],a:[21.5,.7,167.8],guarda:[21.5,.75,160],verso:[21.5,.8,161],dur:5.6,ora:1385,cast:scEntrano,voce:'Ieri sera alle undici, mentre cambiava la guardia, è entrato San Donato. Se restano lì, a Rancitelli il Ponte è finito.'}];
+for(const s of FILM_CORTILE){s.chi='IL SARACENO';s.fermo=s.vuota=true}
+async function filmato(shots,musica){if(location.hash==='#senzafilm'||INTRO)return;const via=PEDS.filter(p=>p.p.g.visible&&!p.dead);for(const p of via)p.p.g.visible=false;try{await introCutscene(shots,musica)}finally{for(const p of via)p.p.g.visible=true}}
