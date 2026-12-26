@@ -82,10 +82,11 @@ function collideCars(list){for(let it=0;it<2;it++)for(let i=0;i<list.length;i++)
  const imp=-rel;if(imp>MIN_IMPACT)impact(a,b,imp)}}}
 function impact(a,b,imp){const pa=a===PL.car,pb=b===PL.car,k=(imp-MIN_IMPACT+0.5)*2.4;
  if(a.hitCD<=0){a.hitCD=HIT_CD;vDamage(a,k*b.s.ramDmg/Math.sqrt(a.s.mass),pb)}if(b.hitCD<=0){b.hitCD=HIT_CD;vDamage(b,k*a.s.ramDmg/Math.sqrt(b.s.mass),pa)}
- if(imp>4)sfx.crash(Math.min(1,imp/12)*(pa||pb?1:0.4));if(pa||pb){shake(imp*0.015);const o=pa?b:a;if(o.kind==='traffic'){sfx.horn(0.7);if(o.patrol)addHeat(1);else if(policeNear(12))addHeat(0.3);if(o.kind==='traffic')o.angry=3}if(o.kind==='police'&&!(o.heatCD>0)){o.heatCD=3;addHeat(S.heat<1?1:0.35)}}}
+ if(imp>4)sfx.crash(Math.min(1,imp/12)*(pa||pb?1:0.4));if(pa||pb){shake(imp*0.015);const o=pa?b:a;if(o.kind==='traffic'){sfx.horn(0.7);if(o.patrol)addHeat(1);else if(!S.festa&&policeNear(12))addHeat(0.3);if(o.kind==='traffic')o.angry=3}if(o.kind==='police'&&!(o.heatCD>0)){o.heatCD=3;addHeat(S.heat<1?1:0.35)}}}
 /* danni, fuoco, esplosioni */
 const boom=new THREE.PointLight(0xffa040,0,12,2);boom.position.y=2;scene.add(boom);let boomK=0;
-function vDamage(v,amt,byPlayer){if(v.kind==='wreck'||amt<=0)return;if(v===PL.car)amt*=0.7;v.hp-=amt;if(byPlayer&&v.kind==='police'&&amt>3&&!(v.heatCD>0)){v.heatCD=3;addHeat(S.heat<1?1:0.35)}
+function vDamage(v,amt,byPlayer){if(v.kind==='wreck'||amt<=0)return;if(v===PL.car)amt*=S.festa?0.4:0.7; // nei caroselli ci si struscia: conta meno
+ v.hp-=amt;if(byPlayer&&v.kind==='police'&&amt>3&&!(v.heatCD>0)){v.heatCD=3;addHeat(S.heat<1?1:0.35)}
  if(v.hp<=0&&!(v.fireT>0)){v.hp=0;v.fireT=v===PL.car?5:3+Math.random()*1.5;if(v===PL.car){big('ESCI! VA A FUOCO!');tone(220,0.4,'sawtooth',0.05)}}}
 function smokeFor(v,dt){const r=v.hp/v.s.hp,fx=-Math.sin(v.ang),fz=-Math.cos(v.ang),hx=v.x+fx*v.s.l*0.33,hz=v.z+fz*v.s.l*0.33,j=()=>Math.random()-.5;
  if(v.fireT>0){for(let n=Math.round(dt*45+Math.random());n>0;n--)sp3(hx+j()*0.45,0.4,hz+j()*0.45,j()*0.5,1.4+Math.random()*1.2,j()*0.5,3.5,1.3+Math.random()*0.5,0.25,0.55,0.5,2);
@@ -105,7 +106,7 @@ function explodeVeh(v){const wasPol=v.kind==='police';v.kind='wreck';v.vf=v.vl=0
 /* ---------------- calore e volanti ---------------- */
 const lvl=()=>S?Math.floor(S.heat):0;
 /* quanto può salire la caccia: si impara un lampeggiante alla volta, il resto arriva a città libera */
-const HEATCAP={intro:1.9,m1:1.9,m1b:1.9,wait:1.9,m2:1.9,m2b:1.9,m2c:2.9,m2d:2.9,m2fuga:2.9,m3:2.9,m3b:2.9};
+const HEATCAP={intro:1.9,m1:1.9,m1b:1.9,wait:1.9,m2:1.9,m2b:1.9,m2c:2.9,m2d:2.9,m2fuga:1.9,m3:2.9,m3b:2.9};
 function addHeat(n){if(!S)return;if(n>0&&S.festa)n*=0.5;const b=lvl();S.heat=clamp(S.heat+n,0,Math.max(S.heat,HEATCAP[S.ph]||5.99));if(b<1&&lvl()>=1){spawnCD=Math.max(spawnCD,5);for(const v of VEH)if(v.patrol&&v.kind==='traffic'&&dist2P(v.x,v.z)<24)patrolToPolice(v)}if(n>0){S.calmT=0;S.maxHeat=Math.max(S.maxHeat,S.heat)}
  if(lvl()>b){big(WANTED_LABELS[lvl()]);tone(660,0.12,'square',0.04);tone(880,0.14,'square',0.04,0.14)}}
 const ppos=()=>PL.car?[PL.car.x,PL.car.z]:[PL.x,PL.z];
@@ -147,7 +148,7 @@ function heatTick(dt){const l=lvl();if(S.lire>=50000000&&l>=2&&l<4)addHeat(0.02*
  for(const v of pol)if((l<1&&dist2P(v.x,v.z)>16)||dist2P(v.x,v.z)>50)killVeh(v);
  for(const p of PEDS)if(p.team==='cop'&&l<1&&!p.dead&&dist2P(p.x,p.z)>14)p.gone=true;
  if(l>=1){const[px,pz]=ppos(),slow=!PL.car||Math.abs(PL.car.vf)<1.2;const close=pol.some(v=>Math.hypot(v.x-px,v.z-pz)<(PL.car?PL.car.s.l*0.5+v.s.l*0.5+0.4:1.8)&&Math.abs(v.vf)<4)||PEDS.some(p=>p.team==='cop'&&!p.dead&&Math.hypot(p.x-px,p.z-pz)<0.9);
-  if(close&&slow){bustT+=dt;if(bustT>0.6)setHint('FERMO! POLIZIA!')}else bustT=Math.max(0,bustT-dt*0.6);if(bustT>(l<2?3:1.9)){bustT=0;busted()}}else bustT=0}
+  if(close&&slow){bustT+=dt;if(bustT>0.6)setHint('FERMO! POLIZIA!')}else bustT=Math.max(0,bustT-dt*0.6);if(bustT>(S.festa?5:l<2?3:1.9)){bustT=0;busted()}}else bustT=0}
 /* ---------------- traffico su binari di strada, con la destra ---------------- */
 const TRAFFIC_W={fiat127:5,fiat500:4,fiat131:4,giulia:2,alfetta:2,a112:2,golfgti:1.2,bmw320:1,mercedes:1.2,fiat238:2,vespa:2.5,ferrari308:0.25,spider:0.6};
 const pickW=o=>{let t=0;for(const k in o)if(spec(k).minYear<=YEAR)t+=o[k];let r=Math.random()*t;for(const k in o){if(spec(k).minYear>YEAR)continue;r-=o[k];if(r<=0)return k}return'fiat127'};

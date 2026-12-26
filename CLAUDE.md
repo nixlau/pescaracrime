@@ -12,6 +12,7 @@ Gioco di Nicola. Leggere prima `docs/bibbia.md` (la sezione 9 e "Polizia" preval
   - `test/t_corsie.py` traffico in corsia, senza diagonali né giri sul posto
   - `test/t_colpi.py` falegnameria e casa Volante
   - `test/t_fuga.py` inseguimento 3D guidato da solo fino in fondo · `test/t_fallita.py` missione fallita · `test/t_agenti.py` poliziotti a piedi
+  - `test/t_caroselli.py` da Casa Volante alla rampa dell'Asse tra i caroselli
   - `test/t_telefono.py` schermate da telefono, furti e polizia
   - `test/t_match.py` gol al minuto esatto
   - `test/t_coll.py`, `t_dmg.py`, `t_save.py`, `t_traffic.py`, `t_rot.py`, `t_audio.py`

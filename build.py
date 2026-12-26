@@ -45,9 +45,7 @@ PATCH = {
   ("gr.addColorStop(0, 'rgba(255,214,150,1)'); gr.addColorStop(0.25, 'rgba(255,190,120,0.55)'); gr.addColorStop(0.6, 'rgba(255,170,100,0.16)'); gr.addColorStop(1, 'rgba(255,160,90,0)');",
    "gr.addColorStop(0, 'rgba(255,196,118,1)'); gr.addColorStop(0.25, 'rgba(255,168,84,0.55)'); gr.addColorStop(0.6, 'rgba(255,146,64,0.16)'); gr.addColorStop(1, 'rgba(255,132,52,0)');"),
  ],
- 'atto3/hd_37_anni80.js': [   # Asse Attrezzato: la sopraelevata scende a terra a ovest (non finisce nel vuoto) e i piloni stanno di lato alla strada
-  ("const hAt = d => HD_ * Math.min(1, Math.max(0, d / RAMP)) ** 0.9;",
-   "const hAt = d => HD_ * Math.min(1, Math.max(0, d / RAMP), Math.max(0, (s - d) / 5)) ** 0.9;"),
+ 'atto3/hd_37_anni80.js': [   # Asse Attrezzato: la sopraelevata resta in quota ed esce dal bordo ovest della mappa, verso Chieti e i piloni stanno di lato alla strada
   ("""      if (!free(x - 0.3, z - 0.3) || !free(x + 0.3, z + 0.3) || !free(x - 0.3, z + 0.3) || !free(x + 0.3, z - 0.3)) { if (i + 1 < pts.length && free(pts[i + 1][0], pts[i + 1][1])) { i -= 4; } continue; } // il pilone non sta mai in strada: provo la posizione dopo
       const [nx, nz] = side(i), ang = Math.atan2(nx, nz) + Math.PI / 2;
       g(x, z).add(pil, hd.mtx(x, (y - 0.3) / 2, z, 0, ang, 0, 1, y - 0.3, 1), CONC2);

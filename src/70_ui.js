@@ -16,7 +16,7 @@ function vehiclesTick(dt){const[px,pz]=ppos(),now=performance.now()/1000;let sir
   const u=v.g.userData;if(u.sir.length){const on=v.kind==='police'&&lvl()>=1||(v===PL.car&&v.sirOn);for(const q of u.sir)q.mt.emissiveIntensity=on?(Math.sin(now*14+q.ph*Math.PI)>0?3:0.1):0}}
  collideCars(act);if(PL.car&&PL.car.sirOn)sirK=1;sirenUpdate(sirK,dt);
  // traffico vivo intorno
- const want=(S.festa?1.35:matchOn()?0.55:1)*(isTouch?13:20),n=VEH.filter(v=>v.kind==='traffic').length;if(n<want&&Math.random()<dt*4){const v=spawnTraffic(false);if(v&&S.festa)addFlag(v.g)}}
+ const caos=S.ph==='m2fuga'&&S.festa,want=(caos?1.55:S.festa?1.35:matchOn()?0.55:1)*(isTouch?13:20),n=VEH.filter(v=>v.kind==='traffic').length;if(n<want&&Math.random()<dt*(caos?12:4)){const v=spawnTraffic(false);if(v&&S.festa)addFlag(v.g)}}
 let noseT=0,backT=0,ancX=0,ancZ=0,ancT=0;
 /* ultima risorsa: gas premuto da oltre 3 secondi senza spostarsi (incuneata tra alberi o muretti) → torna sulla strada più vicina */
 function rescueCar(v,gas,dt){if(Math.abs(gas)<0.3||Math.hypot(v.x-ancX,v.z-ancZ)>0.5){ancX=v.x;ancZ=v.z;ancT=0;return}ancT+=dt;if(ancT<3.2)return;ancT=0;
@@ -43,6 +43,7 @@ function camTick(dt){const[px,pz]=ppos(),F=WORLD.FOLLOW;F.title=false;F.fight=!P
 const MCOL={R:'#4a4d55',X:'#8a7d40','.':'#9c9384',P:'#b9ab90',B:'#6d6458',G:'#4f7a35',A:'#2f5a28',Y:'#d9c48f',S:'#14466a',V:'#1f5a75',F:'#6b5d4f',Q:'#8b877f'};
 const MINI=(()=>{const c=canvas(W,H),g=c.getContext('2d'),img=g.createImageData(W,H);const hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];const cc={};for(const k in MCOL)cc[k]=hex(MCOL[k]);
  for(let z=0;z<H;z++)for(let x=0;x<W;x++){const c0=cc[G[z][x]]||[80,80,80],i=(z*W+x)*4;img.data[i]=c0[0];img.data[i+1]=c0[1];img.data[i+2]=c0[2];img.data[i+3]=255}g.putImageData(img,0,0);
+ {g.strokeStyle='#e8a33d';g.lineWidth=1.4;g.lineJoin='round';g.beginPath();WORLD.ASSE.forEach(([x,z],i)=>g[i?'lineTo':'moveTo'](x+.5,z+.5));g.stroke()} // il viadotto dell'Asse Attrezzato
  for(const k in LM){const[x0,z0,x1,z1]=LM[k].r;g.fillStyle=k==='questura'?'#3d7bd9':k==='ospedale'?'#e05555':'#c9a227';g.fillRect(x0,z0,x1-x0+1,z1-z0+1)}return c})();
 const ICONS={bar_n:['B','#ffd166'],autosilo:['A','#4cc9f0'],zio:['$','#ff4f8b'],sarto:['G','#9b5de5'],ospedale:['+','#ef476f'],questura:['Q','#3d7bd9'],vernice_n:['V','#06d6a0'],vernice_s:['V','#06d6a0'],bar_sd:['S','#1f7a4d'],casa:['D','#ffd166']};
 const miniC=$('#mini'),miniG=miniC.getContext('2d');
@@ -117,7 +118,9 @@ function gameTick(dt){
  // mondo
  clockTick(dt);heatTick(dt);missionTick(dt);
  if(PRESSED('WEP'))nextWeapon();
- if(PRESSED('HORN')){if(PL.car){if(PL.car.g.userData.sir.length){PL.car.sirOn=!PL.car.sirOn;toast(PL.car.sirOn?'Sirena accesa: il traffico si scansa':'Sirena spenta')}else sfx.horn(1);for(const v of VEH)if(v.kind==='traffic'&&dist2P(v.x,v.z)<7&&!(v.angry>0))v.ghost=1}}
+ if(PRESSED('HORN')){if(PL.car){if(PL.car.g.userData.sir.length){PL.car.sirOn=!PL.car.sirOn;toast(PL.car.sirOn?'Sirena accesa: il traffico si scansa':'Sirena spenta')}else sfx.horn(1);for(const v of VEH)if(v.kind==='traffic'&&dist2P(v.x,v.z)<7&&!(v.angry>0))v.ghost=1;
+  // nei caroselli il clacson è una lingua: chi ti sta davanti accosta e lascia un varco in mezzo
+  if(PL.car&&S.festa)for(const v of VEH)if(v.kind==='traffic'&&!(v.varco>0.5)){const dx=v.x-PL.car.x,dz=v.z-PL.car.z,av=-Math.sin(PL.car.ang)*dx-Math.cos(PL.car.ang)*dz,la=Math.abs(Math.cos(PL.car.ang)*dx-Math.sin(PL.car.ang)*dz);if(av>-1&&av<11&&la<3){v.varco=3.2;if(Math.random()<0.35)setTimeout(()=>sfx.carosello&&sfx.carosello(),150+Math.random()*500)}}}}
  if(PRESSED('ENTER')){if(PL.car)exitCar();else{const v=nearestEnterable();if(v)enterCar(v)}}
  if(held('FIRE')||FR.has('FIREP'))playerFire();
  if(!PL.car){let mx=0,mz=0;if(JOY.on){mx=JOY.x;mz=JOY.y}else{mx=(held('R')?1:0)-(held('L')?1:0);mz=(held('D')?1:0)-(held('U')?1:0)}playerFoot(dt,mx,mz,held('RUN')&&!PL.heavy);
@@ -179,4 +182,4 @@ function frame(t){requestAnimationFrame(frame);const dt=Math.min(0.05,(t-last)/1
  if(!S)return;camTick(dt);hudTick(dt);if(SET.music)musicTick();WORLD.draw(dt)}
 requestAnimationFrame(frame);
 WORLD.setToast(t=>toast(t));
-window.__pc={step:(n,dt)=>{for(let i=0;i<n;i++){if(DLG)break;gameTick(dt||0.05)}},get S(){return S},PL,VEH,PEDS,PICKS,PLACES,LM,M,go,STEPS,OBJ,addHeat,lvl,giveWeapon,newGame,T,G,WORLD,streetAt,quartiere,joy:JOY,fits,enter:enterCar,LANE,addTraffic,fuga,reachable,freeSpot:freeSpotNear,riparti,busted,wasted,keys:KEYS,get FUGA(){return FUGA}};
+window.__pc={step:(n,dt)=>{for(let i=0;i<n;i++){if(DLG)break;gameTick(dt||0.05)}},get S(){return S},PL,VEH,PEDS,PICKS,PLACES,LM,M,go,STEPS,OBJ,addHeat,lvl,giveWeapon,newGame,T,G,WORLD,streetAt,quartiere,joy:JOY,fits,enter:enterCar,LANE,addTraffic,fuga,reachable,press:PRESS,freeSpot:freeSpotNear,riparti,busted,wasted,keys:KEYS,get FUGA(){return FUGA}};

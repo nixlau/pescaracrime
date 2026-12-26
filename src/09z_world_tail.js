@@ -1,6 +1,6 @@
 /* ---------- quello che il gioco vede del mondo ---------- */
 return {
- W,H,OX,OZ,RZ0,RZ1,G,T,BUILD,TREES,SPECIAL,POI,STREETS,ROADS,BRIDGES,RAILX,CROSS,FL,zoneOf,
+ ASSE:ASSE_VIADOTTO,W,H,OX,OZ,RZ0,RZ1,G,T,BUILD,TREES,SPECIAL,POI,STREETS,ROADS,BRIDGES,RAILX,CROSS,FL,zoneOf,
  scene,cam,renderer,sun,hemi,HDX,FOLLOW,
  /* il gioco passa ogni fotogramma: ora, giocatore, macchina */
  update(o){

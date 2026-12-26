@@ -97,7 +97,7 @@ for(const s of SP){if(POI[s.id]||!s.n)continue;const[x0,z0,x1,z1]=s.r,cx=(x0+x1+
 const shift=a=>a.map(([x,z,...r])=>[x+OX,z+OZ,...r]);
 const out={W,H,OX,OZ,riverRows:[rz0,rz1],map:G.map(r=>r.join('')),mx:O.MAPD.mx.map(v=>v+OX),mz:O.MAPD.mz.map(v=>v+OZ),
  special:SP,poi:POI,streets:STREETS,roads:ROADS,bridges:[...BR].map(k=>[k%W,Math.floor(k/W)]),
- asse:[[O.POI.asse.x+OX,O.POI.asse.z+OZ],[97,156],[92,154],[85,153],[80,151],[74,150],[69,149],[64,148.5],[54,148.5]],banchine:O.PORTO_BANCHINE.map(([a,b,c,d])=>[a+OX,b+OZ,c+OX,d+OZ]),barche:shift(O.PORTO_BARCHE),
+ asse:[[O.POI.asse.x+OX,O.POI.asse.z+OZ],[97,156],[92,154],[85,153],[80,151],[74,150],[69,148.8],[63,146.8],[56,145.6],[-18,145.6]],banchine:O.PORTO_BANCHINE.map(([a,b,c,d])=>[a+OX,b+OZ,c+OX,d+OZ]),barche:shift(O.PORTO_BARCHE),
  pomponi:[O.POMPONI_PARCHEGGIO[0]+OX,O.POMPONI_PARCHEGGIO[1]+OZ,O.POMPONI_PARCHEGGIO[2]+OX,O.POMPONI_PARCHEGGIO[3]+OZ]};
 fs.writeFileSync(__dirname+'/src/mapdata.json',JSON.stringify(out));
 const cnt={};for(const r of out.map)for(const c of r)cnt[c]=(cnt[c]||0)+1;

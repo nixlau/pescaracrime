@@ -80,10 +80,13 @@ STEPS.m2c={setup(){const q=DOOR('casa');M.lav={x:q.x+.5,z:q.z+.5,t:0};M.giro=[];
 STEPS.m2d={setup(){const a=M.alf;setObj('Carica la cassaforte nel bagagliaio dell\'Alfetta',a.x,a.z);PL.heavy=true},
  tick(){const a=M.alf;if(!a||a.kind==='wreck')return fail('L\'Alfetta è distrutta.','m2');OBJ.x=a.x;OBJ.z=a.z;if(PL.car===a){PL.heavy=false;S.ph='m2fuga';addHeat(Math.max(0,(M.beccato?2:1)-S.heat));toast(M.beccato?'«Ladri! Hanno svaligiato Dino Volante!»':'Lavoro pulito. Solo una vicina ha visto la cassaforte nel bagagliaio.');go('m2fuga')}}};
 /* si raggiunge la rampa dell'Asse Attrezzato, poi l'inseguimento in 3D (55_fuga.js) */
-STEPS.m2fuga={setup(){objAt('asse','I ponti sono controllati: prendi la rampa dell\'Asse Attrezzato');M.inF=false},
+const caroselliTxt=()=>'Fatti largo tra i caroselli fino alla rampa dell\'Asse Attrezzato · '+(isTouch?'CLACSON':'H')+' per farti aprire';
+STEPS.m2fuga={setup(){objAt('asse','Raggiungi la rampa dell\'Asse Attrezzato');M.inF=false;
+  // mentre carichi la cassaforte finisce la partita: un attimo dopo la città è in strada
+  if(S.clock>=21*60+47)S.festa=true;if(!S.festa){S.clock=21*60+45.8;toast('Ma che ore sono? In casa Volante il tempo è volato: la finale sta finendo.')}for(let i=0;i<(isTouch?7:12);i++){const v=spawnTraffic(false);if(v&&S.festa)addFlag(v.g)}},
  tick(){const a=M.alf;if(M.inF)return;if(!a||a.kind==='wreck')return fail('L\'Alfetta e la cassaforte sono andate.','m2');
   if(PL.car!==a){setObj('Torna sull\'Alfetta: dentro c\'è la cassaforte',a.x,a.z);return}
-  objAt('asse','I ponti sono controllati: prendi la rampa dell\'Asse Attrezzato');if(!nearPlace('asse',4.5))return;M.inF=true;corriFuga(a)}};
+  objAt('asse',S.festa?caroselliTxt():'Raggiungi la rampa dell\'Asse Attrezzato');if(!nearPlace('asse',4.5))return;M.inF=true;corriFuga(a)}};
 async function corriFuga(a){_setMusic(null);let n=0;for(;;){n++;await loadCard('LA FUGA','ASSE ATTREZZATO · DIREZIONE CHIETI','Cinque chilometri con le volanti addosso. Stringile contro il guardrail, occhio ai posti di blocco e non far bollire il motore.',2600,()=>{},'napoli');
   JUKE.play('napoli');const r=await fuga('alfetta',a.col);if(r.win){a.hp=Math.max(a.s.hp*.35,a.s.hp*r.hp/100);break}
   const c=await choose(r.hp<=0?'L\'Alfetta è distrutta, e la cassaforte con lei.':'Ti hanno chiuso contro il guardrail, con la cassaforte nel bagagliaio.',n>1?['Riprova la fuga','Salta la fuga']:['Riprova la fuga'],'MISSIONE FALLITA');if(c===1)break}

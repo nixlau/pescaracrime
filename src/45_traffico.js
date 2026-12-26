@@ -67,9 +67,11 @@ function trafficAI(v,dt){const hl=v.s.l*0.5;
  else{if(!stop){v.stopT=0;v.honked=false}else if((v.waitJ=(v.waitJ||0)+dt)>14){v.waitJ=0;v.ghost=2;const j=LANE.jAt(...railAt(v,hl+0.3));if(j&&dist2P(v.x,v.z)>19)JOCC.delete(j)}}
  v.dbg=why;if(!stop)v.waitJ=0;
  if(v.latT){if(stop&&v.lat<0.7&&v.stopT<6&&!(v.angry>0))stop=false,tg=1.3;let ok=true;for(let d=-1.2;d<=hl+1.6&&ok;d+=0.7){const p=at(Math.max(d,-v.q),0);if(blockedAt(v,p[0],p[1]))ok=false}if(ok||!dritto()&&v.lat>0.9)v.latT=0}
+ // varco dei caroselli: accosta a destra, anche passo passo se è in coda
+ const varco=v.varco>0&&!(v.angry>0);if(v.varco>0)v.varco-=dt;if(varco&&v.lat>-0.5&&dritto()){if(stop){stop=false;v.spd=Math.min(v.spd,0.6);tg=0.6}else tg=Math.min(tg,2.2)}
  if(stop)v.spd=Math.max(0,v.spd-15*dt);else v.spd+=clamp(tg-v.spd,-10*dt,5*dt);
  const ds=v.spd*dt;v.q+=ds;while(v.path.length&&v.q>v.path[0].len){if(v.path[0].out){v.gone=true;killVeh(v);return}if(v.path.length<2&&!planMore(v)){v.gone=true;killVeh(v);return}v.q-=v.path[0].len;v.path.shift()}
  // spostamenti di lato mai più ripidi di 20 gradi
- const mx=0.36*ds,dl=clamp(v.latT-v.lat,-mx,mx);v.lat+=dl;const em=Math.hypot(v.ex,v.ez);let cx=0,cz=0;if(em>1e-4){const s=Math.min(em,mx);cx=-v.ex/em*s;cz=-v.ez/em*s;v.ex+=cx;v.ez+=cz}
+ const mx=Math.max(0.36*ds,varco?0.9*dt:0),dl=clamp((varco?-0.56:v.latT)-v.lat,-mx,mx);v.lat+=dl;const em=Math.hypot(v.ex,v.ez);let cx=0,cz=0;if(em>1e-4){const s=Math.min(em,mx);cx=-v.ex/em*s;cz=-v.ez/em*s;v.ex+=cx;v.ez+=cz}
  R=railAt(v,0);v.x=R[0]+R[3]*v.lat+v.ex;v.z=R[1]-R[2]*v.lat+v.ez;v.lx=v.x;v.lz=v.z;
  if(ds>1e-4){const hx=R[2]*ds+R[3]*dl+cx,hz=R[3]*ds-R[2]*dl+cz;v.ang=wrapA(v.ang+clamp(wrapA(Math.atan2(-hx,-hz)-v.ang),-6*dt,6*dt))}}
