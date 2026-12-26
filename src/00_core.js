@@ -31,7 +31,7 @@ const JOY={x:0,y:0,m:0,on:false};
  addEventListener('blur',off);addEventListener('pagehide',off);document.addEventListener('visibilitychange',()=>{if(document.hidden)off()})}
 const tbtn=(sel,act,hold)=>{const b=$(sel);b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();try{b.setPointerCapture(e.pointerId)}catch(_){}PRESS.push(act);if(act!=='MAP'&&act!=='MENU')PRESS.push('OK');if(hold)KEYS[hold]=true});
  for(const ev of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>{if(hold)KEYS[hold]=false})};
-tbtn('#bA','RUNP','RUN');tbtn('#bB','ENTER');tbtn('#bFire','FIREP','FIRE');tbtn('#bWep','WEP');tbtn('#bHorn','HORN');tbtn('#bMenu','MENU');
+tbtn('#bA','RUNP','RUN');tbtn('#bB','ENTER','BRK');tbtn('#bFire','FIREP','FIRE');tbtn('#bWep','WEP');tbtn('#bHorn','HORN');tbtn('#bMenu','MENU');
 addEventListener('pointerdown',e=>{if(e.target.closest('.tc,button,#mapw'))return;PRESS.push('OK')});
 
 /* ---------------- dialoghi, scelte, scritte ---------------- */

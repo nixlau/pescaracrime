@@ -18,7 +18,7 @@ const MATCH=[
  {t:21*60+47,big:"CAMPIONI DEL MONDO!",txt:"Fischio finale: Italia campione del mondo! Pescara si riversa in strada: caroselli, clacson, bandiere.",radio:"Campioni del mondo! Campioni del mondo! Campioni del mondo!",final:1}];
 const matchOn=()=>S&&S.clock>=20*60&&S.clock<21*60+47;
 const STEPS={};// fasi: setup e tick
-const go=(ph,silent)=>{S.ph=ph;const st=STEPS[ph];if(st&&st.setup)st.setup(silent);save()};
+const go=(ph,silent)=>{if(ph==='m2'||ph==='m2b'||ph==='m2fuga')snap(ph);S.ph=ph;const st=STEPS[ph];if(st&&st.setup)st.setup(silent);save()};
 function findFree(x,z,r){for(let t=0;t<80;t++){const a=Math.random()*6.283,d=Math.random()*r,tx=Math.floor(x+Math.cos(a)*d),tz=Math.floor(z+Math.sin(a)*d);if(walkable(tx,tz)&&!TREES.has(tz*W+tx)&&!vehAt(tx+.5,tz+.5,0.3)&&T(tx,tz)!=='R')return[tx+.5,tz+.5]}return freeSpotNear(x,z)}
 function parkMission(id,c,k,near){const q=PLACES[k],p=parkNear(q.x+.5,q.z+.5,near||9);let v;if(p){p.used=true;v=newVeh('parked',id,c,p.x,p.z,p.ang)}else{const[x,z]=freeSpotNear(q.x+2,q.z+1);v=newVeh('parked',id,c,x,z,0)}v.mission=true;return v}
 const crew=(team,k,n,o)=>{const q=PLACES[k],out=[];for(let i=0;i<n;i++){const[x,z]=findFree(q.x+.5,q.z+.5,4);out.push(spawnPed(team,x,z,Object.assign({keep:true,guardX:x,guardZ:z},o||{})))}return out};
@@ -79,10 +79,17 @@ STEPS.m2c={setup(){const q=DOOR('casa');M.lav={x:q.x+.5,z:q.z+.5,t:0};M.giro=[];
   if(L.t>=9){S.loot=30000000;toast('La cassaforte! Pesa come un morto.');go('m2d')}}};
 STEPS.m2d={setup(){const a=M.alf;setObj('Carica la cassaforte nel bagagliaio dell\'Alfetta',a.x,a.z);PL.heavy=true},
  tick(){const a=M.alf;if(!a||a.kind==='wreck')return fail('L\'Alfetta è distrutta.','m2');OBJ.x=a.x;OBJ.z=a.z;if(PL.car===a){PL.heavy=false;S.ph='m2fuga';addHeat(Math.max(0,(M.beccato?2:1)-S.heat));toast(M.beccato?'«Ladri! Hanno svaligiato Dino Volante!»':'Lavoro pulito. Solo una vicina ha visto la cassaforte nel bagagliaio.');go('m2fuga')}}};
-STEPS.m2fuga={setup(){setObj('Semina le volanti. Al fischio finale la città impazzisce: confonditi nei caroselli');M.fuga=0},
- tick(dt){const a=M.alf;if(!a||a.kind==='wreck')return fail('L\'Alfetta e la cassaforte sono andate.','m2');
+/* si raggiunge la rampa dell'Asse Attrezzato, poi l'inseguimento in 3D (55_fuga.js) */
+STEPS.m2fuga={setup(){objAt('asse','I ponti sono controllati: prendi la rampa dell\'Asse Attrezzato');M.inF=false},
+ tick(){const a=M.alf;if(M.inF)return;if(!a||a.kind==='wreck')return fail('L\'Alfetta e la cassaforte sono andate.','m2');
   if(PL.car!==a){setObj('Torna sull\'Alfetta: dentro c\'è la cassaforte',a.x,a.z);return}
-  if(lvl()<1){M.fuga+=dt;if(M.fuga>1.5)go('m3')}else{M.fuga=0;setObj(S.festa?'Semina le volanti tra i caroselli':'Semina le volanti')}}};
+  objAt('asse','I ponti sono controllati: prendi la rampa dell\'Asse Attrezzato');if(!nearPlace('asse',4.5))return;M.inF=true;corriFuga(a)}};
+async function corriFuga(a){_setMusic(null);let n=0;for(;;){n++;await loadCard('LA FUGA','ASSE ATTREZZATO · DIREZIONE CHIETI','Cinque chilometri con le volanti addosso. Stringile contro il guardrail, occhio ai posti di blocco e non far bollire il motore.',2600,()=>{},'napoli');
+  JUKE.play('napoli');const r=await fuga('alfetta',a.col);if(r.win){a.hp=Math.max(a.s.hp*.35,a.s.hp*r.hp/100);break}
+  const c=await choose(r.hp<=0?'L\'Alfetta è distrutta, e la cassaforte con lei.':'Ti hanno chiuso contro il guardrail, con la cassaforte nel bagagliaio.',n>1?['Riprova la fuga','Salta la fuga']:['Riprova la fuga'],'MISSIONE FALLITA');if(c===1)break}
+ JUKE.stop(1500);S.heat=0;for(const v of[...VEH])if(v.kind==='police')killVeh(v);for(const p of PEDS)if(p.team==='cop')p.gone=true;const q=freeRoadNear(DOOR('asse'));a.x=q[0];a.z=q[1];a.vf=a.vl=0;a.fireT=0;turnCar(a,a.ang);
+ M.inF=false;toast('Esci a Chieti Scalo, luci spente, e torni a Pescara per le strade basse. Le volanti cercano ancora verso Roma.');go('m3')}
+const freeRoadNear=q=>{for(let r=0;r<10;r++)for(let dz=-r;dz<=r;dz++)for(let dx=-r;dx<=r;dx++)if(roadOK(q.x+dx,q.z+dz)&&!VEH.some(v=>v!==M.alf&&Math.hypot(v.x-q.x-dx-.5,v.z-q.z-dz-.5)<2))return[q.x+dx+.5,q.z+dz+.5];return[q.x+.5,q.z+.5]};
 /* ---------------- M3: l'Alfetta nel Porto Canale e l'agguato di San Donato ---------------- */
 STEPS.m3={setup(){objAt('porto','Brucia le prove: butta l\'Alfetta nel Porto Canale');M.amb=null;toast('Il Saraceno alla radio di bordo: «Svuota il bagagliaio e falla sparire in acqua.»')},
  tick(){const a=M.alf;if(!a||a.kind==='wreck'&&!a.sinking){if(S.loot>0&&!M.lost&&!M.sunk){M.lost=true;toast('Bruciata... ma la cassaforte l\'hai tirata fuori in tempo.')}}
@@ -104,7 +111,15 @@ STEPS.m3b={setup(){objAt('bar_n','Torna al Bar Sport per la spartizione');setMus
 /* ---------------- città libera: ordini dell'Autosilo, negozi ---------------- */
 STEPS.libero={setup(){setObj('');setMusic('asse84');if(!S.flags.sdGuards)S.flags.sdGuards=true},tick(){freeTick()}};
 STEPS.finale={tick(){}};STEPS.wait={};
-function fail(msg,back){if(M.failing)return;M.failing=true;const ph0=S.ph;big('MISSIONE FALLITA');toast(msg);setTimeout(()=>{M.failing=false;if(S.ph!==ph0)return;const keepAlf=back==='m2'?null:M.alf;clearMission();if(keepAlf)M.alf=keepAlf;go(back)},2200)}
+/* ---------------- missione fallita: si dice cosa è andato perso e si riparte da un punto preciso, con soldi e armi di allora ---------------- */
+const CKP={};const snap=ph=>{CKP[ph]=JSON.parse(JSON.stringify({lire:S.lire,arm:S.arm,ammo:S.ammo,own:S.own,wep:S.wep,clock:S.clock,festa:S.festa}))};
+function riparti(ph){for(const v of[...VEH])if(v.kind==='police'||v===M.alf||v===M.spider||v.mission){if(PL.car===v)PL.car=null;killVeh(v)}for(const p of[...PEDS])if(p.team!=='civ')removePed(p);clearMission();
+ Object.assign(S,JSON.parse(JSON.stringify(CKP[ph]||{})));S.hp=100;S.heat=0;S.calmT=0;PL.heavy=false;S.loot=ph==='m2fuga'?30000000:0;
+ if(ph==='m2'){const[x,z]=freeSpotNear(DOOR('astoria').x+.5,DOOR('astoria').z+9);placeOnFoot(x,z)}else{M.alf=parkMission('alfetta','#1e293b','casa',10);M.alf.mine=true;const[x,z]=freeSpotNear(M.alf.x+1.2,M.alf.z);placeOnFoot(x,z)}go(ph)}
+async function fallita(testo,ph){M.failing=true;S.ph='wait';const punti=ph==='m2fuga'?[['m2fuga','Riprova dalla fuga'],['m2','Rifai tutto il colpo']]:[['m2b','Riprova da Casa Volante'],['m2','Rifai tutto il colpo']];
+ const c=await choose(testo,punti.map(p=>p[1]),'MISSIONE FALLITA');riparti(punti[c][0])}
+const COLPO={m2b:1,m2c:1,m2d:1,m2fuga:1};
+function fail(msg,back){if(M.failing)return;if(COLPO[S.ph]&&back==='m2'){const ph=S.ph;M.failing=true;big('MISSIONE FALLITA');setTimeout(()=>{if(S.ph===ph)fallita(ph==='m2fuga'?'L\'Alfetta è esplosa. Tu te la sei cavata a piedi, ma la cassaforte era nel bagagliaio: trenta milioni in fumo.':'L\'Alfetta è distrutta, e senza macchina il colpo salta.',ph)},2200);return}M.failing=true;const ph0=S.ph;big('MISSIONE FALLITA');toast(msg);setTimeout(()=>{M.failing=false;if(S.ph!==ph0)return;const keepAlf=back==='m2'?null:M.alf;clearMission();if(keepAlf)M.alf=keepAlf;go(back)},2200)}
 function sinkCar(v){v.sinking=1;v.kind='wreck';const q=DOOR('porto');let tx=q.x+.5,tz=q.z+.5;for(const[dx,dz]of DIRS)if(T(q.x+dx,q.z+dz)==='V'){tx+=dx*1.6;tz+=dz*1.6}v.sinkTo=[tx,tz];sfx.splash()}
 /* ordinazioni del ricettatore all'Autosilo */
 function newOrder(){const ids=Object.keys(MODELS).filter(k=>spec(k).minYear<=YEAR&&!['pantera','gazzella','portavalori','ambulanza','spider'].includes(k));const id=pick(ids),s=spec(id);
@@ -143,6 +158,7 @@ function respawn(k,msg,prev){if(PL.car){const v=PL.car;exitCar();if(v.mission&&M
  if(k==='questura'){for(const w of WEAPONS)if(w.cost){S.own[w.id]=false;S.ammo[w.id]=0}S.wep=0}
  for(let i=VEH.length-1;i>=0;i--)if(VEH[i].kind==='police')killVeh(VEH[i]);for(const p of PEDS.slice())if(p.team==='cop')removePed(p);
  toast(msg+' (−'+fmtL(fee)+')');
+ if(COLPO[prev]){fallita(prev==='m2fuga'?(k==='questura'?'Ti hanno preso con la cassaforte nel bagagliaio. Torna a Dino Volante, con tante scuse.':'Ti hanno ricucito al Santo Spirito. La cassaforte era nell\'Alfetta, e l\'Alfetta non c\'è più.'):(k==='questura'?'Preso prima ancora di aprire la cassaforte.':'Ti hanno ricucito al Santo Spirito. Il colpo è saltato.'),prev);return}
  // la missione riparte dall'ultimo punto sicuro
  const back={intro:'intro',m1:'m1',m1b:'m1',m2:'m2',m2b:'m2',m2c:'m2',m2d:'m2',m2fuga:'m2',m3:'m3',m3b:'m3b',libero:'libero',finale:'libero'}[prev]||'libero';
  if(back==='m3'){S.loot=S.loot||30000000}

@@ -34,7 +34,7 @@ function spawnPed(team,x,z,o){const T0=TEAMS[team]||TEAMS.civ,p=makePerson(Objec
  const q=Object.assign({team,x,z,ang:Math.random()*6.28,p,hp:T0.hp,spd:T0.spd,wep,acc:T0.acc||0.4,hostile:T0.hostile!==false&&team!=='civ',dead:false,cd:1+Math.random(),flee:0,tx:null,tz:null,alert:false,deadT:0,keep:false,mv:0},o||{});
  q.p.armed=!!wep&&wep!=='mani';p.g.position.set(x,0,z);scene.add(p.g);PEDS.push(q);return q}
 function spawnCiv(x,z){if(!walkable(Math.floor(x),Math.floor(z)))[x,z]=freeSpotNear(x,z);return spawnPed('civ',x,z,{look:{dress:Math.random()<0.3}})}
-function spawnCop(v){const fx=Math.cos(v.ang)*-(v.s.w*0.5+0.35),fz=Math.sin(v.ang)*(v.s.w*0.5+0.35);let x=v.x+fx,z=v.z+fz;if(!canStand(x,z,0.2,true))[x,z]=freeSpotNear(v.x,v.z);
+function spawnCop(v,lato){const sd=lato?-1:1,fx=Math.cos(v.ang)*-(v.s.w*0.5+0.35)*sd,fz=Math.sin(v.ang)*(v.s.w*0.5+0.35)*sd;let x=v.x+fx,z=v.z+fz;if(!canStand(x,z,0.2,true))[x,z]=freeSpotNear(v.x,v.z);
  return spawnPed('cop',x,z,{alert:true,look:v.id==='gazzella'?{shirt:'#151b28',pants:'#151b28',cap:'#151b28'}:{}})}
 const removePed=p=>{const i=PEDS.indexOf(p);if(i>=0)PEDS.splice(i,1);scene.remove(p.g||p.p.g);if(p.pool)scene.remove(p.pool)};
 const poolGeo=new THREE.CircleGeometry(0.5,14).rotateX(-Math.PI/2),poolMat=new THREE.MeshStandardMaterial({color:col('#5a0b0b'),roughness:0.3,transparent:true,opacity:0.85,depthWrite:false});
@@ -102,7 +102,14 @@ function civAI(p,dt){const[px,pz]=ppos();
  if(p.wait>0){p.wait-=dt;p.mv=0;return}stepPed(p,p.tx+.5-p.x,p.tz+.5-p.z,p.spd,dt)}
 let lastScream=0;function toastNear(p){const t=performance.now();if(t-lastScream<6000||dist2P(p.x,p.z)>9)return;lastScream=t;toast(pick(['«Aiuto! Sparano!»','«Madonna mia, scappate!»','«Chiamate il 113!»','«Gesù, Giuseppe e Maria!»']))}
 function fighterAI(p,dt){const[px,pz]=ppos(),dx=px-p.x,dz=pz-p.z,d=Math.hypot(dx,dz);const w=WEAPONS[WI(p.wep)]||WEAPONS[0];
- if(p.team==='cop'){if(lvl()<1){p.hostile=false;if(p.gone){stepPed(p,p.x-px,p.z-pz,2,dt);if(d>16)p.remove=true}else p.mv=0;return}}
+ if(p.team==='cop'){if(lvl()<1){p.hostile=false;if(p.gone){stepPed(p,p.x-px,p.z-pz,2,dt);if(d>16)p.remove=true}else p.mv=0;return}
+  const sq=p.squad;if(sq&&(!VEH.includes(sq)||sq.kind!=='police'))p.squad=null;
+  // sei ripartito in auto: l'agente torna di corsa alla volante
+  if(p.squad&&PL.car&&(d>5||Math.abs(PL.car.vf)>4)){const qx=sq.x-p.x,qz=sq.z-p.z;if(Math.hypot(qx,qz)<1.5){sq.crew++;p.remove=true;return}stepPed(p,qx,qz,3.8,dt);return}
+  // corre, e se non ti vede segue la strada a piedi più breve
+  const vede=d<16&&losClear(p.x,p.z,px,pz),vic=lvl()<2?0.6:5;if(d>vic+0.4||!vede){let tx=px,tz=pz;if(!(vede&&d<6)){const cx=Math.floor(p.x),cz=Math.floor(p.z);let b=inb(cx,cz)?WFIELD[cz*W+cx]:32767;for(const[a,c]of DIRS){const X=cx+a,Z=cz+c;if(inb(X,Z)&&WFIELD[Z*W+X]<b){b=WFIELD[Z*W+X];tx=X+.5;tz=Z+.5}}}
+   stepPed(p,tx-p.x,tz-p.z,3.7,dt);p.cd-=dt;if(lvl()>=2&&vede&&p.cd<=0&&d<12&&(!isTouch||Math.abs(dz)<6.2))npcFire(p,dt);
+   if(!p.grido&&d<9){p.grido=true;toast(pick(['«Fermo! Polizia!»','«Fermati o sparo!»','«Dove vai, disgraziato!»']))}return}}
  const sees=d<(p.alert?16:9)&&losClear(p.x,p.z,px,pz);if(sees&&p.hostile!==false&&(p.team!=='gang'||p.hostile))p.alert=true;
  if(!p.alert||!hostileTo(p)){if(p.guardX!=null&&Math.hypot(p.guardX-p.x,p.guardZ-p.z)>0.4)stepPed(p,p.guardX-p.x,p.guardZ-p.z,1.2,dt);else{p.mv=0;p.ang+=Math.sin(performance.now()/1500+p.x)*dt*0.4}return}
  if(p.leash&&Math.hypot(p.x-p.leash[0],p.z-p.leash[1])>p.leash[2]){stepPed(p,p.leash[0]-p.x,p.leash[1]-p.z,p.spd,dt);return}
@@ -141,7 +148,9 @@ function picksTick(dt){const[px,pz]=ppos();for(let i=PICKS.length-1;i>=0;i--){co
   else if(p.kind==='wep'){giveWeapon(p.v);toast('Arma trovata: '+WEAPONS[WI(p.v)].n);sfx.jingle()}
   takePick(p)}}
 /* nascondigli fissi sparsi per la città */
-function seedPicks(){const spots=[];for(let z=2;z<H-2;z++)for(let x=2;x<W-2;x++){const t=G[z][x];if((t==='P'||t==='A'||t==='Q')&&!TREES.has(z*W+x))spots.push([x,z])}
+/* caselle raggiungibili a piedi partendo dal Bar Sport (niente oggetti in cortili chiusi, aiuole recintate dagli alberi o isole) */
+let REACH=null;function reachable(){if(REACH)return REACH;const q=PLACES.bar_n,s=freeSpotNear(q.x+.5,q.z+.5),R=new Uint8Array(W*H),Q=[[Math.floor(s[0]),Math.floor(s[1])]];R[Q[0][1]*W+Q[0][0]]=1;while(Q.length){const[x,z]=Q.pop();for(const[a,b]of DIRS){const X=x+a,Z=z+b;if(inb(X,Z)&&!R[Z*W+X]&&walkable(X,Z)){R[Z*W+X]=1;Q.push([X,Z])}}}return REACH=R}
+function seedPicks(){const spots=[],RE=reachable();for(let z=2;z<H-2;z++)for(let x=2;x<W-2;x++){const t=G[z][x];if((t==='P'||t==='A'||t==='Q')&&!TREES.has(z*W+x)&&RE[z*W+x]&&DIRS.filter(([a,b])=>inb(x+a,z+b)&&RE[(z+b)*W+x+a]).length>=2)spots.push([x,z])}
  const sh=spots.sort(()=>Math.random()-0.5);let n=0;const kinds=['hp','hp','arm','ammo','ammo','wep','hp','arm','ammo','cash'];
  for(const[x,z]of sh){if(n>=26)break;if(PICKS.some(p=>Math.abs(p.x-x)<12&&Math.abs(p.z-z)<12))continue;const k=kinds[n%kinds.length];addPick(k,x+.5,z+.5,k==='wep'?pick(['mitra','pist','pist']):k==='ammo'?pick(['pist','pist','mitra']):k==='cash'?500000:0,{respawn:true,life:Infinity});n++}}
 /* ---------------- movimento a piedi ---------------- */

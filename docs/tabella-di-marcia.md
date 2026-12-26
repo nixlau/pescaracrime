@@ -5,6 +5,8 @@
 - [x] Partita in tempo reale con i gol al minuto esatto
 - [x] Telefono: orizzontale, zoom, testi leggibili
 - [x] Pagina dei comandi nella pausa
+- [x] Fuga in 3D sull'Asse Attrezzato
+- [x] Missione fallita con ripartenza, agenti a piedi, oggetti solo dove si arriva
 - [ ] Prova su telefono vero: schermo intero, blocco orizzontale, fluidità
 - [ ] Commenti di Nicola dopo la partita
 - [x] Traffico in corsia, con curve e precedenze

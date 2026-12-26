@@ -135,3 +135,12 @@ Corsie di destra, strade strette a senso unico, curve ad arco, precedenza agli i
 
 ### Ostacoli credibili
 Niente sgherri armati senza motivo. Falegnameria: c'è solo Vincenzo, che sente se corri. Bar Astoria: Walter gira armato per i gioielli, gli amici no. Casa Volante: vuota, con un custode disarmato che corre al telefono. Le armi vere arrivano con San Donato e con la polizia.
+
+### La fuga (Atto I, dopo il colpo)
+Rampa dell'Asse Attrezzato, poi inseguimento in 3D dietro l'auto verso Chieti: `src/55_fuga.js`. Turbo che surriscalda, volanti da stringere contro il guardrail, due posti di blocco. È riutilizzabile negli atti successivi: `fuga(modello, colore)`.
+
+### Missione fallita
+Se l'auto brucia o ti prendono con la refurtiva a bordo, la refurtiva è persa: il gioco lo dice e fa ripartire da un punto preciso, con soldi e armi di quel momento. Mai far rubare due volte la stessa cosa come se niente fosse.
+
+### Polizia a piedi
+Se sei a piedi la volante inchioda, scendono in due, corrono (più piano di te se corri) e girano gli angoli. Se risali in auto tornano alla volante.

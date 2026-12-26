@@ -101,6 +101,14 @@ body:not(.ingame) #mini,body:not(.ingame) #street{display:none}
 #cmd .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:12px;text-align:left}#cmd section{background:#0d111a;border:2px solid #4cc9f0;border-radius:10px;padding:10px 14px}#cmd h4{font:15px Bungee,sans-serif;color:#ff4f8b;margin:0 0 6px}
 #cmd .r{display:grid;grid-template-columns:128px 1fr;gap:10px;align-items:center;padding:5px 0;border-top:1px solid #ffffff18}#cmd kbd{display:inline-block;font:12px Bungee,'Segoe UI Symbol',sans-serif;background:#fbf6e9;color:#1d1b26;border-radius:5px;padding:2px 7px;margin:1px 0;box-shadow:0 2px 0 #0008}
 #cmd .btn{margin-top:14px}@media (max-height:460px){#cmd{font-size:14px;padding:6px}#cmd h3{font-size:18px;margin-bottom:6px}#cmd .r{padding:2px 0;grid-template-columns:84px 1fr}#cmd section{padding:6px 10px}#cmd .btn{margin:8px;padding:7px 18px;font-size:15px}}
+.infuga .hud,.infuga #bFire,.infuga #bWep,.infuga #bHorn,.infuga #vig,.infuga #hurt{display:none!important}
+#fuga{position:fixed;inset:0;z-index:12;pointer-events:none;font-family:Bungee,sans-serif;color:#fff;text-shadow:0 2px 0 #000,0 0 8px #000}
+#fgD{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 14px);transform:translateX(-50%);width:min(420px,40vw);height:10px;border:2px solid #fff;background:#0009}#fgD i{display:block;height:100%;background:#4cc9f0}
+#fgR{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 34px);transform:translateX(-50%);font-size:14px;color:#ff6b8a}
+#fgM{position:absolute;left:0;right:0;top:22%;text-align:center;font-size:clamp(20px,4.2vw,46px);color:#ffd166;text-shadow:0 4px 0 #ce2b37,0 8px 0 #000;opacity:0}
+#fgS{position:absolute;right:calc(env(safe-area-inset-right) + 24px);bottom:calc(env(safe-area-inset-bottom) + 20px);text-align:right;width:170px}#fgV{font-size:64px;line-height:.95;font-style:italic}#fgS small{display:block;font-size:11px;opacity:.85;margin:1px 0 5px}
+.fb{height:9px;border:2px solid #fff;background:#0009}.fb i{display:block;height:100%;background:#ef476f}
+.touch #fgS{right:auto;left:calc(env(safe-area-inset-left) + 14px);top:calc(env(safe-area-inset-top) + 12px);bottom:auto;text-align:left;width:130px}.touch #fgV{font-size:42px}
 #bMus{font-size:14px;padding:8px 14px;background:#ff4f8b}
 </style>
 </head>
@@ -120,6 +128,7 @@ body:not(.ingame) #mini,body:not(.ingame) #street{display:none}
 <div id="dlg" hidden><div class="who"></div><div class="txt"></div><div class="ch"></div><div class="more">▶</div></div>
 <div id="mapw" hidden><div class="t">PESCARA · 1982</div><canvas id="mapc"></canvas></div>
 <div id="cmd" hidden></div>
+<div id="fuga" hidden><div id="fgD"><i></i></div><div id="fgR"></div><div id="fgM"></div><div id="fgS"><div id="fgV">0</div><small>km/h</small><div class="fb" id="fgT"><i></i></div><small>TURBO</small><div class="fb" id="fgH"><i></i></div><small>AUTO</small></div></div>
 <div class="tc" id="stick"><div id="knob"></div></div>
 <div class="tc tb" id="bA">A</div><div class="tc tb" id="bB">B</div><div class="tc tb" id="bFire">FUOCO</div><div class="tc tb" id="bWep">ARMA</div><div class="tc tb" id="bHorn">CLACSON</div><div class="tc tb" id="bMenu">MENU</div>
 <div id="title"><div>

@@ -118,24 +118,30 @@ const FIELD=new Int16Array(W*H),QB=new Int32Array(W*H);let fieldT=0;const DIRS=[
 function bfs(sx,sz){FIELD.fill(32767);if(!inb(sx,sz))return;let h=0,t=0;const s0=sz*W+sx;FIELD[s0]=0;QB[t++]=s0;
  while(h<t){const k=QB[h++],x=k%W,z=(k/W)|0,d=FIELD[k]+1;for(let i=0;i<4;i++){const nx=x+DIRS[i][0],nz=z+DIRS[i][1];if(!inb(nx,nz))continue;const nk=nz*W+nx;if(FIELD[nk]<=d||!drivable(nx,nz))continue;FIELD[nk]=d;QB[t++]=nk}}}
 const fld=(x,z)=>inb(x,z)?FIELD[z*W+x]:32767;
+/* lo stesso a piedi: serve agli agenti per girare gli angoli invece di spingere contro i muri */
+const WFIELD=new Int16Array(W*H);function bfsW(sx,sz){WFIELD.fill(32767);if(!inb(sx,sz))return;let h=0,t=0;QB[t++]=sz*W+sx;WFIELD[sz*W+sx]=0;while(h<t){const k=QB[h++],x=k%W,z=(k/W)|0,d=WFIELD[k]+1;if(d>60)break;for(let i=0;i<4;i++){const nx=x+DIRS[i][0],nz=z+DIRS[i][1];if(!inb(nx,nz))continue;const nk=nz*W+nx;if(WFIELD[nk]<=d||!walkable(nx,nz))continue;WFIELD[nk]=d;QB[t++]=nk}}}
 const ROADT=[];for(let z=0;z<H;z++)for(let x=0;x<W;x++)if(G[z][x]==='R')ROADT.push([x,z]);
 const losClear=(x0,z0,x1,z1)=>{const n=Math.ceil(Math.hypot(x1-x0,z1-z0)*3);for(let i=1;i<n;i++){const t=i/n;if(T(Math.floor(x0+(x1-x0)*t),Math.floor(z0+(z1-z0)*t))==='B')return false}return true};
 function spawnPolice(id){const[px,pz]=ppos();for(let t=0;t<60;t++){const[x,z]=pick(ROADT),e=Math.hypot(x+.5-px,z+.5-pz),f=fld(x,z);if(e<16||e>32||f>48)continue;if(VEH.some(v=>Math.abs(v.x-x-.5)<2.5&&Math.abs(v.z-z-.5)<2.5))continue;
  let best=null,bf=f;for(const[dx,dz]of DIRS){const q=fld(x+dx,z+dz);if(q<bf){bf=q;best=[dx,dz]}}return newVeh('police',id,spec(id).colors[0],x+.5,z+.5,best?Math.atan2(-best[0],-best[1]):0,{stuck:0,rev:0,crew:true})}return null}
 function policeAI(v,dt){const s=v.s,l=lvl(),[px,pz]=ppos(),dx=px-v.x,dz=pz-v.z,d=Math.hypot(dx,dz);let wx=px,wz=pz;
  if(l<1){stepCar(v,{gas:0,steer:0,hand:true},dt);v.leave=(v.leave||0)+dt;return}
+ // sei a piedi: la volante inchioda e gli agenti scendono e ti rincorrono; se risali in auto tornano alla volante
+ if(v.crew===true)v.crew=2;const fuori=PEDS.filter(p=>p.squad===v&&!p.dead).length;
+ if(!PL.car&&v.crew>0){v.fermo=(d<18&&Math.abs(v.vf)<0.8)?(v.fermo||0)+dt:0;const qui=d<10&&(d<5||losClear(v.x,v.z,px,pz))||v.fermo>1.3;
+  if(qui||v.scende){v.scende=true;stepCar(v,{gas:0,steer:0,hand:true},dt);if(Math.abs(v.vf)<2.2){v.vf=v.vl=0;v.scT=(v.scT||0)-dt;if(v.scT<=0){v.scT=0.35;v.crew--;const c=spawnCop(v,v.crew%2);c.squad=v}}else v.vf*=Math.exp(-3*dt);return}}else v.scende=false;
+ if(v.crew<=0||fuori>0){if(v.crew<=0&&!fuori){v.kind='parked';v.vf=v.vl=0;return} // equipaggio a terra: resta la volante vuota
+  v.attesa=(v.attesa||0)+dt;if(v.crew<=0||v.attesa<4){stepCar(v,{gas:0,steer:0,hand:true},dt);return}}else v.attesa=0;
  if(!(d<5&&losClear(v.x,v.z,px,pz))){let cx=Math.floor(v.x),cz=Math.floor(v.z);if(fld(cx,cz)<32767){for(let st=0;st<3;st++){let bx=cx,bz=cz,bf=fld(cx,cz);
   for(const[a,b]of[[0,-1],[1,0],[0,1],[-1,0],[1,-1],[1,1],[-1,1],[-1,-1]]){if(a&&b&&!(drivable(cx+a,cz)&&drivable(cx,cz+b)))continue;const q=fld(cx+a,cz+b);if(q<bf){bf=q;bx=cx+a;bz=cz+b}}if(bx===cx&&bz===cz)break;cx=bx;cz=bz}wx=cx+.5;wz=cz+.5}}
  const da=wrapA(Math.atan2(-(wx-v.x),-(wz-v.z))-v.ang);let gas=1,steer=clamp(da*2.2,-1,1);
  if(Math.abs(da)>1.3)gas=0.45;if(d<3&&(!PL.car||Math.abs(PL.car.vf)<3))gas=d<1.8?-0.3:0.3;
  if(v.rev>0){v.rev-=dt;gas=-1;steer=-steer}else if(Math.abs(v.vf)<0.6&&d>2.5){v.stuck+=dt;if(v.stuck>1.1){v.stuck=0;v.rev=0.8}}else if(Math.abs(v.vf)>1.5)v.stuck=0;
- stepCar(v,{gas,steer,hand:Math.abs(da)>1.6&&Math.abs(v.vf)>8},dt);
- // l'agente scende se sei a piedi lì vicino
- if(!PL.car&&v.crew&&d<7&&Math.abs(v.vf)<2){v.crew=false;spawnCop(v)}}
+ stepCar(v,{gas,steer,hand:Math.abs(da)>1.6&&Math.abs(v.vf)>8},dt);}
 let bustT=0,spawnCD=0;
 function heatTick(dt){const l=lvl();if(S.lire>=50000000&&l>=2&&l<4)addHeat(0.02*dt);const near=policeNear(15);patrolTick(dt);if(l<1&&S.heat>0)S.heat=Math.max(0,S.heat-0.015*dt);
  if(l>=1){if(near)S.calmT=Math.max(0,S.calmT-dt*2);else{S.calmT+=dt*(VEH.some(v=>v.kind==='police')?1:0.3);if(S.calmT>(l<2?6:4+l*3.5)){S.calmT=0;S.heat=Math.max(0,Math.floor(S.heat)-0.5);toast(lvl()?'Ti cercano ancora: '+WANTED_LABELS[lvl()]:'Le volanti hanno perso le tue tracce.')}}}
- fieldT-=dt;if(l>=1&&fieldT<=0){fieldT=0.4;const[px,pz]=ppos();bfs(Math.floor(px),Math.floor(pz))}
+ fieldT-=dt;if(l>=1&&fieldT<=0){fieldT=0.4;const[px,pz]=ppos();bfs(Math.floor(px),Math.floor(pz));if(PEDS.some(p=>p.team==='cop'&&!p.dead))bfsW(Math.floor(px),Math.floor(pz))}
  const pol=VEH.filter(v=>v.kind==='police'),roster=POLICE_BY_WANTED[Math.min(5,l)];spawnCD-=dt;
  if(roster.length>pol.length&&spawnCD<=0&&spawnPolice(roster[pol.length]))spawnCD=l>=4?2:3.2;
  for(const v of pol)if((l<1&&dist2P(v.x,v.z)>16)||dist2P(v.x,v.z)>50)killVeh(v);
