@@ -46,8 +46,14 @@ function spawnTraffic(near,forceId){for(let t=0;t<60;t++){const k=pick(LANE.node
 function dropDriver(v){v.kind='parked';v.incid=true;v.J=0;v.vf=v.vl=0;v.pvx*=0.5;v.pvz*=0.5;const p=spawnCiv(v.x+Math.cos(v.ang)*-0.9,v.z+Math.sin(v.ang)*0.9);if(p)p.flee=5}
 /* sirena accesa: chi hai davanti accosta, e nelle strade strette ti lascia passare e basta */
 /* pulizia lontano dagli occhi: un ingorgo o un incidente resta dov'è finché lo vedi. Se ti allontani, dopo un po' la strada torna libera */
-let pulT=0;function pulisciLontano(dt){if((pulT-=dt)>0)return;pulT=1;const lim=isTouch?19:24;for(const v of[...VEH]){if(v===PL.car||v.mission||v.mine||v.kind==='police')continue;
- const fermo=v.kind==='traffic'?v.spd<0.25:v.incid||v.kind==='wreck';v.ferT=fermo?(v.ferT||0)+1:0;if(v.ferT>(v.kind==='traffic'?20:45)&&dist2P(v.x,v.z)>lim){v.gone=true;killVeh(v)}}}
+/* fuori vista: non inquadrato, non vicino al bordo dello schermo, e nemmeno dove la telecamera arriverà tra un paio di secondi */
+const _fv=new THREE.Vector3();function fuoriVista(x,z){_fv.set(x,0.5,z).project(cam);if(_fv.z<1&&Math.abs(_fv.x)<1.35&&Math.abs(_fv.y)<1.4)return false;
+ const c=PL.car,[px,pz]=ppos();if(Math.hypot(x-px,z-pz)<16)return false;if(!c)return true;const vx=-Math.sin(c.ang)*c.vf,vz=-Math.cos(c.ang)*c.vf;for(const t of[0.8,1.6,2.4])if(Math.abs(x-px-vx*t)<21&&Math.abs(z-pz-vz*t)<14)return false;return true}
+/* nord o sud del fiume Pescara: dall'altra sponda si pulisce prima */
+const FIUME=(()=>{const r=new Float32Array(W);let u=146;for(let x=0;x<W;x++){let a=0,n=0;for(let z=120;z<170;z++)if(G[z][x]==='V'){a+=z;n++}if(n)u=a/n;r[x]=u}return r})();
+const sponda=(x,z)=>z<FIUME[clamp(Math.floor(x),0,W-1)]?'nord':'sud';
+let pulT=0;function pulisciLontano(dt){if((pulT-=dt)>0)return;pulT=1;const mia=sponda(...ppos());for(const v of[...VEH]){if(v===PL.car||v.mission||v.mine||v.kind==='police')continue;
+ const fermo=v.kind==='traffic'?v.spd<0.25:v.incid||v.kind==='wreck';v.ferT=fermo?(v.ferT||0)+1:0;if(v.ferT>(v.kind==='traffic'?20:45)*(sponda(v.x,v.z)!==mia?0.4:1)&&fuoriVista(v.x,v.z)){v.gone=true;killVeh(v)}}}
 let sirApT=0;function sirenaApre(dt){const c=PL.car;if(!c||!c.sirOn||(sirApT-=dt)>0)return;sirApT=0.25;const fx=-Math.sin(c.ang),fz=-Math.cos(c.ang);
  for(const v of VEH)if(v.kind==='traffic'){const dx=v.x-c.x,dz=v.z-c.z,av=fx*dx+fz*dz,la=Math.abs(-fz*dx+fx*dz);if(av<-1.5||av>14||la>3.2)continue;v.angry=0;v.varco=1.2;if(av<3.4&&la<1.7){v.passa=Math.max(v.passa||0,0.8);v.sfila=Math.max(v.sfila||0,0.8)}}}
 function trafficAI(v,dt){const hl=v.s.l*0.5;
@@ -79,7 +85,7 @@ function trafficAI(v,dt){const hl=v.s.l*0.5;
  if(stop&&why){v.stopT+=dt;const fermo=why.kind!=='traffic'&&!(Math.abs(why.vf||0)>0.5);
   if(v.stopT>3.5&&!v.honked&&dist2P(v.x,v.z)<14){v.honked=true;sfx.horn(Math.max(0.2,1-dist2P(v.x,v.z)/14))}
   if(fermo&&v.stopT>1.5&&!v.latT&&dritto()){let ok=true;for(let d=-0.5;d<=6.5&&ok;d+=0.8){const p=at(Math.max(d,-v.q),1);if(!roadOK(Math.floor(p[0]),Math.floor(p[1]))||blockedAt(v,p[0],p[1]))ok=false}if(ok){v.latT=1;v.passT=0;v.q=Math.max(0,v.q-0.25)}}
-  if(v.stopT>10&&dist2P(v.x,v.z)>(isTouch?13:19)){v.gone=true;killVeh(v);return}}
+  if(v.stopT>10&&fuoriVista(v.x,v.z)){v.gone=true;killVeh(v);return}}
  else{if(!stop){v.stopT=0;v.honked=false}else if((v.waitJ=(v.waitJ||0)+dt)>14){v.waitJ=0;v.ghost=2;const j=LANE.jAt(...railAt(v,hl+0.3));if(j&&dist2P(v.x,v.z)>19)JOCC.delete(j)}}
  v.dbg=why;if(!stop)v.waitJ=0;
  if(v.latT){if(stop&&v.lat<0.7&&v.stopT<6&&!(v.angry>0))stop=false,tg=1.3;let ok=true;for(let d=-1.2;d<=hl+1.6&&ok;d+=0.7){const p=at(Math.max(d,-v.q),0);if(blockedAt(v,p[0],p[1]))ok=false}if(ok||!dritto()&&v.lat>0.9)v.latT=0}

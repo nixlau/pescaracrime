@@ -6,7 +6,7 @@ function vehiclesTick(dt){const[px,pz]=ppos(),now=performance.now()/1000;let sir
   if(v.sinking!=null&&v.sinking!==false){v.sinking-=dt*0.45;const[tx,tz]=v.sinkTo;v.x+=(tx-v.x)*Math.min(1,dt*1.5);v.z+=(tz-v.z)*Math.min(1,dt*1.5);v.g.position.set(v.x,-(1-Math.max(0,v.sinking))*1.3,v.z);v.g.rotation.z=(1-v.sinking)*0.25;
    if(Math.random()<dt*20)sp3(v.x+rnd(-.6,.6),0,v.z+rnd(-.6,.6),0,0.6,0,0.75,0.85,0.95,0.15,0.6,1);if(v.sinking<=0)killVeh(v);continue}
   if(v.kind==='traffic'&&d>42){killVeh(v);continue}
-  if(v.kind==='wreck'){v.wreckT=(v.wreckT||0)+dt;if(v.wreckT>45&&d>30||v.wreckT>10&&d>(isTouch?14:20)&&!v.mission){killVeh(v);continue}}
+  if(v.kind==='wreck'){v.wreckT=(v.wreckT||0)+dt;if(v.wreckT>45&&d>30||v.wreckT>10&&!v.mission&&fuoriVista(v.x,v.z)){killVeh(v);continue}}
   if(v.fireT>0){v.fireT-=dt;if(v.fireT<=0){explodeVeh(v);continue}}
   // finché siete uno dentro l'altro il permesso di passare non scade
   if(v.offeso>0)v.offeso-=dt;if(v.passa>0&&(v.passa-=dt)<=0&&PL.car&&v!==PL.car&&satMTV(obb(v,.86),obb(PL.car,.86)))v.passa=0.3;
@@ -30,13 +30,20 @@ function rescueCar(v,gas,dt){if(Math.abs(gas)<0.3||Math.hypot(v.x-ancX,v.z-ancZ)
 let spX=0,spZ=0;function spingi(v,gas,dt){if(Math.abs(gas)<0.3||Math.hypot(v.x-spX,v.z-spZ)>0.45){spX=v.x;spZ=v.z;v.incT=Math.max(0,(v.incT||0)-dt*3);return}v.incT=(v.incT||0)+dt;
  if(v.incT>0.5)for(const o of VEH)if(o!==v&&o.kind!=='police'&&Math.hypot(o.x-v.x,o.z-v.z)<(o.s.l+v.s.l)/2+0.5){if(o.kind==='traffic'){o.angry=0;o.varco=Math.max(o.varco||0,2);if(v.incT>0.6)o.sfila=Math.max(o.sfila||0,1.6)}if(v.incT>0.6)o.passa=1.6}
  if(v.incT>1.6)for(const o of VEH)if(o.kind==='police'&&Math.hypot(o.x-v.x,o.z-v.z)<3)o.passa=1.6}
+/* muso contro lo spigolo: dopo mezzo secondo l'auto scivola attorno all'ostacolo verso dove vuoi andare, girandosi quel tanto che serve */
+function aggira(v,gas,steer,dt){if(!(v.incT>0.55)||Math.abs(gas)<0.3)return;let dx,dz;
+ if(JOY.on&&JOY.m>0.15){const m=Math.hypot(JOY.x,JOY.y)||1;dx=JOY.x/m;dz=JOY.y/m}else{const a=v.ang+steer*0.7*Math.sign(gas),s=Math.sign(gas);dx=-Math.sin(a)*s;dz=-Math.cos(a)*s}
+ const k=Math.min(2.6,1.2+v.incT*0.5)*dt,w=Math.atan2(-dx,-dz);let da=wrapA(w-v.ang);if(Math.abs(da)>Math.PI/2)da=wrapA(da+Math.PI);const g=clamp(da,-1.6*dt,1.6*dt);
+ if(v.agLato==null||!(v.agT>0)){v.agLato=v.agLato===1?-1:1;v.agT=0.9}v.agT-=dt;
+ for(const o of[0,.5,-.5,1,-1,1.5,-1.5,2.1,-2.1]){const r=o*v.agLato,c=Math.cos(r),s=Math.sin(r),x=v.x+(dx*c-dz*s)*k,z=v.z+(dx*s+dz*c)*k;for(const a of[v.ang+g,v.ang,v.ang-g])if(fitsV(v,x,z,a)){v.x=x;v.z=z;v.ang=wrapA(a);return}}
+ if(fitsV(v,v.x,v.z,v.ang+g))v.ang=wrapA(v.ang+g)}
 function carControl(v,dt){let gas=0,steer=0;const hand=held('RUN');
  if(JOY.on&&JOY.m>0.15){const ta=Math.atan2(-JOY.x,-JOY.y),da=wrapA(ta-v.ang);
-  if(Math.abs(da)>2.2&&v.vf<4){const da2=wrapA(ta+Math.PI-v.ang);gas=-JOY.m;steer=-clamp(da2*2.5,-1,1)}else{gas=JOY.m*(Math.abs(da)>1.3?0.55:1);steer=clamp(da*2.6,-1,1)}
+  v.retro=Math.abs(da)>(v.retro?1.7:2.2)&&v.vf<4;if(v.retro){const da2=wrapA(ta+Math.PI-v.ang);gas=-JOY.m;steer=-clamp(da2*2.5,-1,1)}else{gas=JOY.m*(Math.abs(da)>1.3?0.55:1);steer=clamp(da*2.6,-1,1)}
   // muso contro un ostacolo: con la levetta l'auto fa da sola una breve retromarcia girando verso dove punti
   if(backT>0){backT-=dt;gas=-0.8;steer=-clamp(da*2.6,-1,1)}else if(gas>0&&Math.abs(v.vf)<0.7){noseT+=dt;if(noseT>0.7&&!VEH.some(o=>o!==v&&Math.hypot(o.x-v.x,o.z-v.z)<(o.s.l+v.s.l)/2+0.3)){noseT=0;backT=0.55}}else noseT=0}
  else{gas=(held('U')?1:0)-(held('D')?1:0);steer=(held('L')?1:0)-(held('R')?1:0)}
- rescueCar(v,gas,dt);spingi(v,gas,dt);const was=v.vf;stepCar(v,{gas,steer,hand},dt);v.acc=(v.vf-was)/dt;v.gas=gas;
+ rescueCar(v,gas,dt);spingi(v,gas,dt);aggira(v,gas,steer,dt);const was=v.vf;stepCar(v,{gas,steer,hand},dt);v.acc=(v.vf-was)/dt;v.gas=gas;
  brakeLights(v,(gas<0&&v.vf>0.5)||hand);
  if(hand&&Math.abs(v.vl)>3&&Math.random()<dt*30)sp3(v.x+rnd(-.4,.4),0.1,v.z+rnd(-.4,.4),0,0.3,0,0.7,0.7,0.7,0.35,0.8,0);
  if(v.fireT>0)setHint('VA A FUOCO! ESCI! ('+(isTouch?'B':'E')+')')}
@@ -203,4 +210,4 @@ function frame(t){requestAnimationFrame(frame);fpsTick();const dt=Math.min(0.05,
  if(!S)return;camTick(dt);hudTick(dt);if(SET.music)musicTick();WORLD.draw(dt)}
 requestAnimationFrame(frame);
 WORLD.setToast(t=>toast(t));
-window.__pc={step:(n,dt)=>{for(let i=0;i<n;i++){if(DLG)break;gameTick(dt||0.05)}},get S(){return S},PL,VEH,PEDS,PICKS,PLACES,LM,M,go,STEPS,OBJ,addHeat,lvl,giveWeapon,newGame,T,G,WORLD,streetAt,quartiere,joy:JOY,fits,enter:enterCar,LANE,TRENO,addTraffic,fuga,reachable,CAB,get GIRO(){return GIRO},get DLG(){return DLG},press:PRESS,freeSpot:freeSpotNear,riparti,busted,wasted,keys:KEYS,get FUGA(){return FUGA}};
+window.__pc={step:(n,dt)=>{for(let i=0;i<n;i++){if(DLG)break;gameTick(dt||0.05)}},get S(){return S},PL,VEH,PEDS,PICKS,PLACES,LM,M,go,STEPS,OBJ,addHeat,lvl,giveWeapon,newGame,T,G,WORLD,streetAt,quartiere,joy:JOY,fits,enter:enterCar,LANE,TRENO,sponda,fuoriVista,addTraffic,fuga,reachable,CAB,get GIRO(){return GIRO},get DLG(){return DLG},press:PRESS,freeSpot:freeSpotNear,riparti,busted,wasted,keys:KEYS,get FUGA(){return FUGA}};

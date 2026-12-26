@@ -169,7 +169,8 @@ Luogo, bersaglio e mezzo diversi dalla missione prima. Quartiere controllato sul
 ### Guida e tolleranza
 Le strade sono strette, quindi il traffico contro il giocatore è di cartone: pesa poco, ha sagome più piccole, si scansa se spingi e dopo mezzo secondo ti lascia passare. I muri usano una sagoma più stretta. Con la sirena accesa (ambulanza, volanti) chi è davanti accosta. I passanti si buttano di lato.
 Un incidente non è un delitto: il primo davanti a una pattuglia dà un avviso, il secondo in mezzo minuto un lampeggiante.
-Ingorghi e incidenti restano finché li vedi; lontano dal giocatore si puliscono da soli.
+Ingorghi e incidenti restano finché li vedi; si puliscono da soli quando non sono inquadrati né stanno per esserlo (`fuoriVista`), prima se sei sull'altra sponda del fiume. Vale in tutti gli atti.
+Se il muso resta contro uno spigolo, dopo mezzo secondo l'auto ci scivola attorno (`aggira`).
 
 ### Casa
 Casa tua è a Zanni (36,33), due passi dal Bar Sport. Il giorno cambia solo dormendo lì: all'alba, se sei in giro, resti sveglio.

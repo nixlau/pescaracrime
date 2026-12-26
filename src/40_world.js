@@ -40,7 +40,8 @@ function fits(id,x,z,a,drv){const c=Math.cos(a),s=Math.sin(a),dv=drv||(MOTO.has(
 /* gira l'auto solo se ci sta: se uno spigolo toccherebbe un muro la scosta di poco, e se non c'è spazio tiene l'angolo di prima.
    Se per qualunque motivo è già dentro un ostacolo, cerca il punto libero più vicino: un'auto non resta mai bloccata */
 function nudgeTo(v,ang,max){for(let r=0;r<=max;r+=0.06)for(let k=0;k<(r?12:1);k++){const a=k*Math.PI/6,x=v.x+Math.cos(a)*r,z=v.z+Math.sin(a)*r;if(fitsV(v,x,z,ang)){v.x=x;v.z=z;v.ang=ang;return true}}return false}
-function turnCar(v,na){if(fitsV(v,v.x,v.z,na)){v.ang=na;return true}if(fitsV(v,v.x,v.z,v.ang))return nudgeTo(v,na,0.18);return nudgeTo(v,na,0.3)||nudgeTo(v,v.ang,1.5)||[0,Math.PI/2,Math.PI,-Math.PI/2].some(a=>nudgeTo(v,a,2.4))}
+function turnCar(v,na){if(fitsV(v,v.x,v.z,na)){v.ang=na;return true}if(v===PL.car&&v.incT>0.25&&fitsV(v,v.x,v.z,v.ang))return false; // incastrata: niente spostamenti di nascosto, ci pensa aggira()
+ if(fitsV(v,v.x,v.z,v.ang))return nudgeTo(v,na,0.18);return nudgeTo(v,na,0.3)||nudgeTo(v,v.ang,1.5)||[0,Math.PI/2,Math.PI,-Math.PI/2].some(a=>nudgeTo(v,a,2.4))}
 /* fisica arcade: velocità avanti e laterale nel riferimento dell'auto */
 function stepCar(v,inp,dt){const s=v.s,vmax=s.vmax*SPEEDK*(v.hp<s.hp*0.18?0.75:1)*(v.fireT>0?0.6:1)*(softGround(Math.floor(v.x),Math.floor(v.z))&&s.body!=='moto'?0.6:1),acc=s.acc*SPEEDK;
  let{vf,vl}=v;const gas=inp.gas||0;
