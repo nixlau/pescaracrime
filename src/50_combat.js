@@ -42,7 +42,7 @@ function pedHurt(p,dmg,byPlayer,dir){if(p.dead)return;p.hp-=dmg;p.alert=true;
  if(byPlayer&&p.team==='cop'&&lvl()<2)addHeat(1);
  if(p.hp<=0){p.dead=true;p.deadT=0;p.p.die();p.p.g.rotation.y=dir?Math.atan2(-dir[0],-dir[1]):p.ang;
   const pool=new THREE.Mesh(poolGeo,poolMat);pool.position.set(p.x,0.012,p.z);pool.scale.setScalar(0.1);pool.renderOrder=1;scene.add(pool);p.pool=pool;
-  if(byPlayer){S.kills++;if(p.team==='civ'){S.civ++;addHeat(policeNear(18)?1:0.6)}else if(p.team==='cop')addHeat(1.2);else if(policeNear(14))addHeat(0.4)}
+  if(byPlayer){S.kills++;if(p.team==='civ'){S.civ++;addHeat(policeNear(18)?1:0.5)}else if(p.team==='cop')addHeat(1.2);else if(policeNear(14))addHeat(0.4)}
   if(p.onDeath)p.onDeath(p);
   const cash=p.team==='civ'?Math.round(rnd(5,60))*1000:p.team==='cop'?0:Math.round(rnd(30,200))*1000;if(cash)addPick('cash',p.x+j()*0.4,p.z+j()*0.4,cash);
   if(p.wep&&p.wep!=='mani'&&Math.random()<0.75)addPick('ammo',p.x+j()*0.5,p.z+j()*0.5,p.wep)}}
@@ -105,7 +105,7 @@ function fighterAI(p,dt){const[px,pz]=ppos(),dx=px-p.x,dz=pz-p.z,d=Math.hypot(dx
  if(p.leash&&Math.hypot(p.x-p.leash[0],p.z-p.leash[1])>p.leash[2]){stepPed(p,p.leash[0]-p.x,p.leash[1]-p.z,p.spd,dt);return}
  const want=w.id==='mani'?0.8:p.team==='cop'&&lvl()<2?0.7:w.id==='lup'?4:5.5;
  if(d>want+0.5||!sees)stepPed(p,dx,dz,p.spd*(d>8?1.1:0.8),dt);else if(d<want-1.5&&w.id!=='mani')stepPed(p,-dx,-dz,p.spd*0.6,dt);else{p.strafe=(p.strafe||(Math.random()<0.5?1:-1));if(Math.random()<dt*0.5)p.strafe*=-1;stepPed(p,-dz*p.strafe,dx*p.strafe,p.spd*0.45,dt);p.ang=Math.atan2(-dx,-dz)}
- p.cd-=dt;const canShoot=p.team!=='cop'||lvl()>=2;if(canShoot&&sees&&p.cd<=0&&d<w.range*(w.id==='mani'?1:0.95))npcFire(p,dt)}
+ p.cd-=dt;const canShoot=p.team!=='cop'||lvl()>=2;if(canShoot&&sees&&p.cd<=0&&d<w.range*(w.id==='mani'?1:0.95)&&(!isTouch||Math.abs(dz)<6.2)) /* sul telefono non ti spara chi è fuori dallo schermo */npcFire(p,dt)}
 function pedsTick(dt){const[px,pz]=ppos();
  for(let i=PEDS.length-1;i>=0;i--){const p=PEDS[i];
   if(p.dead){p.deadT+=dt;if(p.pool)p.pool.scale.setScalar(Math.min(1,0.1+p.deadT*0.5));if((p.deadT>25&&dist2P(p.x,p.z)>12)||p.deadT>90)removePed(p);continue}

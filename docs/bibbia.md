@@ -120,3 +120,9 @@ Per non appesantire la mappa principale con città intere, ogni trasferta fuori 
 * Sul telefono si gioca solo in orizzontale.
 * La sopraelevata dell'Asse Attrezzato c'è già nel 1982.
 * Nuovo personaggio per gli Atti II-V: vedi `personaggio-gettone.md`.
+
+### Polizia: la regola dei testimoni
+* Rubare un'auto parcheggiata non attira nessuno, a meno che una pattuglia lo veda da vicino. Le auto rubate in corsa si sommano: alla terza di fila scatta il primo lampeggiante.
+* Nel traffico gira ogni tanto una Pantera di pattuglia. Durante la finale no: sono tutti davanti al televisore.
+* Dal primo lampeggiante all'arrivo della prima volante passano almeno 5 secondi.
+* La caccia cresce con la storia: massimo 1 lampeggiante fino all'Alfetta, 2 dopo la rapina, tutti e 5 a città libera.

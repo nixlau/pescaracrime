@@ -39,9 +39,11 @@ STEPS.m1={setup(){M.spider=parkMission('spider','#c1121f','falegnameria',6);M.ga
  tick(){const sp=M.spider;if(!sp)return;OBJ.x=sp.x;OBJ.z=sp.z;
   if(dist2P(sp.x,sp.z)<7)for(const p of alive(M.gar)){if(!p.hostile){p.hostile=true;p.alert=true;if(!M.warned){M.warned=true;toast('«Oh! Lascia stare la macchina del principale!»')}}}
   if(sp.kind==='wreck'||sp.sinking)return fail('La Spider è distrutta. Il Saraceno non sarà contento.','m1');
-  if(PL.car===sp){addHeat(S.heat<1?1:0);go('m1b')}}};
-STEPS.m1b={setup(){objAt('autosilo','Porta la Spider all\'Autosilo di Zanni');toast('Il telo vola via. La Spider è tua.')},
- tick(){const sp=M.spider;if(!sp||sp.kind==='wreck')return fail('La Spider è distrutta.','m1');if(PL.car!==sp){OBJ.x=sp.x;OBJ.z=sp.z;setObj('Torna sulla Spider',sp.x,sp.z);return}
+  if(PL.car===sp)go('m1b')}};
+STEPS.m1b={setup(){objAt('autosilo','Porta la Spider all\'Autosilo di Zanni');toast('Il telo vola via. La Spider è tua.');M.callT=12},
+ tick(dt){const sp=M.spider;if(!sp||sp.kind==='wreck')return fail('La Spider è distrutta.','m1');if(PL.car!==sp){OBJ.x=sp.x;OBJ.z=sp.z;setObj('Torna sulla Spider',sp.x,sp.z);return}
+  // la prima volante: arriva dopo un po', una sola, e serve a imparare a seminarla
+  if(M.callT>0&&(M.callT-=dt)<=0&&!nearPlace('autosilo',14)){toast('Dalla falegnameria hanno chiamato il 113: una Pantera ti cerca.');addHeat(Math.max(0,1-S.heat))}
   objAt('autosilo','Porta la Spider all\'Autosilo di Zanni'+(lvl()?' · prima seminale volanti':''));
   if(nearPlace('autosilo',3.2)&&Math.abs(sp.vf)<1.5){if(lvl()>0){setHint('Con le volanti alle calcagna il garage non apre');return}
    S.ph='wait';exitCar();killVeh(sp);M.spider=null;S.lire+=2000000;sfx.jingle();big('+ L. 2.000.000');
@@ -63,7 +65,7 @@ STEPS.m2c={setup(){const q=DOOR('casa'),r=LM.casa.r;M.guards=crew('guard','casa'
  tick(){if(M.safe&&!PICKS.includes(M.safe)){M.safe=null;S.loot=30000000;toast('La cassaforte! Pesa come un morto.');go('m2d');return}if(M.safe){OBJ.x=M.safe.x;OBJ.z=M.safe.z}
   const a=M.alf;if(!a||a.kind==='wreck')return fail('L\'Alfetta è distrutta: la cassaforte non entra in nient\'altro.','m2')}};
 STEPS.m2d={setup(){const a=M.alf;setObj('Carica la cassaforte nel bagagliaio dell\'Alfetta',a.x,a.z);PL.heavy=true},
- tick(){const a=M.alf;if(!a||a.kind==='wreck')return fail('L\'Alfetta è distrutta.','m2');OBJ.x=a.x;OBJ.z=a.z;if(PL.car===a){PL.heavy=false;addHeat(Math.max(0,3-S.heat));toast('«Ladri! Hanno svaligiato Dino Volante!»');go('m2fuga')}}};
+ tick(){const a=M.alf;if(!a||a.kind==='wreck')return fail('L\'Alfetta è distrutta.','m2');OBJ.x=a.x;OBJ.z=a.z;if(PL.car===a){PL.heavy=false;S.ph='m2fuga';addHeat(Math.max(0,2-S.heat));toast('«Ladri! Hanno svaligiato Dino Volante!»');go('m2fuga')}}};
 STEPS.m2fuga={setup(){setObj('Semina le volanti. Al fischio finale la città impazzisce: confonditi nei caroselli');M.fuga=0},
  tick(dt){const a=M.alf;if(!a||a.kind==='wreck')return fail('L\'Alfetta e la cassaforte sono andate.','m2');
   if(PL.car!==a){setObj('Torna sull\'Alfetta: dentro c\'è la cassaforte',a.x,a.z);return}

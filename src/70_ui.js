@@ -17,9 +17,12 @@ function vehiclesTick(dt){const[px,pz]=ppos(),now=performance.now()/1000;let sir
  collideCars(act);if(PL.car&&PL.car.sirOn)sirK=1;sirenUpdate(sirK,dt);
  // traffico vivo intorno
  const want=(S.festa?1.35:matchOn()?0.55:1)*(isTouch?13:20),n=VEH.filter(v=>v.kind==='traffic').length;if(n<want&&Math.random()<dt*4){const v=spawnTraffic(false);if(v&&S.festa)addFlag(v.g)}}
+let noseT=0,backT=0;
 function carControl(v,dt){let gas=0,steer=0;const hand=held('RUN');
  if(JOY.on&&JOY.m>0.15){const ta=Math.atan2(-JOY.x,-JOY.y),da=wrapA(ta-v.ang);
-  if(Math.abs(da)>2.2&&v.vf<4){const da2=wrapA(ta+Math.PI-v.ang);gas=-JOY.m;steer=-clamp(da2*2.5,-1,1)}else{gas=JOY.m*(Math.abs(da)>1.3?0.55:1);steer=clamp(da*2.6,-1,1)}}
+  if(Math.abs(da)>2.2&&v.vf<4){const da2=wrapA(ta+Math.PI-v.ang);gas=-JOY.m;steer=-clamp(da2*2.5,-1,1)}else{gas=JOY.m*(Math.abs(da)>1.3?0.55:1);steer=clamp(da*2.6,-1,1)}
+  // muso contro un ostacolo: con la levetta l'auto fa da sola una breve retromarcia girando verso dove punti
+  if(backT>0){backT-=dt;gas=-0.8;steer=-clamp(da*2.6,-1,1)}else if(gas>0&&Math.abs(v.vf)<0.7){noseT+=dt;if(noseT>0.45){noseT=0;backT=0.65}}else noseT=0}
  else{gas=(held('U')?1:0)-(held('D')?1:0);steer=(held('L')?1:0)-(held('R')?1:0)}
  const was=v.vf;stepCar(v,{gas,steer,hand},dt);v.acc=(v.vf-was)/dt;v.gas=gas;
  brakeLights(v,(gas<0&&v.vf>0.5)||hand);
@@ -28,7 +31,7 @@ function carControl(v,dt){let gas=0,steer=0;const hand=held('RUN');
 function brakeLights(v,on){const u=v.g.userData,t=u.ms&&u.ms.tail;if(!t)return;if(!u.tailOwn){u.tailOwn=t.material.clone();t.material=u.tailOwn}
  const base=CM.tail.emissiveIntensity;u.tailOwn.emissiveIntensity+=((on?base+2.6:base)-u.tailOwn.emissiveIntensity)*0.35}
 /* ---------------- telecamera: quella dell'HD di Dino Volante (quasi dall'alto, si porta avanti in velocità; se un palazzo copre, si vede la sagoma) ---------------- */
-function camTick(dt){const[px,pz]=ppos(),F=WORLD.FOLLOW;F.title=false;shakeK=Math.max(0,shakeK-dt*1.8);F.x=px;F.z=pz;F.shakeX=(Math.random()-.5)*shakeK;F.shakeZ=(Math.random()-.5)*shakeK;
+function camTick(dt){const[px,pz]=ppos(),F=WORLD.FOLLOW;F.title=false;F.fight=!PL.car&&PEDS.some(p=>!p.dead&&p.alert&&p.team!=='civ'&&hostileTo(p)&&dist2P(p.x,p.z)<12);shakeK=Math.max(0,shakeK-dt*1.8);F.x=px;F.z=pz;F.shakeX=(Math.random()-.5)*shakeK;F.shakeZ=(Math.random()-.5)*shakeK;
  boomK=Math.max(0,boomK-dt*3);boom.intensity=boomK*9;
  const v=PL.car;WORLD.update({min:S.clock,inCar:!!v,cx:v?v.x:PL.x,cz:v?v.z:PL.z,ang:v?v.ang:PL.ang,spd:v?v.vf:0,lat:v?v.vl:0,dino:PL.p.g,myCar:v?v.g:null,auto:v?v.id:''})}
 /* ---------------- mini-mappa e mappa grande ---------------- */
@@ -49,7 +52,7 @@ function drawMini(){const R=isTouch?20:26,sz=miniC.width,sc=sz/(R*2),[px,pz]=ppo
 let curSt='',stT=0;
 function streetTick(dt){stT-=dt;if(stT>0)return;stT=0.3;const[px,pz]=ppos();const n=streetAt(px,pz),q=quartiere(px,pz),t=n?n+' · '+q:q;
  if(t!==curSt){curSt=t;const e=$('#street');e.textContent=t;e.style.opacity=1;e._t=n?3.2:2.2}}
-const ZONES=[['ZANNI',40,22],['COLLI',22,96],['FONTE ROMANA',55,100],['CENTRO',98,95],['PORTA NUOVA',96,185],['RANCITELLI',22,200],['SAN DONATO',50,214],['ASSE ATTREZZATO',30,RZ1+5],['PINETA',100,222],['LUNGOMARE',121,60]];
+const ZONES=[['ZANNI',40,22],['COLLI',22,96],['FONTE ROMANA',55,100],['PIAZZA SALOTTO',90,91],['CENTRO',98,102],['PORTA NUOVA',96,185],['RANCITELLI',22,200],['SAN DONATO',50,214],['ASSE ATTREZZATO',30,RZ1+5],['PINETA',100,222],['LUNGOMARE',121,60]];
 function drawBigMap(){const c=$('#mapc'),s=Math.max(2,Math.floor(Math.min(innerWidth*0.94/W,innerHeight*0.86/H)*2)/2);c.width=W*s;c.height=H*s;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(MINI,0,0,W*s,H*s);
  g.font=`bold ${Math.max(9,s*4.2)}px Bungee, sans-serif`;g.textAlign='center';g.textBaseline='middle';for(const[n,x,z]of ZONES){g.lineWidth=3;g.strokeStyle='#000c';g.strokeText(n,x*s,z*s);g.fillStyle='#fff';g.fillText(n,x*s,z*s)}
  g.font=`${Math.max(8,s*2.6)}px Pixelify Sans, sans-serif`;for(const k in LM){const L=LM[k];if(!L.n)continue;const[x0,z0,x1]=L.r;g.lineWidth=2.5;g.strokeStyle='#000c';g.strokeText(L.n,(x0+x1+1)/2*s,(z0-1.2)*s);g.fillStyle=ICONS[k]?ICONS[k][1]:'#ffe8b0';g.fillText(L.n,(x0+x1+1)/2*s,(z0-1.2)*s)}
@@ -156,4 +159,4 @@ function frame(t){requestAnimationFrame(frame);const dt=Math.min(0.05,(t-last)/1
  if(!S)return;camTick(dt);hudTick(dt);if(SET.music)musicTick();WORLD.draw(dt)}
 requestAnimationFrame(frame);
 WORLD.setToast(t=>toast(t));
-window.__pc={step:(n,dt)=>{for(let i=0;i<n;i++){if(DLG)break;gameTick(dt||0.05)}},get S(){return S},PL,VEH,PEDS,PICKS,PLACES,LM,M,go,STEPS,OBJ,addHeat,lvl,giveWeapon,newGame,T,G,WORLD,streetAt,quartiere};
+window.__pc={step:(n,dt)=>{for(let i=0;i<n;i++){if(DLG)break;gameTick(dt||0.05)}},get S(){return S},PL,VEH,PEDS,PICKS,PLACES,LM,M,go,STEPS,OBJ,addHeat,lvl,giveWeapon,newGame,T,G,WORLD,streetAt,quartiere,joy:JOY,fits,enter:enterCar};

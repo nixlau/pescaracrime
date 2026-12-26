@@ -8,15 +8,15 @@
 <style>
 {{FONTS}}
 [hidden]{display:none!important}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;background:#07090f;color:#fbf6e9;font-family:'Pixelify Sans',monospace;user-select:none;-webkit-user-select:none;touch-action:none}
+*{box-sizing:border-box;font-variant-ligatures:none;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#07090f;color:#fbf6e9;font-family:'Pixelify Sans',monospace;font-variant-ligatures:none;user-select:none;-webkit-user-select:none;touch-action:none}
 #gl{position:fixed;inset:0}#gl canvas{display:block;width:100%;height:100%}
 #vig{position:fixed;inset:0;pointer-events:none;z-index:5;background:radial-gradient(circle at center,transparent 55%,rgba(5,7,12,.6) 100%)}
 #hurt{position:fixed;inset:0;pointer-events:none;z-index:6;opacity:0;background:radial-gradient(circle at center,transparent 40%,rgba(200,10,20,.7) 100%)}
 .hud{position:fixed;z-index:10;pointer-events:none;text-shadow:0 2px 0 #000,0 0 6px #000}
 #tl{left:calc(env(safe-area-inset-left) + 12px);top:calc(env(safe-area-inset-top) + 10px);font-size:16px;line-height:1.3}
 #tr{right:calc(env(safe-area-inset-right) + 12px);top:calc(env(safe-area-inset-top) + 10px);text-align:right;font-size:16px;line-height:1.3}
-#money{color:#ffd166;font-weight:700;font-size:20px}
+#money{color:#ffd166;font:18px Bungee,sans-serif}
 #obj{left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 10px);max-width:min(560px,60vw);background:#0d111ae6;border:2px solid #ffd166;border-radius:10px;padding:6px 12px;font-size:14px;text-align:center}
 #obj b{color:#ffd166}
 #side{right:calc(env(safe-area-inset-right) + 12px);top:calc(env(safe-area-inset-top) + 66px);display:flex;flex-direction:column;align-items:flex-end;gap:5px;font-size:13px}
@@ -57,18 +57,29 @@ body.touch.ingame .tc.tb{display:grid;place-items:center}
 #bWep{right:calc(env(safe-area-inset-right) + 96px);bottom:calc(env(safe-area-inset-bottom) + 100px);width:46px;height:46px;background:#2b2d42;color:#fff;font-size:9px}
 #bHorn{right:calc(env(safe-area-inset-right) + 168px);bottom:calc(env(safe-area-inset-bottom) + 20px);width:54px;height:54px;background:#ffd166;font-size:8px}
 #bMenu{right:calc(env(safe-area-inset-right) + 12px);top:calc(env(safe-area-inset-top) + 64px);width:auto;height:auto;border-radius:10px;padding:6px 10px;background:#fbf6e9;font-size:12px}
-body.touch #side{top:calc(env(safe-area-inset-top) + 52px);left:calc(env(safe-area-inset-left) + 12px);right:auto;align-items:flex-start;font-size:11px}
-body.touch #tl{display:none}body.touch #radio,body.touch #keys{display:none}body.touch .bar{width:50px}
+body.touch #side{top:calc(env(safe-area-inset-top) + 52px);left:calc(env(safe-area-inset-left) + 12px);right:auto;align-items:flex-start;font-size:15px}
+body.touch #tl{display:none}body.touch #radio,body.touch #keys{display:none}
 #mini{left:calc(env(safe-area-inset-left) + 12px);bottom:calc(env(safe-area-inset-bottom) + 12px);width:150px;height:150px;border-radius:50%;border:3px solid #f4f1ea;box-shadow:0 4px 14px #000a}
 body.touch #mini{left:auto;bottom:auto;right:calc(env(safe-area-inset-right) + 10px);top:calc(env(safe-area-inset-top) + 100px);width:84px;height:84px;border-width:2px}
 #end table{margin:14px auto;border-collapse:collapse;font-size:15px}#end td{padding:4px 14px;border-bottom:1px solid #ffffff22;text-align:left}#end td+td{text-align:right;color:#ffd166}
 #end p{max-width:620px;margin:10px auto}
 #street{left:calc(env(safe-area-inset-left) + 175px);bottom:calc(env(safe-area-inset-bottom) + 16px);font:13px Bungee,sans-serif;color:#fff;text-shadow:0 2px 0 #000;letter-spacing:1px;opacity:0;background:#0d111acc;border-left:4px solid #ffd166;padding:4px 10px}
-body.touch #toasts{top:auto;bottom:calc(env(safe-area-inset-bottom) + 40px);flex-direction:column-reverse}
-body.touch .toast{max-width:46vw;font-size:12px;padding:4px 10px}
+body.touch #toasts{top:auto;bottom:calc(env(safe-area-inset-bottom) + 10px);flex-direction:column-reverse}
+body.touch .toast{max-width:50vw;font-size:17px;line-height:1.2;padding:6px 12px}
 @media (orientation:portrait){body.touch #toasts{top:calc(env(safe-area-inset-top) + 150px);bottom:auto;flex-direction:column}body.touch .toast{max-width:60vw}}
 body.touch.ingame #mini{display:block;visibility:visible;opacity:1;z-index:15}
-body.touch #street{left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 8px);font-size:11px}
+body.touch #street{left:calc(env(safe-area-inset-left) + 12px);top:calc(env(safe-area-inset-top) + 10px);bottom:auto;font-size:13px;max-width:24vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* telefono: testi grandi da leggere a braccio teso */
+body.touch #obj{font-size:18px;line-height:1.2;max-width:52vw;padding:7px 14px}body.touch #hint{font-size:18px;bottom:calc(env(safe-area-inset-bottom) + 68px);z-index:16}
+body.touch #dlg{font-size:23px;line-height:1.3;width:min(860px,92vw);bottom:calc(env(safe-area-inset-bottom) + 14px);padding:14px 20px}body.touch #dlg .who{font-size:17px}body.touch #dlg .more{font-size:18px}
+body.touch #dlg .ch{display:grid;grid-template-columns:1fr 1fr;gap:10px}body.touch #dlg .ch button{font-size:20px;padding:11px 14px}
+body.touch.talk .tc,body.touch.talk #mini,body.touch.talk #toasts,body.touch.talk #big,body.touch.talk #tgt{display:none!important}
+body.touch #money{font-size:19px}body.touch #tr{font-size:17px}body.touch #wlab{font-size:14px}body.touch .pill{font-size:15px}body.touch .sir{width:18px;height:22px}body.touch .bar{width:74px;height:11px}
+body.touch #tgtD{font-size:15px}
+/* sul telefono il carattere a pixel confonde le cifre: i testi da leggere usano quello di sistema */
+body.touch #dlg,body.touch #dlg .ch button,body.touch .toast,body.touch #obj,body.touch #hint,body.touch .pill,body.touch .row,body.touch #nick,body.touch #title p{font-family:Roboto,'Segoe UI',system-ui,sans-serif;font-weight:600}body.touch #dlg .who{font-family:Bungee,sans-serif;font-weight:400}
+body.touch #dlg{font-size:21px}body.touch .toast,body.touch #obj,body.touch #hint{font-size:16px}
+body.touch #title .small{font-size:14px;font-weight:500}body.touch #evt{font-size:13px}
 body:not(.ingame) #mini,body:not(.ingame) #street{display:none}
 #tgt{left:0;top:0;margin:-20px 0 0 -20px;width:40px;display:flex;flex-direction:column;align-items:center;gap:2px;pointer-events:none;filter:drop-shadow(0 2px 3px #000c)}
 #tgtA{transform-origin:20px 20px}#tgtD{font:11px Bungee,sans-serif;color:#ffd166;text-shadow:0 2px 0 #000;white-space:nowrap}
