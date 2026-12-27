@@ -53,6 +53,7 @@
 - [x] Milano (galleria, tram, nebbia) e Londra (Soho, guida a sinistra, pioggia)
 - [x] Sette missioni, cinque filmati, fuga in 3D sul viadotto
 - [x] Gara clandestina sul lungomare, poi rigiocabile ogni sera con la posta
+- [x] Corsa dei calessi sull'Asse Attrezzato, annunciata nell'Atto I
 
 ## Atto V · L'Ultimo Semaforo (1991)
 - [ ] Assedio sui ponti, tre finali, la cabina di Via Tavo

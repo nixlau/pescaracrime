@@ -93,6 +93,9 @@ A Londra `LANE` tiene la sinistra. La betoniera e il taxi sono `fuori:true`.
 `src/47_piloti.js`: `pilota('corre'|'caccia'|'fugge')` mossi da `pilotiTick` dentro la missione, mai da `vehiclesTick`; `garaVia`/`garaTick` la gara; `ronda`/`rondaTick` guardie con la torcia. Le corse libere sono `garaLibera` (dove finisce il lungomare, dalle 21, dopo `w2`).
 Prove: `test/t_atto4.py [w1 ... w7 via gara]`, `test/t_fuga.py via`, `test/t_film.py FILM_VIADOTTO|FILM_TRENO|FILM_MILANO|FILM_LONDRA|FILM_FINE4`.
 
+## La corsa dei calessi
+`src/56_calesse.js`: Carminuccio sta davanti al Bar Sport nell'Atto I (`S.flags.calesse1`, `calRiso` se gli ridi in faccia), in Via Tavo dal II; di notte, nell'Atto IV, propone la corsa sull'Asse Attrezzato col cavallo Ascensore, quello del balcone del Ferro di Cavallo. Si definisce «un Pigro»: è una battuta su di sé, si fa portare; mai farne una caricatura di un gruppo di persone. Ai cavalli non succede mai niente, si rompe il calesse. La corsa è `fuga('calesse', colore, {calesse:true})` (`CAL` in `55_fuga.js`), avversari `kind:'riv'`. Prova: `test/t_calessi.py [0|1]`.
+
 ## Impegni: città libera tra le missioni
 `src/68b_impegni.js`. Le missioni non si concatenano: a fine lavoro si chiama `impegno(id)`, che lascia in città libera con `S.next=id`. Il lavoro parte solo a piedi sul cerchio giallo, dopo «Comincia». In alto si legge «Quando vuoi: ...», senza freccia (`OBJ.soft`). Ogni missione nuova che comincia dopo una pausa va in `IMP` (e in `LASCIA` se si può abbandonare dalla pausa). Restano attaccati solo i pezzi della stessa azione (colpo e fuga, tavoli e furgone, Roma e ritorno).
 `giorno(n)` e `nuovoGiorno(n)` spostano la data: mai toccare `S.day` a mano, o schedine e colpi notturni si sfasano. Prova: `test/t_impegni.py [id ...]`.
