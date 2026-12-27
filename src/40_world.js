@@ -5,7 +5,7 @@ const MIN_IMPACT=4,MIN_WALL=5.5,HIT_CD=0.35;
 const WANTED_LABELS=['NESSUNA SEGNALAZIONE','SOTTO TIRO','FERMATE I PONTI','BLOCCO STRADALE','CACCIA ALL\'UOMO','CODICE ROSSO'];
 const POLICE_BY_WANTED=[[],['pantera'],['pantera','pantera'],['pantera','gazzella','gazzella'],['gazzella','gazzella','portavalori','pantera'],['gazzella','gazzella','portavalori','portavalori','pantera']];
 const EMERG={pantera:1,gazzella:1,ambulanza:1};
-const NMOD=Object.keys(MODELS).length;
+const NMOD=Object.keys(MODELS).filter(k=>!MODELS[k].fuori).length;
 let S=null;// stato salvato
 const newState=()=>({nick:'',lire:50000,clock:19*60+30,ph:'intro',heat:0,calmT:0,maxHeat:0,festa:false,hp:100,arm:0,wep:0,ammo:{pist:0,lup:0,mitra:0},own:{pist:false,lup:false,mitra:false},
  coll:['fiat500'],stolen:0,kills:0,civ:0,busted:0,wasted:0,orders:0,order:null,loot:0,goals:0,flags:{},px:0,pz:0,car:null});
@@ -190,6 +190,6 @@ function enterCar(v){const k=v.patrol&&v.kind==='traffic'?'police':v.kind,id=v.i
  else if(k==='police'){toast('Hai rubato una volante. Sei matto.');addHeat(2)}
  else if(!v.mine&&!v.mission){if(id==='portavalori'){toast('Portavalori: allarme collegato alla Questura!');addHeat(1.5)}else if(EMERG[id]){toast('Un\'ambulanza rubata. Con '+(isTouch?'CLACSON':'H')+' accendi la sirena e il traffico si apre.');addHeat(0.6)}else if(seen){toast('La pattuglia ti ha visto rubarla.');addHeat(1)}else if(Math.random()<0.3){toast(pick(['«Oh! Quella è di mio cognato!»','«Mo\' chiamo il 113!» Ma il telefono è duplex, e sta parlando la vicina.','Qualcuno si affaccia, guarda, e torna alla televisione.']))}}
  v.kind='player';v.vf=v.spd||0;v.vl=0;v.mine=true;PL.car=v;PL.p.g.visible=false;if(v.g.userData.rider)v.g.userData.rider.g.visible=true;
- if(!S.coll.includes(id)){S.coll.push(id);toast('Nuovo modello: '+spec(id).n+' · collezione '+S.coll.length+'/'+NMOD)}sfx.blip()}
+ if(!S.coll.includes(id)&&!spec(id).fuori){S.coll.push(id);toast('Nuovo modello: '+spec(id).n+' · collezione '+S.coll.length+'/'+NMOD)}sfx.blip()}
 function exitCar(){const v=PL.car;if(!v)return;if(Math.abs(v.vf)>3&&!(v.fireT>0)){toast('Rallenta per scendere');return}v.kind=v.hp<=0&&!(v.fireT>0)?'wreck':'parked';v.vl=0;v.vf=0;if(v.g.userData.rider)v.g.userData.rider.g.visible=false;
  const side=[Math.cos(v.ang)*-(v.s.w*0.5+0.4),Math.sin(v.ang)*(v.s.w*0.5+0.4)];PL.car=null;let[x,z]=[v.x+side[0],v.z+side[1]];if(!canStand(x,z,0.25)){[x,z]=freeSpotNear(v.x,v.z)}placeOnFoot(x,z);PL.ang=v.ang}

@@ -3,7 +3,7 @@ const _lb={};const scrivi=(sel,t,vis)=>{const k=t+vis;if(_lb[sel]===k)return;_lb
 function etichette(){if(!isTouch||!S)return;if(FUGA){scrivi('#bA','TURBO',true);scrivi('#bB','FRENA',true);scrivi('#bFire','',false);scrivi('#bWep','',false);scrivi('#bHorn','',false);return}
  const c=PL.car,armi=WEAPONS.filter((w,i)=>i&&S.own[w.id]).length;
  scrivi('#bA',c?'DERAPA':'CORRI',true);const az=labB||(c?'SCENDI':nearestEnterable()?'SALI':'');scrivi('#bB',az||'AZIONE',true);$('#bB').classList.toggle('spento',!az);
- scrivi('#bFire',S.wep>0&&armi?'FUOCO':'PUGNO',!c||S.wep>0);scrivi('#bWep','ARMA',armi>0);scrivi('#bHorn',c&&(c.s.siren||EMERG[c.id])?'SIRENA':'CLACSON',!!c)}
+ scrivi('#bFire',M.noFuoco||(S.wep>0&&armi?'FUOCO':'PUGNO'),!c||S.wep>0);scrivi('#bWep','ARMA',armi>0);scrivi('#bHorn',c&&(c.s.siren||EMERG[c.id])?'SIRENA':'CLACSON',!!c)}
 /* guida: compare vicino al comando di cui parla, sparisce quando lo usi. Una volta sola per telefono */
 const PASSI=[
  {k:'muovi',el:'#stick',t:'Tieni il dito qui e spingi: cammini.',se:()=>!PL.car,ok:()=>JOY.m>.4,n:1.2},

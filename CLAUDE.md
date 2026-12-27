@@ -37,6 +37,7 @@ Gioco di Nicola. Leggere prima `docs/bibbia.md` (la sezione 9 e "Polizia" preval
 - Personaggi, bande e colpi inventati: nessuna persona reale della cronaca.
 - Ostacoli credibili: niente guardie armate dove non avrebbero motivo di stare.
 - Testi originali: niente versi di canzoni altrui.
+- Schermata iniziale noir in bianco e nero col rosso (`vendor/cover.jpg`), senza nominare un atto.
 - Il titolo o il nome di un brano non compare **mai**, da nessuna parte del gioco.
 - Testi del gioco in italiano.
 
@@ -77,6 +78,13 @@ I tre livelli hanno numeri propri per gli schermi tattili (`PATCH` di `hd_10_cor
 `n9` (Bar Totocalcio): il cortile del bar si apre solo a ovest, su x=38. Nemici contati solo se davvero davanti al bar; `S.flags.n9borsa` è un punto di ripresa; `HEATCAP.n9` scende a ogni tentativo; la 131 della banda porta via le volanti (`M.div`). Prove: `test/t_bar.py [volte]`, `test/t_film.py FILM_CASSA` (fotogrammi in /tmp).
 
 Scontri con alleati: `amico()` (cerchio azzurro, i colpi del giocatore non lo toccano) e `nemA2()` (cerchio rosso). Chi cade in `SCONTRI` si rialza lì, senza ospedale. La difesa del cortile è a ondate (`ONDATE`, `TIPI`: pistola, corridore, doppietta, mitra; da arco, scale o auto) e i nostri muoiono davvero: hanno un nome (`delPonte`), finiscono in `S.flags.n5morti` e il Saraceno li nomina alla fine; dalla terza ondata almeno uno cade sempre. Solo nella difesa del cortile, dalla seconda caduta (`S.flags.koA2`), diventa più facile finché non la si supera.
+
+## Atto III
+`src/67_atto3.js`, filmati in `src/74b_film3.js`, luoghi in `src/08b_atto3.js` e in fondo a `mappa.js`. Missioni: `v1` corridoio (scelta su Gettone, `S.flags.gett86`: debito, comunita, via), `v2` i Colli, `v3` quattro tavoli, `v3b` il giro della Finanza, `v4` la valigia all'aeroporto, `v5` Roma (si scassina tenendo premuto FUOCO finché la TV urla: `M.noFuoco`), `v6` la firma (`S.flags.firma`: tu, no, nando), `v6b` registro e fuga sul lungomare (`fuga(auto, colore, {mare:true, motto})`), `v7` finale. `S.flags.soffiata`: qualcuno del Circolo telefona alla Finanza, si scopre nell'Atto IV. Prova: `test/t_atto3.py [v1 v2 ...]`, `test/t_fuga.py mare`.
+`S.atto` 1, 2, 3 e `ANNI` danno l'anno; `S.flags.a3ph` è la missione da riprendere, `A3BACK` da dove si riparte.
+La mappa è più alta della città: fino a `HP` è Pescara, sotto ci sono la pista e, dietro il bosco, un pezzo di Roma (`z > HP+8`). `HDX.BLOCCHI` sono recinzioni e pilastri: si vedono e non si attraversano. La mappa grande mostra una zona sola.
+Interni: piccoli set a mezz'aria (`SET3`), solo per la durata dell'inquadratura. Mai aggiungere luci vere: rallentano tutto.
+`trattorino` è `fuori:true`: non entra nella collezione né nel traffico.
 
 ## Filmati di storia
 `filmato(inquadrature, musica)` in `src/74_intro.js` usa il motore della scena iniziale. Ogni inquadratura può avere `voce` e `chi` (sottotitolo), `ora`, `cast`, `fermo`. Quando una missione chiede qualcosa di importante, il perché si racconta così, non in due righe.

@@ -13,7 +13,7 @@ const fmtL=n=>'L. '+Math.round(n).toLocaleString('it-IT');
 
 /* ================= MAPPA (atto3 ampliata, luglio 1982) ================= */
 const MD=MAPDATA;
-const W=MD.W,H=MD.H,OX=MD.OX,OZ=MD.OZ;
+const W=MD.W,H=MD.H,HP=MD.HP,OX=MD.OX,OZ=MD.OZ;
 const MX=v=>{const i=Math.max(0,Math.min(MD.mx.length-1,Math.floor(v)));return MD.mx[i]+(v-Math.floor(v))};
 const MZ=v=>{const i=Math.max(0,Math.min(MD.mz.length-1,Math.floor(v)));return MD.mz[i]+(v-Math.floor(v))};
 const MXE=i=>i+1<MD.mx.length?MD.mx[i+1]-1:W-1, MZE=i=>i+1<MD.mz.length?MD.mz[i+1]-1:H-1;

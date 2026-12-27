@@ -12,7 +12,7 @@ rep(",['MARINA DI PESCARA',56,122.5,'h']",'');
 const ctx={S:null,Math,JSON,console,Set,Map};vm.createContext(ctx);
 vm.runInContext(seg+';this.OUT={MAPD,G,SPECIAL,POI,STREETS,ROADS,BRIDGES:[...BRIDGES],W,H,ASSE_VIADOTTO,PORTO_BANCHINE,PORTO_BARCHE,POMPONI_PARCHEGGIO};',ctx);
 const O=ctx.OUT,G0=O.G,W0=O.W,H0=O.H;
-const OX=64,OZ=38,W=W0+OX,H=H0+OZ;
+const OX=64,OZ=38,HP=H0+OZ,EX=40,W=W0+OX,H=HP+EX; // HP: dove finisce Pescara. Sotto, separate dal bosco, la pista dell'aeroporto e la zona di Roma (Atto III)
 const G=Array.from({length:H},()=>Array(W).fill('K'));
 for(let z=0;z<H0;z++)for(let x=0;x<W0;x++)G[z+OZ][x+OX]=G0[z][x];
 // nord: strade, binario, spiaggia e mare continuano dalla prima riga
@@ -30,7 +30,7 @@ const BR=new Set(O.BRIDGES.map(k=>{const x=k%W0,z=Math.floor(k/W0);return(z+OZ)*
 const road=(n,x0,z0,x1,z1)=>{for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++){if(z<0||x<0||z>=H||x>=W)continue;const t=G[z][x];G[z][x]=(t==='T'||t==='X')?'X':(t==='S'||t==='B')?t:'R'}
  const o=x1-x0>z1-z0?'h':'v';ROADS.push([x0,z0,x1,z1,o]);if(n)STREETS.push([n,o==='h'?(x0+x1+1)/2:(x0+x1+1)/2,o==='h'?(z0+z1+1)/2:(z0+z1+1)/2,o])};
 // campagna ai bordi (verde con alberi)
-paint(0,0,OX-1,2,'G');for(let z=0;z<H;z++)for(let x=0;x<=2;x++)if(G[z][x]!=='V')G[z][x]='G';paint(0,H-14,OX-1,H-1,'G');
+paint(0,0,OX-1,2,'G');for(let z=0;z<HP;z++)for(let x=0;x<=2;x++)if(G[z][x]!=='V')G[z][x]='G';paint(0,HP-14,OX-1,H-1,'G');for(let z=HP;z<H;z++)for(let x=OX;x<W;x++){const c=G0[H0-1][x-OX];G[z][x]='SBT'.includes(c)?c:z<HP+2?'G':'F'}
 // ---- ZANNI (nord): officine, autosilo, strade a griglia ----
 road(null,8,12,W0+OX-12,13);road(null,8,26,W0+OX-12,27);
 road(null,28,3,29,rz0-1);road(null,47,3,48,rz0-1);road(null,12,40,13,rz0-1);
@@ -41,7 +41,7 @@ road('VIA FONTE ROMANA',3,66,OX+2,67);road(null,8,90,OX+2,91);road(null,8,114,OX
 road('ASSE ATTREZZATO',0,rz1+2,OX+3,rz1+3);paint(0,rz1+1,OX+2,rz1+1,'W');
 // ---- RANCITELLI e SAN DONATO (sud-ovest) ----
 road('VIA TIBURTINA VALERIA',6,rz1+12,OX+2,rz1+13);road('VIA TAVO',6,rz1+30,OX+2,rz1+31);road(null,6,rz1+50,OX+2,rz1+51);
-road(null,20,rz1+4,21,H-15);road(null,36,rz1+4,37,H-15);road(null,52,rz1+4,53,H-15);
+road(null,20,rz1+4,21,HP-15);road(null,36,rz1+4,37,HP-15);road(null,52,rz1+4,53,HP-15);
 // ponti sul fiume per le strade dell'ovest
 for(const x of[12,28,47]){road(null,x,rz0,x+1,rz1+1);for(let z=rz0;z<=rz1;z++){BR.add(z*W+x);BR.add(z*W+x+1)}}
 // ---- luoghi ----
@@ -68,6 +68,16 @@ const sd=rz1+34;lm('bar_sd','BAR TOTOCALCIO',40,sd,45,sd+4,2,0);paint(40,sd+5,45
 lm('vernice_s','TARGA & VERNICE SUD',55,sd+6,60,sd+10,1,3);
 lm('sarto','SARTERIA BLINDATA',40,sd+14,44,sd+17,3,2);
 paint(26,sd+20,34,sd+28,'F');
+// ---- Atto III (1986) ----
+lm('bisca','CIRCOLO LUNGOFIUME',98,141,101,145,2,0);POI.bisca={n:'CIRCOLO LUNGOFIUME',x:100,z:146};          // la bisca: circolo ricreativo, sulla riva nord del porto canale
+paint(33,71,38,76,'F');paint(32,71,32,76,'W');lm('comunita','CASA DEI COLLI',33,72,37,75,2,1);              // la comunità, sui Colli
+// aeroporto: a sud-ovest, dietro San Donato. Terminal, piazzale, pista
+{const a=HP-14;road('VIALE DELL\'AEROPORTO',20,a,53,a+1);paint(14,a+2,58,a+4,'W');lm('aeroporto','AEROPORTO DI PESCARA',26,a+3,46,a+4,2,2);paint(50,a+2,51,a+4,'P');
+ paint(14,a+5,56,a+10,'P');paint(3,a+11,62,a+12,'F');for(const x of[9,54])paint(x,a+9,x+2,a+12,'P');paint(3,a+13,62,a+15,'P');paint(3,a+16,62,a+17,'F');POI.varco={n:'VARCO MERCI',x:51,z:a+3};POI.piazzale={n:'PIAZZALE',x:44,z:a+7}}
+// Roma, Via Tiburtina: un pezzo di periferia chiuso dal bosco, con l'acquedotto e l'autorimessa
+{const a=HP+12;paint(4,a+1,60,a+25,'K');road('VIA TIBURTINA',4,a+11,61,a+12);road(null,12,a+3,13,a+23);road(null,45,a+3,46,a+23);road('VIA DELL\'ACQUEDOTTO',12,a+22,46,a+23);road(null,12,a+3,46,a+4);
+ paint(26,a+6,41,a+10,'P');lm('tiburtina','AUTORIMESSA TIBURTINA',35,a+6,40,a+7,1,0);
+ for(let z=a+14;z<=a+20;z++)for(let x=4;x<=60;x++)if(G[z][x]==='K')G[z][x]='F';POI.tiburtina={n:'AUTORIMESSA TIBURTINA',x:32,z:a+9};POI.gra={n:'RACCORDO ANULARE',x:60,z:a+11};POI.caveau={n:'CAVEAU',x:37,z:a+8};POI.roma={n:'ROMA',x:22,z:a+10}}
 // Questura (Caserma Fanti, Via Pesaro): a Portanuova, sulla riva sud
 {let best=null;for(let z=rz1+6;z<rz1+40&&!best;z++)for(let x=OX+10;x<OX+40;x++){let ok=true;for(let j=0;j<6&&ok;j++)for(let i=0;i<6;i++)if(G[z+j][x+i]!=='K')ok=false;
  if(ok&&!SPECIAL.some(s=>!(x+5<s.r[0]||x>s.r[2]||z+5<s.r[1]||z>s.r[3]))){best=[x,z];break}}if(best)lm('questura','QUESTURA',best[0],best[1],best[0]+5,best[1]+5,4,4)}
@@ -80,7 +90,7 @@ for(let z=42;z<rz0-3;z+=6)for(let x=5;x<44;x+=6){const w=2+hsh(x,z)%2,d=2+hsh(z,
 // isolati grandi dell'ovest: cortili verdi al centro
 {const D=Array.from({length:H},()=>new Int16Array(W).fill(0));const q=[];for(let z=0;z<H;z++)for(let x=0;x<W;x++){if(G[z][x]!=='K'){q.push([x,z])}else D[z][x]=999}
  for(let h=0;h<q.length;h++){const[x,z]=q[h];for(const[dx,dz]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const nx=x+dx,nz=z+dz;if(nx<0||nz<0||nx>=W||nz>=H)continue;if(D[nz][nx]>D[z][x]+1){D[nz][nx]=D[z][x]+1;q.push([nx,nz])}}}
- for(let z=0;z<H;z++)for(let x=0;x<W;x++){if(G[z][x]!=='K'||(x>=OX&&z>=OZ)||inSP(x,z))continue;if(z<44)continue;if(D[z][x]>=(z>rz1?4:5))G[z][x]=z>rz1?(hsh(x>>1,z>>1)%3?'F':'G'):'F'}}
+ for(let z=0;z<H;z++)for(let x=0;x<W;x++){if(G[z][x]!=='K'||(x>=OX&&z>=OZ)||inSP(x,z)||z>=HP)continue;if(z<44)continue;if(D[z][x]>=(z>rz1?4:5))G[z][x]=z>rz1?(hsh(x>>1,z>>1)%3?'F':'G'):'F'}}
 // riva nord dell'ovest: lungofiume camminabile (marciapiede con ringhiera), dietro un prato senza alberi
 for(let x=0;x<OX;x++){if(G[rz0-1][x]!=='R')G[rz0-1][x]='W';if(G[rz0-2][x]==='G')G[rz0-2][x]='F'}
 // marciapiedi intorno agli isolati nuovi (come fa atto3)
@@ -98,11 +108,11 @@ for(const s of SP){if(POI[s.id]||!s.n)continue;const[x0,z0,x1,z1]=s.r,cx=(x0+x1+
   let rd=0;for(const[dx,dz]of[[1,0],[-1,0],[0,1],[0,-1]])if(G[z+dz]&&(G[z+dz][x+dx]==='R'))rd=1;const d=Math.hypot(x+.5-cx,z+.5-cz)-rd*4+(x===x0-1||x===x1+1?0.2:0);if(d<bd){bd=d;best=[x,z]}}
  if(best)POI[s.id]={n:s.n,x:best[0],z:best[1]}}
 const shift=a=>a.map(([x,z,...r])=>[x+OX,z+OZ,...r]);
-const out={W,H,OX,OZ,riverRows:[rz0,rz1],map:G.map(r=>r.join('')),mx:O.MAPD.mx.map(v=>v+OX),mz:O.MAPD.mz.map(v=>v+OZ),
+const out={W,H,HP,OX,OZ,riverRows:[rz0,rz1],map:G.map(r=>r.join('')),mx:O.MAPD.mx.map(v=>v+OX),mz:O.MAPD.mz.map(v=>v+OZ),
  special:SP,poi:POI,streets:STREETS,roads:ROADS,bridges:[...BR].map(k=>[k%W,Math.floor(k/W)]),
  asse:[[O.POI.asse.x+OX,O.POI.asse.z+OZ],[97,156],[92,154],[85,153],[80,151],[74,150],[69,148.8],[63,146.8],[56,145.6],[-18,145.6]],banchine:O.PORTO_BANCHINE.map(([a,b,c,d])=>[a+OX,b+OZ,c+OX,d+OZ]),barche:shift(O.PORTO_BARCHE),
  pomponi:[O.POMPONI_PARCHEGGIO[0]+OX,O.POMPONI_PARCHEGGIO[1]+OZ,O.POMPONI_PARCHEGGIO[2]+OX,O.POMPONI_PARCHEGGIO[3]+OZ]};
 fs.writeFileSync(__dirname+'/src/mapdata.json',JSON.stringify(out));
 const cnt={};for(const r of out.map)for(const c of r)cnt[c]=(cnt[c]||0)+1;
 console.log('mappa',W,'x',H,'fiume',rz0,rz1,'luoghi',SP.length,'poi',Object.keys(POI).length,JSON.stringify(cnt));
-console.log('porte',['bar_n','autosilo','zio','vernice_n','ospedale','questura','bar_sd','vernice_s','sarto','radio','falegnameria','casa','porto','stazione'].map(k=>k+':'+(POI[k]?POI[k].x+','+POI[k].z:'-')).join(' '));
+console.log('porte',['bar_n','autosilo','zio','vernice_n','ospedale','questura','bar_sd','vernice_s','sarto','radio','bisca','comunita','aeroporto','varco','tiburtina','caveau','roma','gra','falegnameria','casa','porto','stazione'].map(k=>k+':'+(POI[k]?POI[k].x+','+POI[k].z:'-')).join(' '));

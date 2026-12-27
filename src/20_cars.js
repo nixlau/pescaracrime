@@ -27,7 +27,10 @@ MODELS.spider={id:'spider',n:'Alfa Romeo Spider',cls:'sportiva',body:'roadster',
  eng:{wave:'sawtooth',base:47,harm:94,mult:8.2,cut:760,vol:0.044,gears:5},rear:'sedan',ramDmg:0.9,cost:5500000};
 
 const spec=id=>MODELS[id]||MODELS.fiat127;
-let YEAR=1982; // l'Atto II lo porta al 1984: entrano i modelli nuovi
+let YEAR=1982; // l'Atto II lo porta al 1984, il III al 1986: entrano i modelli nuovi
+const ANNI=[0,1982,1984,1986];// anno di ogni atto
+/* fuori catalogo: non si colleziona e non gira nel traffico (il trattorino dell'aeroporto) */
+MODELS.trattorino={id:'trattorino',n:'Trattorino dei bagagli',cls:'furgone',body:'tug',minYear:9999,fuori:true,w:.74,l:1.24,h:.5,roofH:0,wheelR:.13,vmax:11.8,acc:12,brake:22,turn:4,grip:12.5,mass:.9,hp:200,driveBy:false,narrowAccess:false,siren:null,colors:['#e9b824'],eng:{wave:'triangle',base:30,harm:60,mult:5.2,cut:330,vol:.045,gears:3},rear:'van',ramDmg:.5,cost:null};
 const noUV=g=>{if(g.attributes.uv)g.deleteAttribute('uv');return g};
 const mtx=(x,y,z,rx,ry,rz,sx,sy,sz)=>new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(rx||0,ry||0,rz||0)),new THREE.Vector3(sx||1,sy||sx||1,sz||sx||1));
 function pod(w,l,r,h,bev,seg){const bv=Math.min(bev||0.02,h*0.45,w*0.3),ww=w-2*bv,ll=l-2*bv,rr=Math.min(r,ww/2-0.001,ll/2-0.001),s=new THREE.Shape();
@@ -70,6 +73,10 @@ function buildGeo(id){let G=geoCache.get(id);if(G)return G;
   dk(B(w*0.48,0.08,d*0.34,0,wr+0.35,d*0.13),'#1b1b1b');
   lampF(0,wr+0.54,-d*0.31,0.06);lampR(0,wr+0.29,d*0.43,0.1,0.06);
   dk(B(.13,.1,.012,0,wr+.17,d*.44),'#0c0c0c');plate=[wr+.17,d*.44+.008,.12];{const r=.022;chrome.push([noUV(new THREE.CylinderGeometry(r,r*.8,.3,8)),mtx(.09,wr*.75,d*.32,Math.PI/2,0,0)]);dk([noUV(new THREE.CylinderGeometry(r*.65,r*.65,.305,8)),mtx(.09,wr*.75,d*.32,Math.PI/2,0,0)],'#050505')}
+ }else if(b==='tug'){
+  wheels(w*.42,[-d*.3,d*.3],.14);paint.push(B(w*.86,.24,d*.52,0,wr+.17,-d*.2));paint.push(B(w*.96,.1,d*.96,0,wr+.06,0));paint.push(B(w*.7,.05,d*.2,0,wr+.31,-d*.26));
+  dk(B(w*.62,.09,.26,0,wr+.17,d*.2),'#1b1b1b');dk(B(w*.62,.26,.06,0,wr+.3,d*.33),'#1b1b1b');dk(B(.03,.2,.03,0,wr+.34,-d*.02,-.5),'#222');chrome.push([noUV(new THREE.TorusGeometry(.1,.014,5,14)),mtx(0,wr+.43,d*.02,1.1,0,0)]);
+  for(const sx of[-1,1])dk(B(w*.3,.02,.05,sx*w*.24,wr+.12,d*.485),sx<0?'#111':'#e9b824');lampF(-w*.28,wr+.2,-d*.47,.05);lampF(w*.28,wr+.2,-d*.47,.05);lampR(-w*.34,wr+.09,d*.49,.08,.05);lampR(w*.34,wr+.09,d*.49,.08,.05);coda(wr+.09,d*.485,wr*.8);
  }else if(b==='van'||b==='armored'||b==='ambulance'){
   const hv=s.h;
   wheels(w*0.44,[-d*0.31,d*0.3],0.13*w);

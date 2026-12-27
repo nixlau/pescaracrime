@@ -22,8 +22,8 @@ const TRENO=(()=>{const RX=WORLD.RAILX+1,CR=WORLD.CROSS,V=13,GAP=0.35,L1=5.2,LC=
  const span=()=>dir>0?[z-LEN,z]:[z,z+LEN]; // zone occupate dal convoglio, da nord a sud
  const chiuso=zz=>{if(!on)return false;let c=null;for(const q of CR)if(zz>=q[0]&&zz<=q[1])c=q;if(!c)return false;const[a,b]=span();return dir>0?b>c[0]-V*4.2&&a<c[1]+2:a<c[1]+1+V*4.2&&b>c[0]-1};
  const tick=dt=>{const[px,pz]=ppos();
-  if(!on){wait-=dt;if(wait<=0){on=true;dir=Math.random()<.5?1:-1;z=dir>0?-12:H+12;fis={};g.visible=true;g.rotation.y=dir>0?Math.PI:0}}
-  if(on){z+=dir*V*dt;g.position.set(RX,0,z);const[a,b]=span();if(dir>0?a>H+14:b<-14){on=false;g.visible=false;wait=28+Math.random()*30}
+  if(!on){wait-=dt;if(wait<=0){on=true;dir=Math.random()<.5?1:-1;z=dir>0?-12:HP+12;fis={};g.visible=true;g.rotation.y=dir>0?Math.PI:0}}
+  if(on){z+=dir*V*dt;g.position.set(RX,0,z);const[a,b]=span();if(dir>0?a>HP+14:b<-14){on=false;g.visible=false;wait=28+Math.random()*30}
    const nt=WORLD.night();mC.emissiveIntensity=nt*1.1;head.intensity=nt*5;
    // chi sta sui binari
    for(const v of[...VEH])if(v.kind!=='wreck'&&!v.sinking&&Math.abs(v.x-RX)<.63+v.s.w*.4&&v.z>a-.6&&v.z<b+.6){const mio=v===PL.car;v.pvx=(v.x>=RX?1:-1)*7;v.pvz=dir*6;explodeVeh(v);if(mio)toast('Il treno non frena per nessuno.')}

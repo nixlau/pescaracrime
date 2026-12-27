@@ -78,7 +78,7 @@ const MINI=(()=>{const c=canvas(W,H),g=c.getContext('2d'),img=g.createImageData(
  for(let z=0;z<H;z++)for(let x=0;x<W;x++){const c0=cc[G[z][x]]||[80,80,80],i=(z*W+x)*4;img.data[i]=c0[0];img.data[i+1]=c0[1];img.data[i+2]=c0[2];img.data[i+3]=255}g.putImageData(img,0,0);
  {g.strokeStyle='#e8a33d';g.lineWidth=1.4;g.lineJoin='round';g.beginPath();WORLD.ASSE.forEach(([x,z],i)=>g[i?'lineTo':'moveTo'](x+.5,z+.5));g.stroke()} // il viadotto dell'Asse Attrezzato
  for(const k in LM){const[x0,z0,x1,z1]=LM[k].r;g.fillStyle=k==='questura'?'#3d7bd9':k==='ospedale'?'#e05555':'#c9a227';g.fillRect(x0,z0,x1-x0+1,z1-z0+1)}return c})();
-const ICONS={casatua:['C','#7dffb0'],bar_n:['B','#ffd166'],autosilo:['A','#4cc9f0'],zio:['$','#ff4f8b'],sarto:['G','#9b5de5'],ospedale:['+','#ef476f'],questura:['Q','#3d7bd9'],vernice_n:['V','#06d6a0'],vernice_s:['V','#06d6a0'],bar_sd:['S','#1f7a4d'],casa:['D','#ffd166'],poste:['P','#ffd23f'],banca:['£','#ffd23f']};
+const ICONS={casatua:['C','#7dffb0'],bar_n:['B','#ffd166'],autosilo:['A','#4cc9f0'],zio:['$','#ff4f8b'],sarto:['G','#9b5de5'],ospedale:['+','#ef476f'],questura:['Q','#3d7bd9'],vernice_n:['V','#06d6a0'],vernice_s:['V','#06d6a0'],bar_sd:['S','#1f7a4d'],bisca:['♠','#ffd98a'],aeroporto:['✈','#bfe0ff'],comunita:['♥','#9fd08a'],casa:['D','#ffd166'],poste:['P','#ffd23f'],banca:['£','#ffd23f']};
 const miniC=$('#mini'),miniG=miniC.getContext('2d');
 function drawMini(){const R=isTouch?20:26,sz=miniC.width,sc=sz/(R*2),[px,pz]=ppos();const g=miniG;g.save();g.clearRect(0,0,sz,sz);g.beginPath();g.arc(sz/2,sz/2,sz/2,0,6.283);g.clip();g.fillStyle='#0b1320';g.fillRect(0,0,sz,sz);
  g.imageSmoothingEnabled=false;g.drawImage(MINI,px-R,pz-R,R*2,R*2,0,0,sz,sz);const P=(x,z)=>[(x-px+R)*sc,(z-pz+R)*sc];
@@ -94,8 +94,9 @@ function drawMini(){const R=isTouch?20:26,sz=miniC.width,sc=sz/(R*2),[px,pz]=ppo
 let curSt='',stT=0;
 function streetTick(dt){stT-=dt;if(stT>0)return;stT=0.3;const[px,pz]=ppos();const n=streetAt(px,pz),q=quartiere(px,pz),t=n&&n!==q?n+' · '+q:q;
  if(t!==curSt){curSt=t;const e=$('#street');e.textContent=t;e.style.opacity=1;e._t=n?3.2:2.2}}
-const ZONES=[['ZANNI',40,22],['COLLI',22,96],['FONTE ROMANA',55,100],['PIAZZA SALOTTO',90,91],['CENTRO',98,102],['PORTA NUOVA',96,185],['RANCITELLI',22,200],['SAN DONATO',50,214],['ASSE ATTREZZATO',30,RZ1+5],['PINETA',100,222],['LUNGOMARE',121,60]];
-function drawBigMap(){const c=$('#mapc'),s=Math.max(2,Math.floor(Math.min(innerWidth*0.94/W,innerHeight*0.86/H)*2)/2);c.width=W*s;c.height=H*s;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(MINI,0,0,W*s,H*s);
+const ZONES=[['ZANNI',40,22],['COLLI',22,96],['FONTE ROMANA',55,100],['PIAZZA SALOTTO',90,91],['CENTRO',98,102],['PORTA NUOVA',96,185],['RANCITELLI',22,200],['SAN DONATO',50,214],['ASSE ATTREZZATO',30,RZ1+5],['PINETA',100,222],['LUNGOMARE',121,60],['AEROPORTO',36,229],['VIA TIBURTINA',24,HP+22.6]];
+/* la mappa grande mostra Pescara, oppure solo il pezzo di Roma se ci sei dentro */
+function drawBigMap(){const roma=ppos()[1]>HP+8,Z0=roma?HP+11:0,ZH=roma?H-HP-12:HP,XW=roma?64:W,c=$('#mapc'),s=Math.max(2,Math.floor(Math.min(innerWidth*0.94/XW,innerHeight*0.86/ZH)*2)/2);c.width=XW*s;c.height=ZH*s;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.translate(0,-Z0*s);g.drawImage(MINI,0,0,W*s,H*s);
  g.font=`bold ${Math.max(9,s*4.2)}px Bungee, sans-serif`;g.textAlign='center';g.textBaseline='middle';for(const[n,x,z]of ZONES){g.lineWidth=3;g.strokeStyle='#000c';g.strokeText(n,x*s,z*s);g.fillStyle='#fff';g.fillText(n,x*s,z*s)}
  g.font=`${Math.max(8,s*2.6)}px Pixelify Sans, sans-serif`;for(const k in LM){const L=LM[k];if(!L.n)continue;const[x0,z0,x1]=L.r;g.lineWidth=2.5;g.strokeStyle='#000c';g.strokeText(L.n,(x0+x1+1)/2*s,(z0-1.2)*s);g.fillStyle=ICONS[k]?ICONS[k][1]:'#ffe8b0';g.fillText(L.n,(x0+x1+1)/2*s,(z0-1.2)*s)}
  {const q=PLACES.casatua;g.lineWidth=2.5;g.strokeStyle='#000c';g.strokeText('CASA TUA',(q.x+.5)*s,(q.z+2.6)*s);g.fillStyle='#7dffb0';g.fillText('CASA TUA',(q.x+.5)*s,(q.z+2.6)*s)}
@@ -147,7 +148,7 @@ function hudTick(dt){streetTick(dt);{const e=$('#street');if(e._t>0){e._t-=dt;if
  miniT-=dt;if(miniT<=0){miniT=0.06;drawMini()}}
 let miniT=0;
 const GG=['DOM','LUN','MAR','MER','GIO','VEN','SAB'],MM=['GEN','FEB','MAR','APR','MAG','GIU','LUG','AGO','SET','OTT','NOV','DIC'];
-function dataTxt(){const d=S.atto===2?new Date(1984,5,15):new Date(1982,6,11);d.setDate(d.getDate()+(S.day||0)+(S.clock>=1440?1:0));return GG[d.getDay()]+' '+d.getDate()+' '+MM[d.getMonth()]+' '+d.getFullYear()}
+function dataTxt(){const d=S.atto===3?new Date(1986,4,3):S.atto===2?new Date(1984,5,15):new Date(1982,6,11);d.setDate(d.getDate()+(S.day||0)+(S.clock>=1440?1:0));return GG[d.getDay()]+' '+d.getDate()+' '+MM[d.getMonth()]+' '+d.getFullYear()}
 /* ---------------- un fotogramma di gioco ---------------- */
 let musicCD=0;
 function gameTick(dt){
@@ -163,7 +164,7 @@ function gameTick(dt){
   // nei caroselli il clacson è una lingua: chi ti sta davanti accosta e lascia un varco in mezzo
   if(PL.car&&S.festa)for(const v of VEH)if(v.kind==='traffic'&&!(v.varco>0.5)){const dx=v.x-PL.car.x,dz=v.z-PL.car.z,av=-Math.sin(PL.car.ang)*dx-Math.cos(PL.car.ang)*dz,la=Math.abs(Math.cos(PL.car.ang)*dx-Math.sin(PL.car.ang)*dz);if(av>-1&&av<11&&la<3){v.varco=3.2;if(Math.random()<0.35)setTimeout(()=>sfx.carosello&&sfx.carosello(),150+Math.random()*500)}}}}
  if(PRESSED('ENTER')){if(PL.car)exitCar();else{const v=nearestEnterable();if(v)enterCar(v)}}
- if(held('FIRE')||FR.has('FIREP'))playerFire();
+ if((held('FIRE')||FR.has('FIREP'))&&!M.noFuoco)playerFire();
  if(!PL.car){let mx=0,mz=0;if(JOY.on){mx=JOY.x;mz=JOY.y}else{mx=(held('R')?1:0)-(held('L')?1:0);mz=(held('D')?1:0)-(held('U')?1:0)}playerFoot(dt,mx,mz,held('RUN')&&!PL.heavy);
   const v=nearestEnterable();if(v&&!hintTxt)setHint(isTouch?(v.mine?'Sali: ':'Ruba: ')+spec(v.id).n:'E · ruba '+spec(v.id).n)}
  vehiclesTick(dt);combatTick(dt);PART.tick(dt);
@@ -194,7 +195,7 @@ addEventListener('keydown',e=>{if(e.key==='F8'){e.preventDefault();fpsCambia()}}
 async function menuGrafica(){for(let sel=0;;){const Q=['ultra','alta','media'],H=window.__hd,din=H.settings[1];
   const pr=choose((SCHEDA?'Scheda video: '+SCHEDA+'. ':'')+(INTEGR&&!isTouch?'È quella integrata: se il PC ne ha una più potente, usa la versione Windows. ':'')+'Ora: '+fpsV+' FPS.',['Qualità: '+HDX.q.toUpperCase(),'Risoluzione automatica: '+din.get().toUpperCase(),'Mostra gli FPS: '+(SET.fps?'SÌ':'NO'),'Indietro'],'GRAFICA');DLG.sel=sel;DLG.esc=true;DLG.escV=3;drawDlg();const c=await pr;
   if(c===0)HDX.setQuality(Q[(Q.indexOf(HDX.q)+1)%3],true);else if(c===1)din.set(din.get()==='No'?'Sì':'No');else if(c===2)fpsCambia();else return;sel=c;await new Promise(r=>setTimeout(r,60))}}
-async function pauseMenu(){if(DLG||CMD)return;const pr=choose('PAUSA · '+(S.ph==='libero'?'città libera, '+(S.atto===2?1984:1982):S.atto===2?'Atto II':'Atto I'),['Riprendi','Comandi','Mappa','Grafica e FPS','Musica: '+(SET.music?'SÌ':'NO'),'Effetti sonori: '+(SET.sfx?'SÌ':'NO')].concat(isTouch?['Guida: '+GUIDE_TEL[guidaTel()]]:[],['Salva e torna al titolo']));DLG.esc=true;const c=await pr;
+async function pauseMenu(){if(DLG||CMD)return;const pr=choose('PAUSA · '+(S.ph==='libero'?'città libera, '+ANNI[S.atto||1]:['','Atto I','Atto II','Atto III'][S.atto||1]),['Riprendi','Comandi','Mappa','Grafica e FPS','Musica: '+(SET.music?'SÌ':'NO'),'Effetti sonori: '+(SET.sfx?'SÌ':'NO')].concat(isTouch?['Guida: '+GUIDE_TEL[guidaTel()]]:[],['Salva e torna al titolo']));DLG.esc=true;const c=await pr;
  if(c===1){await showCmd();return pauseMenu()}
  if(c===3){await menuGrafica();return pauseMenu()}
  if(c===2){$('#mapw').hidden=false;drawBigMap()}else if(c===4){SET.music=!SET.music;saveSet();if(!SET.music)_setMusic(null);musLabel()}else if(c===5){SET.sfx=!SET.sfx;saveSet();applyVol()}else if(isTouch&&c===6){guidaCambia();return pauseMenu()}else if(c===(isTouch?7:6)){save();location.reload()}}
@@ -203,17 +204,17 @@ $('#mapw').addEventListener('pointerdown',e=>{e.stopPropagation();$('#mapw').hid
 function startWorld(){$('#side').hidden=false;document.body.classList.add('ingame');spawnParked();seedPicks();for(let i=0;i<(isTouch?12:18);i++)spawnTraffic(true)}
 /* cartello di caricamento: brano, titolo dell'atto, si salta con un tocco */
 let CARD=false,cardEnd=null;
-async function loadCard(h1,h2,p,ms,build){const c=$('#card');CARD=true;c.querySelector('h1').textContent=h1;c.querySelector('h2').textContent=h2;c.querySelector('p').textContent=p;c.hidden=false;void c.offsetWidth;c.classList.remove('out');$('#title').hidden=true;JUKE.play('napoli');
+async function loadCard(h1,h2,p,ms,build,brano){const c=$('#card');CARD=true;c.querySelector('h1').textContent=h1;c.querySelector('h2').textContent=h2;c.querySelector('p').textContent=p;c.hidden=false;void c.offsetWidth;c.classList.remove('out');$('#title').hidden=true;JUKE.play(brano||'napoli');
  await new Promise(r=>setTimeout(r,550));build();await new Promise(r=>{const t=setTimeout(r,ms);cardEnd=()=>{clearTimeout(t);r()}});cardEnd=null;PRESS.length=0;CARD=false;JUKE.stop(1200);c.classList.add('out');setTimeout(()=>c.hidden=true,520)}
 $('#card').addEventListener('click',()=>cardEnd&&cardEnd());addEventListener('keydown',e=>{if(CARD&&cardEnd&&(e.key==='Enter'||e.key===' ')){e.preventDefault();cardEnd()}});
 async function newGame(){if(CARD)return;await loadCard('ATTO I','PESCARA · DOMENICA 11 LUGLIO 1982','Alle otto gioca l\'Italia. Le saracinesche sono già giù, le strade si svuotano. Al Bar Sport il Saraceno ha un lavoro per te.',3600,()=>{S=newState();startWorld();PL.car=null;introPrepara()});PL.car=null;go('intro');$('#title').hidden=true;if(location.hash!=='#senzafilm')await introCutscene();setTimeout(()=>toast('Stasera Italia–Germania al Bernabéu. Fischio d\'inizio alle 20:00.'),1500)}
-async function continueGame(){if(CARD)return;let s=null;try{s=JSON.parse(localStorage.getItem(SKEY))}catch(_){}if(!s)return newGame();await loadCard('BENTORNATO','PESCARA · '+(s.atto===2?'ESTATE 1984':'LUGLIO 1982'),(s.nick||'Ragazzo')+', la città è dove l\'avevi lasciata.',4500,()=>{S=Object.assign(newState(),s);S.heat=0;if(S.atto===2){YEAR=1984;HDX.ferro&&HDX.ferro(1984)}startWorld()});
- let back={wait:'m2',m1b:'m1',m2c:'m2b',m2d:'m2b',dead:'libero',finale:'libero'}[S.ph]||S.ph;if(back==='wait'||S.atto===2&&S.ph==='wait')back=S.flags.atto2?'libero':S.flags.atto2a?(S.flags.nome?'n9':S.flags.n6vista?(S.flags.cab?'n7':'n6'):S.flags.n5vista?'n5':'libero'):S.flags.n1?'n2':'libero';S.ph=back;if(COLPO[back]){$('#title').hidden=true;snap(back);riparti(back);toast('Bentornato, '+(S.nick||'ragazzo')+'.');return}
+async function continueGame(){if(CARD)return;let s=null;try{s=JSON.parse(localStorage.getItem(SKEY))}catch(_){}if(!s)return newGame();await loadCard('BENTORNATO','PESCARA · '+({2:'ESTATE 1984',3:'ESTATE 1986'}[s.atto]||'LUGLIO 1982'),(s.nick||'Ragazzo')+', la città è dove l\'avevi lasciata.',4500,()=>{S=Object.assign(newState(),s);S.heat=0;YEAR=ANNI[S.atto||1];HDX.ferro&&HDX.ferro(YEAR);startWorld()});
+ let back={wait:'m2',m1b:'m1',m2c:'m2b',m2d:'m2b',dead:'libero',finale:'libero'}[S.ph]||S.ph;if(S.atto===3){if(!A3BACK[back]&&back!=='libero')back=S.flags.atto3?'libero':S.flags.a3ph||'v1';else back=A3BACK[back]||back}else if(back==='wait'||S.atto===2&&S.ph==='wait')back=S.flags.atto2?'libero':S.flags.atto2a?(S.flags.nome?'n9':S.flags.n6vista?(S.flags.cab?'n7':'n6'):S.flags.n5vista?'n5':'libero'):S.flags.n1?'n2':'libero';S.ph=back;if(COLPO[back]){$('#title').hidden=true;snap(back);riparti(back);toast('Bentornato, '+(S.nick||'ragazzo')+'.');return}
  if(back==='intro')STEPS.intro.setup();else{const[x,z]=freeSpotNear(S.px||PLACES.bar_n.x,S.pz||PLACES.bar_n.z);placeOnFoot(x,z);if(back==='m3'){M.alf=parkMission('alfetta','#1e293b','bar_n',10);S.loot=S.loot||30000000}STEPS[back].setup&&STEPS[back].setup(true)}
  $('#title').hidden=true;toast('Bentornato, '+(S.nick||'ragazzo')+'.')}
 $('#help').innerHTML=isTouch?'':
  'WASD/frecce: muoviti e guida · SHIFT: corri / freno a mano · E: sali, scendi, entra · SPAZIO: spara · Q: arma · H: clacson/sirena · M: mappa · ESC: pausa';
-try{if(localStorage.getItem(SKEY))$('#bCont').hidden=false}catch(_){}
+try{const s=JSON.parse(localStorage.getItem(SKEY)||'null');if(s){const b=$('#bCont');b.hidden=false;b.textContent='CONTINUA · '+['','ATTO I','ATTO II','ATTO III'][s.atto||1]}}catch(_){}
 const begin=f=>e=>{e.stopPropagation();LANDSCAPE();audioUnlock();PRESS.length=0;f()};
 $('#bNew').addEventListener('click',begin(()=>{if(!$('#bCont').hidden&&!confirm('Ricominciare da capo? Il salvataggio verrà sovrascritto.'))return;newGame()}));$('#bCont').addEventListener('click',begin(continueGame));
 addEventListener('pointerdown',audioUnlock,{once:true});addEventListener('keydown',audioUnlock,{once:true});
@@ -233,4 +234,4 @@ function frame(t){requestAnimationFrame(frame);fpsTick();const dt=Math.min(0.05,
  if(!S)return;camTick(dt);hudTick(dt);if(SET.music)musicTick();WORLD.draw(dt)}
 requestAnimationFrame(frame);
 WORLD.setToast(t=>toast(t));
-window.__pc={SET,wasted,FUM,vitaTick,VITA,fumetto,scegliVoce,sfx,makeCar,carDetail,setCarBrake,updateCarWheels,burnCar,addFlag,MODELS,paintMat,step:(n,dt)=>{for(let i=0;i<n;i++){if(DLG)break;gameTick(dt||0.05)}},get S(){return S},PL,VEH,PEDS,PICKS,PLACES,LM,M,go,STEPS,OBJ,addHeat,lvl,giveWeapon,newGame,T,G,WORLD,streetAt,quartiere,joy:JOY,fits,enter:enterCar,LANE,TRENO,sponda,fuoriVista,addTraffic,fuga,reachable,CAB,get GIRO(){return GIRO},get RAP(){return RAP},CABT,MARCHI,autista,guidaTel,LEV:levettaVolante,get DLG(){return DLG},get INTRO(){return INTRO},get INTRO_SHOTS(){return INTRO?INTRO.shots:INTRO_SHOTS},filmato,get FILM_CASSA(){return FILM_CASSA},get FILM_CORTILE(){return FILM_CORTILE},press:PRESS,freeSpot:freeSpotNear,riparti,busted,wasted,keys:KEYS,get FUGA(){return FUGA}};
+window.__pc={STEPS,SET,wasted,FUM,vitaTick,VITA,fumetto,scegliVoce,sfx,makeCar,carDetail,setCarBrake,updateCarWheels,burnCar,addFlag,MODELS,paintMat,step:(n,dt)=>{for(let i=0;i<n;i++){if(DLG)break;gameTick(dt||0.05)}},get S(){return S},PL,VEH,PEDS,PICKS,PLACES,LM,M,go,STEPS,OBJ,addHeat,lvl,giveWeapon,newGame,T,G,WORLD,streetAt,quartiere,joy:JOY,fits,enter:enterCar,LANE,TRENO,sponda,fuoriVista,addTraffic,fuga,reachable,CAB,get GIRO(){return GIRO},get RAP(){return RAP},CABT,MARCHI,autista,guidaTel,LEV:levettaVolante,get DLG(){return DLG},get INTRO(){return INTRO},get INTRO_SHOTS(){return INTRO?INTRO.shots:INTRO_SHOTS},filmato,get FILM_CASSA(){return FILM_CASSA},get FILM_CORRIDOIO(){return FILM_CORRIDOIO},get FILM_VELLUTO(){return FILM_VELLUTO},get FILM_ROMA(){return FILM_ROMA},S4,get FILM_CORTILE(){return FILM_CORTILE},press:PRESS,freeSpot:freeSpotNear,riparti,busted,wasted,keys:KEYS,get FUGA(){return FUGA}};

@@ -2,7 +2,7 @@
 /* legenda del gioco: R strada · X passaggio a livello · . marciapiede · P piazza · G verde con alberi · A prato/giardino
    Y spiaggia · S mare · V fiume · F ferrovia · Q molo · B palazzi */
 const {scene,cam,renderer,HDX}=WORLD;
-const W=WORLD.W,H=WORLD.H,OX=WORLD.OX,OZ=WORLD.OZ,RZ0=WORLD.RZ0,RZ1=WORLD.RZ1;
+const W=WORLD.W,H=WORLD.H,HP=WORLD.HP,OX=WORLD.OX,OZ=WORLD.OZ,RZ0=WORLD.RZ0,RZ1=WORLD.RZ1;
 const col=h=>new THREE.Color(h).convertSRGBToLinear();
 const canvas=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 const tex=(c,rep)=>{const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=HDX.maxAniso||4;if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping}return t};
@@ -21,11 +21,12 @@ for(const b of HDX.asseLotti||[])for(let z=b.z0;z<=b.z1;z++)for(let x=b.x0;x<=b.
 const T=(x,z)=>inb(x,z)?G[z][x]:'S';
 const TREES=WORLD.TREES;
 const PALME=new Set([[85,96],[90,96]].map(([x,z])=>z*W+x)); // Piazza Salotto, lato sud
-const walkable=(x,z)=>{const t=T(x,z);return !PALME.has(z*W+x)&&t!=='B'&&t!=='S'&&t!=='V'&&!TREES.has(z*W+x)};
+const BLOCCHI=HDX.BLOCCHI||new Set(); // recinzioni e pilastri: si vedono e non si attraversano
+const walkable=(x,z)=>{const t=T(x,z);return !BLOCCHI.has(z*W+x)&&!PALME.has(z*W+x)&&t!=='B'&&t!=='S'&&t!=='V'&&!TREES.has(z*W+x)};
 /* la corte del Ferro di Cavallo: solo a piedi o in Vespa (paletti all'ingresso), le volanti restano fuori */
 const CORTE=new Set();{const f=WORLD.SPECIAL.find(s=>s.id==='ferro_w');if(f){const rr=f.r[1];for(let z=rr-2;z<=rr+9;z++)for(let x=17;x<=25;x++)if(G[z]&&G[z][x]==='P')CORTE.add(z*W+x)}}
-const drivable=(x,z)=>{const t=T(x,z);return !PALME.has(z*W+x)&&t!=='B'&&t!=='S'&&t!=='V'&&t!=='F'&&t!=='Q'&&!TREES.has(z*W+x)&&!CORTE.has(z*W+x)};
-const drivableMoto=(x,z)=>{const t=T(x,z);return t!=='B'&&t!=='S'&&t!=='V'&&t!=='F'&&t!=='Q'&&!TREES.has(z*W+x)};
+const drivable=(x,z)=>{const t=T(x,z);return !BLOCCHI.has(z*W+x)&&!PALME.has(z*W+x)&&t!=='B'&&t!=='S'&&t!=='V'&&t!=='F'&&t!=='Q'&&!TREES.has(z*W+x)&&!CORTE.has(z*W+x)};
+const drivableMoto=(x,z)=>{const t=T(x,z);return !BLOCCHI.has(z*W+x)&&t!=='B'&&t!=='S'&&t!=='V'&&t!=='F'&&t!=='Q'&&!TREES.has(z*W+x)};
 const isRoad=(x,z)=>{const t=T(x,z);return t==='R'||t==='X'};
 const softGround=(x,z)=>{const t=T(x,z);return t==='G'||t==='Y'||t==='A'};
 /* i luoghi: rettangolo del palazzo e porta (casella davanti all'ingresso) */
@@ -59,7 +60,7 @@ const ST=(()=>{const name=new Array(W*H).fill(null),area=new Array(W*H).fill(nul
  return{name,area}})();
 /* quartiere: dalla Bibbia (Zanni, Colli, Fonte Romana, Asse, Rancitelli, San Donato) e, nella mappa di atto3, centro, Portanuova, lungomare, porto, pineta */
 const RIVZ=new Int16Array(W).fill(RZ1);for(let x=0;x<W;x++)for(let z=OZ;z<H;z++)if(G[z][x]==='V'){RIVZ[x]=z;break}
-function quartiere(x,z){x=Math.floor(x);z=Math.floor(z);
+function quartiere(x,z){x=Math.floor(x);z=Math.floor(z);if(z>=HP+8)return'ROMA · TIBURTINO';if(z>=HP-14&&x<OX)return'AEROPORTO';
  if(x<OX||z<OZ){if(z<OZ&&x>=OX)return x>=OX+44?'LUNGOMARE NORD':'ZANNI';if(z<40)return'ZANNI';if(z<RZ0)return x<46?'COLLI':'FONTE ROMANA';if(z<=RZ1+3)return'ASSE ATTREZZATO';return x<38?'RANCITELLI':'SAN DONATO'}
  const rz=RIVZ[Math.min(W-1,Math.max(0,x))];let sea=W;for(let xx=x;xx<W;xx++)if(G[z][xx]==='Y'){sea=xx;break}
  if(Math.abs(z-rz)<=4&&x>=OX+38)return'PORTO CANALE';if(sea-x<=3)return z>rz?'LUNGOMARE SUD':'LUNGOMARE';

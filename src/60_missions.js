@@ -16,7 +16,7 @@ const MATCH=[
  {t:21*60+36,big:"81' · GOL DI ALTOBELLI!",txt:"Italia 3 – Germania Ovest 0. Pertini in tribuna è in piedi.",radio:"81' · ALTOBELLI! Italia 3-0",goal:1},
  {t:21*60+38,big:"83' · BREITNER, 3-1",txt:"Breitner accorcia per la Germania Ovest. Italia 3 – 1.",radio:"83' · Breitner: Italia 3-1"},
  {t:21*60+47,big:"CAMPIONI DEL MONDO!",txt:"Fischio finale: Italia campione del mondo! Pescara si riversa in strada: caroselli, clacson, bandiere.",radio:"Campioni del mondo! Campioni del mondo! Campioni del mondo!",final:1}];
-const matchOn=()=>S&&!S.day&&S.atto!==2&&S.clock>=20*60&&S.clock<21*60+47;
+const matchOn=()=>S&&!S.day&&!(S.atto>=2)&&S.clock>=20*60&&S.clock<21*60+47;
 const STEPS={};// fasi: setup e tick
 const go=(ph,silent)=>{if(ph==='m2'||ph==='m2b'||ph==='m2fuga')snap(ph);S.ph=ph;const st=STEPS[ph];if(st&&st.setup)st.setup(silent);save()};
 function findFree(x,z,r){for(let t=0;t<80;t++){const a=Math.random()*6.283,d=Math.random()*r,tx=Math.floor(x+Math.cos(a)*d),tz=Math.floor(z+Math.sin(a)*d);if(walkable(tx,tz)&&!TREES.has(tz*W+tx)&&!vehAt(tx+.5,tz+.5,0.3)&&T(tx,tz)!=='R')return[tx+.5,tz+.5]}return freeSpotNear(x,z)}
@@ -155,8 +155,9 @@ function shopsTick(dt){shopCD-=dt;if(busy()||shopCD>0||RAP)return;
  // a piedi
  if(!PL.car){
   if(S.ph==='libero'&&!GIRO&&nearPlace('casatua',1.3)){if(bussa(S.borsa>0?'Casa tua: posa la borsa':lvl()>0?'Casa tua: nasconditi':'Casa tua: dormi e salva')){shopCD=1;casaTua()}return}
-  if(S.ph==='libero'&&S.flags.atto1&&S.atto!==2&&!GIRO&&nearPlace('bar_n',1.3)){if(bussa('Bar Sport: Atto II')){shopCD=1;barSport()}return}
+  if(S.ph==='libero'&&S.flags.atto1&&!(S.atto>=2)&&!GIRO&&nearPlace('bar_n',1.3)){if(bussa('Bar Sport: Atto II')){shopCD=1;barSport()}return}
   if(S.ph==='libero'&&S.atto===2&&S.flags.atto2a&&!S.flags.atto2&&!GIRO&&nearPlace('bar_n',1.3)){if(bussa('Bar Sport: riprendi l\'Atto II')){shopCD=1;atto2Riprendi()}return}
+  if(S.ph==='libero'&&S.atto===2&&S.flags.atto2&&!GIRO&&nearPlace('bar_n',1.3)){if(bussa('Bar Sport: Atto III')){shopCD=1;barSport3()}return}
   if(rapinaOfferta())return;
   if(nearPlace('zio',1.2)){if(bussa('Officina Lo Zio')){shopCD=1;zioMenu()}return}
   if(nearPlace('sarto',1.2)){if(bussa('Sarteria Blindata, giubbotto '+fmtL(800000))){shopCD=1;if(S.arm>=100)toast('Il giubbotto ce l\'hai già.');else if(S.lire<800000)toast('Non hai abbastanza lire.');else{S.lire-=800000;S.arm=100;sfx.jingle();toast('Il sarto ti prende le misure. Giubbotto antiproiettile.')}}return}
@@ -183,20 +184,20 @@ function respawn(k,msg,prev){if(RAP||S.borsa>0){const b=Math.floor(RAP?RAP.b:S.b
  toast(msg+' (−'+fmtL(fee)+')');
  if(COLPO[prev]){fallita(prev==='m2fuga'?(k==='questura'?'Ti hanno preso con la cassaforte nel bagagliaio. Torna a Dino Volante, con tante scuse.':'Ti hanno ricucito al Santo Spirito. La cassaforte era nell\'Alfetta, e l\'Alfetta non c\'è più.'):(k==='questura'?'Preso prima ancora di aprire la cassaforte.':'Ti hanno ricucito al Santo Spirito. Il colpo è saltato.'),prev);return}
  // la missione riparte dall'ultimo punto sicuro
- const back={intro:'intro',m1:'m1',m1b:'m1',m2:'m2',m2b:'m2',m2c:'m2',m2d:'m2',m2fuga:'m2',m3:'m3',m3b:'m3b',libero:'libero',finale:'libero'}[prev]||A2BACK[prev]||'libero';
+ const back={intro:'intro',m1:'m1',m1b:'m1',m2:'m2',m2b:'m2',m2c:'m2',m2d:'m2',m2fuga:'m2',m3:'m3',m3b:'m3b',libero:'libero',finale:'libero'}[prev]||A2BACK[prev]||A3BACK[prev]||'libero';
  if(back==='m3'){S.loot=S.loot||30000000}
  const keep=back==='m3'||back==='m3b';if(!keep||back==='m3'){for(const k2 in M){const v=M[k2];if(v&&v.g&&VEH.includes(v)&&v!==PL.car)killVeh(v);if(Array.isArray(v))for(const p of v)if(p&&p.p)removePed(p)}if(M.vin)removePed(M.vin);if(M.sar)removePed(M.sar);if(M.safe)takePick(M.safe);for(const k2 in M)delete M[k2]}
  if(back==='m3'){M.alf=parkMission('alfetta','#1e293b',k,10);toast('Qualcuno della banda ti ha riportato l\'Alfetta.')}
  if(back==='intro'){S.ph='intro';STEPS.intro.setup();return}
  S.ph=back;if(STEPS[back].setup)STEPS[back].setup(true)}
 /* ---------------- orologio e finale ---------------- */
-function clockTick(dt){if(!S||S.ph==='dead')return;const before=S.clock;const cap=['intro','m1','m1b','m2','m2b','m2c','m2d','wait'].includes(S.ph)?21*60+44:S.ph==='libero'?1e9:24*60+50;
+function clockTick(dt){if(!S||S.ph==='dead')return;const before=S.clock;const cap=['intro','m1','m1b','m2','m2b','m2c','m2d','wait'].includes(S.ph)?21*60+44:S.ph==='libero'||/^v[67]/.test(S.ph)?1e9:24*60+50;
  S.clock=Math.min(cap,S.clock+dt/2);
  // città libera: i caroselli finiscono a notte fonda, poi le notti si susseguono (di giorno si dorme)
  if(S.ph==='libero'){if(S.festa&&S.clock>=(S.fineFesta||(S.fineFesta=Math.max(1500,S.clock+90)))){S.festa=false;S.fineFesta=0;for(const v of VEH)if(v.kind==='traffic'&&v.g.userData.flag)v.g.userData.flag.visible=false;toast('Le bandiere tornano a casa. In strada restano i tassisti, i cani e le volanti.')}
   // l'alba non ti mette a letto: l'orologio si ferma lì finché non vai a dormire a casa
   if(S.clock>=29*60){S.clock=29*60;if(S.alba!==(S.day||0)+1){S.alba=(S.day||0)+1;toast('Sta per fare giorno. Se vuoi dormire, casa tua è a Zanni, vicino al Bar Sport.')}}}
- for(const e of S.day||S.atto===2?[]:MATCH)if(before<e.t&&S.clock>=e.t){big(e.big);toast(e.txt);if(e.radio)radioSay(e.radio);
+ for(const e of S.day||S.atto>=2?[]:MATCH)if(before<e.t&&S.clock>=e.t){big(e.big);toast(e.txt);if(e.radio)radioSay(e.radio);
   if(e.goal){for(let i=0;i<5;i++)setTimeout(()=>sfx.horn(0.45),i*240);sfx.firework&&sfx.firework()}
   if(e.final&&!S.festa){S.festa=true;for(const v of VEH)if(v.kind==='traffic')addFlag(v.g);for(let i=0;i<8;i++)setTimeout(()=>sfx.carosello&&sfx.carosello(),i*500)}}}
 /* schede di fine atto: su telefono due colonne, pulsanti sempre in vista */

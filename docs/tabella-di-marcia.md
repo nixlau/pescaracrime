@@ -34,11 +34,19 @@
 - [x] Rifugi per la borsa (casa, Targa & Vernice), cambio d'auto per confondere le volanti, guida VOLANTE sul telefono
 
 ## Atto III · Soldi di Velluto (1986)
-- [ ] Ospedale Santo Spirito, la scelta su Gettone (tenere conto di `flags.nome`, `telefonata`, `cesto`)
-- [ ] Nando e i debiti alla bisca: se è scappato, se è rimasto, chi lo ha coperto
-- [ ] Bisca e trasferta a Roma
+- [x] Ospedale Santo Spirito e la scelta su Gettone (debito, Colli, andare via)
+- [x] Nando: a Roma se hai fatto il suo nome, al Circolo se è rimasto
+- [x] La bisca del lungofiume: quattro tavoli da portare via prima della Finanza
+- [x] Aeroporto: la valigia di insalata e il trattorino dietro al bimotore
+- [x] Roma, Via Tiburtina, durante Italia–Francia
+- [x] La firma, il registro e la fuga in 3D sul lungomare all'alba
 
-- [ ] Aeroporto (richiesta di Nicola): una scena assurda al terminal, qui o nell'Atto IV
+## Vita di città (richieste di Nicola, dicembre 2026)
+- [ ] Bar dove si beve, sbornia che si sente a piedi e alla guida
+- [ ] Peppone e la scopa; sette e mezzo al Circolo
+- [ ] Lulù di notte, stacco a nero
+- [ ] La droga come scelta personale: le prime due volte aiuta, poi no
+- [ ] Schedina e scommesse vicino allo stadio; un'amichevole estiva del Pescara, nomi inventati
 
 ## Atto IV · Il Viadotto (1988)
 - [ ] Cambio della città: via i passaggi a livello, stazione nuova (il motore ha già gli eventi `dv-1988`)
