@@ -26,7 +26,7 @@ const alive=a=>(a||[]).filter(p=>!p.dead&&!p.remove);
 function clearMission(){for(const k in M){const v=M[k];if(Array.isArray(v))for(const p of v){if(p&&p.p)p.keep=false}else if(v&&v.g&&v.kind!=='player'&&!v.mine){}delete M[k]}}
 /* ---------------- intro al Bar Sport ---------------- */
 STEPS.intro={setup(){const q=DOOR('bar_n');placeOnFoot(q.x+.5,q.z+.5);
- M.sar=spawnPed('gang',q.x-.9,q.z+.5,{keep:true,look:{shirt:'#7c1d1d',pants:'#111',hair:'#1a1a1a'},wep:'pist',hostile:false});M.sar.ang=Math.PI/2;M.sar.guardX=M.sar.x;M.sar.guardZ=M.sar.z;
+ M.sar=spawnPed('gang',q.x-.9,q.z+.5,{keep:true,look:{shirt:'#7c1d1d',pants:'#111',hair:'#1a1a1a',baffi:true},wep:'pist',hostile:false});M.sar.ang=Math.PI/2;M.sar.guardX=M.sar.x;M.sar.guardZ=M.sar.z;
  objAt('bar_n','Parla con il Saraceno, davanti al Bar Sport');M.talk=false},
  tick(){if(M.sar)setObj(OBJ.txt,M.sar.x,M.sar.z);if(M.talk||!M.sar||busy())return;if(Math.hypot(M.sar.x-PL.x,M.sar.z-PL.z)<1.8&&!PL.car){M.talk=true;(async()=>{
   await say(['Eccoti. Siediti, no anzi, resta in piedi: non c\'è tempo.','Stasera tutta Pescara sta incollata alla televisione. Le volanti pure.','Le strade sono vuote fino al fischio finale. E noi lavoriamo.'],'IL SARACENO');

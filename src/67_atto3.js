@@ -5,7 +5,7 @@ Object.assign(HEATCAP,{v1:.9,v2:1.9,v3:.9,v3b:2.4,v4:1.9,v5:2.4,v6:.9,v6b:2.9,v7
 Object.assign(SCONTRI,{v3b:['Ti hanno tirato fuori dal furgone. I tavoli li hanno recuperati i nostri.',100.5,146.5],v5:['Ti sei svegliato dietro un\'edicola della Tiburtina. A Roma nessuno ha visto niente.',22.5,255.5],v6b:['Ti hanno rialzato in due e rimesso in piedi, davanti al Circolo.',100.5,146.5]});
 const a3=ph=>{S.flags.a3ph=ph};
 const N84=()=>S.flags.nome||'nessuno';// che cosa hai raccontato nel 1984: nando, nessuno, gettone
-const ELVIRA={shirt:'#3a1230',pants:'#15121a',hair:'#6b1d14',dress:true},MADRE={shirt:'#3b3f4a',pants:'#23252b',hair:'#8d8d90',dress:true},COLOMBO={shirt:'#8a93a3',pants:'#3a4150',hair:'#c9c4b8',sleeve:'#8a93a3'};
+const ELVIRA={shirt:'#3a1230',pants:'#15121a',hair:'#6b1d14',dress:true},MADRE={shirt:'#6b4a4e',pants:'#3a3038',hair:'#8b7866',skin:'#e0b796',dress:true,triste:true},COLOMBO={shirt:'#8a93a3',pants:'#3a4150',hair:'#c9c4b8',sleeve:'#8a93a3'};
 const direttore=()=>N84()==='nando'?'ELVIRA':'NANDO';
 /* in scena solo se serve: sposta il giocatore al punto di partenza quando è troppo lontano (ripresa, arresto, prova) */
 const vieni=(x,z,r)=>{if(dist2P(x,z)<=r)return;if(PL.car)exitCarForce();placeOnFoot(...freeSpotNear(x,z))};

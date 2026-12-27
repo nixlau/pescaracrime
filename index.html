@@ -877,6 +877,8 @@ HDX.safe('modelli', () => {
     nose: (() => { const g = noUV(new T.BoxGeometry(0.03, 0.035, 0.035)); g.translate(0, -0.01, -0.125); return g; })(),
     hair: (() => { const g = noUV(new T.SphereGeometry(0.132, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.55)); g.rotateX(0.35); g.translate(0, 0.014, 0.01); return g; })(),
     hairLong: (() => { const g = noUV(new T.CylinderGeometry(0.125, 0.15, 0.25, 12, 1, true, Math.PI * 0.3, Math.PI * 1.4)); g.translate(0, -0.075, 0.025); return g; })(),
+    occhio: (() => { const g = noUV(new T.SphereGeometry(0.021, 8, 6)); g.scale(1, 0.82, 0.55); return g; })(),
+    pupilla: noUV(new T.SphereGeometry(0.0105, 6, 5)), ciglio: noUV(new T.BoxGeometry(0.046, 0.009, 0.012)), bocca: noUV(new T.BoxGeometry(0.05, 0.009, 0.012)), baffo: noUV(new T.BoxGeometry(0.074, 0.018, 0.02)), orecchio: noUV(new T.SphereGeometry(0.024, 7, 5)), crocchia: noUV(new T.SphereGeometry(0.062, 10, 8)),
     brim: (() => { const g = noUV(new T.CylinderGeometry(0.2, 0.2, 0.018, 18)); g.translate(0, 0.105, 0); return g; })(),
     crown: (() => { const g = noUV(new T.CylinderGeometry(0.118, 0.125, 0.1, 16)); g.translate(0, 0.155, 0); return g; })(),
     helmet: (() => { const g = noUV(new T.SphereGeometry(0.155, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2)); g.scale(1, 0.8, 1.15); g.translate(0, 0.035, 0); return g; })()
@@ -888,13 +890,15 @@ HDX.safe('modelli', () => {
     const shirt = o.shirt || '#888888', skin = o.skin || '#e0b088', hair = o.hair || '#222222';
     const dark = new T.Color(shirt).getHSL({}).l < 0.25;
     const pants = o.pants || (dark ? shirt : (o.kind === 'vigile' ? '#f4f1ea' : '#2b2d38'));
-    const key = [fem, big, old, shirt, skin, hair, pants, o.hat || '', o.kind === 'vigile'].join('|');
+    const key = [fem, big, old, shirt, skin, hair, pants, o.hat || '', o.kind === 'vigile', !!o.baffi, !!o.crocchia, !!o.triste].join('|');
     let L = pCache.get(key); if (L) return L;
     const C = h => H.col(h), hy = 0.8, hz = old ? -0.03 : 0;
     const body = [[fem ? PG.skirt : PG.torso, fem ? H.mtx(0, 0, 0) : null, C(fem ? shirt : shirt)]];
     if (fem) body.push([PG.torso, null, C(shirt)]);
     body[0] = fem ? [PG.skirt, null, C(shirt)] : [big ? PG.torsoBig : PG.torso, null, C(shirt)];
     body.push([PG.shoulders, null, C(shirt)], [PG.head, H.mtx(0, hy, hz), C(skin)], [PG.nose, H.mtx(0, hy, hz), C(skin)]);
+    for (const s of [-1, 1]) body.push([PG.occhio, H.mtx(s * 0.044, hy + 0.012, hz - 0.112, 0, -s * 0.36, 0), C('#f4efe6')], [PG.pupilla, H.mtx(s * 0.043, hy + 0.01, hz - 0.122), C('#1d1613')], [PG.ciglio, H.mtx(s * 0.046, hy + 0.046, hz - 0.113, 0, -s * 0.36, s * (o.triste ? -0.34 : 0.08)), C(fem ? '#4a3226' : hair)], [PG.orecchio, H.mtx(s * 0.122, hy - 0.004, hz + 0.004), C(skin)]);
+    body.push([PG.bocca, H.mtx(0, hy - 0.058, hz - 0.109, 0.28, 0, 0), C(fem ? '#a8433c' : '#84483a')]); if (o.baffi) body.push([PG.baffo, H.mtx(0, hy - 0.038, hz - 0.121), C(hair)]); if (o.crocchia) body.push([PG.crocchia, H.mtx(0, hy + 0.045, hz + 0.122), C(hair)]);
     if (o.hat && o.kind === 'vigile') body.push([PG.helmet, H.mtx(0, hy, hz), C(o.hat)]);
     else {
       body.push([PG.hair, H.mtx(0, hy, hz), C(hair)]);
@@ -4163,12 +4167,12 @@ const SKINS=['#e0b088','#d29a6f','#c58b5e','#eac4a0','#b57a4f'],SHIRTS=['#c0392b
 function makePerson(o){o=o||{};
  const look={shirt:o.shirt||pick(SHIRTS),pants:o.pants||pick(PANTS),hair:o.hair||pick(HAIR),skin:o.skin||pick(SKINS)};
  if(o.helmet){look.kind='vigile';look.hat=o.helmet===true?'#e8e2d0':o.helmet}else if(o.cap)look.hat=o.cap;
- if(o.dress)look.kind='signora';
+ if(o.dress)look.kind='signora';for(const k of['baffi','crocchia','triste'])if(o[k])look[k]=true;
  const g=HDX.person(look),st=g.userData.hdPerson;st.aim=0;
  const p={g,st,armL:st.arms[0],armR:st.arms[1],
   get aim(){return st.aim},set aim(v){st.aim=v},
   get armed(){return st.gun.visible},set armed(v){st.gun.visible=!!v},
-  get sit(){return st.sit},set sit(v){st.sit=!!v},
+  get sit(){return st.sit},set sit(v){st.sit=!!v;if(v){st.legs[0].rotation.x=st.legs[1].rotation.x=1.35;st.arms[0].rotation.x=st.arms[1].rotation.x=1}}, // subito: nei set dei filmati nessuno aggiorna le pose
   get dead(){return st.dead},set dead(v){st.dead=!!v;if(!v){st.m.rotation.x=0;st.m.position.y=-0.06}},
   anim(){},
   die(){st.dead=true;st.m.rotation.set(-Math.PI/2,st.m.rotation.y,0);st.m.position.y=0.06;st.legs[0].rotation.x=0.2;st.legs[1].rotation.x=-0.3;st.arms[0].rotation.x=-2.6;st.arms[1].rotation.x=-0.4}};
@@ -4986,7 +4990,7 @@ const alive=a=>(a||[]).filter(p=>!p.dead&&!p.remove);
 function clearMission(){for(const k in M){const v=M[k];if(Array.isArray(v))for(const p of v){if(p&&p.p)p.keep=false}else if(v&&v.g&&v.kind!=='player'&&!v.mine){}delete M[k]}}
 /* ---------------- intro al Bar Sport ---------------- */
 STEPS.intro={setup(){const q=DOOR('bar_n');placeOnFoot(q.x+.5,q.z+.5);
- M.sar=spawnPed('gang',q.x-.9,q.z+.5,{keep:true,look:{shirt:'#7c1d1d',pants:'#111',hair:'#1a1a1a'},wep:'pist',hostile:false});M.sar.ang=Math.PI/2;M.sar.guardX=M.sar.x;M.sar.guardZ=M.sar.z;
+ M.sar=spawnPed('gang',q.x-.9,q.z+.5,{keep:true,look:{shirt:'#7c1d1d',pants:'#111',hair:'#1a1a1a',baffi:true},wep:'pist',hostile:false});M.sar.ang=Math.PI/2;M.sar.guardX=M.sar.x;M.sar.guardZ=M.sar.z;
  objAt('bar_n','Parla con il Saraceno, davanti al Bar Sport');M.talk=false},
  tick(){if(M.sar)setObj(OBJ.txt,M.sar.x,M.sar.z);if(M.talk||!M.sar||busy())return;if(Math.hypot(M.sar.x-PL.x,M.sar.z-PL.z)<1.8&&!PL.car){M.talk=true;(async()=>{
   await say(['Eccoti. Siediti, no anzi, resta in piedi: non c\'è tempo.','Stasera tutta Pescara sta incollata alla televisione. Le volanti pure.','Le strade sono vuote fino al fischio finale. E noi lavoriamo.'],'IL SARACENO');
@@ -5243,7 +5247,7 @@ async function rifai(testo,ph){if(M.failing)return;M.failing=true;S.ph='wait';bi
  S.hp=Math.max(S.hp,70);S.heat=0;placeOnFoot(...freeSpotNear(VT.x+.5,VT.z-.5));go(ph)}
 /* N1 · il Saraceno manda a cercare Gettone */
 STEPS.n1={setup(){const q=DOOR('bar_n');togli('sar');togli('get');M.talk=false;M.dopo=!!S.flags.n1;
-  if(!M.dopo){M.sar=spawnPed('gang',q.x-.9,q.z+.5,{keep:true,look:{shirt:'#7c1d1d',pants:'#111',hair:'#1a1a1a'},wep:'pist',hostile:false});M.sar.guardX=M.sar.x;M.sar.guardZ=M.sar.z;objAt('bar_n','Parla con il Saraceno, davanti al Bar Sport')}
+  if(!M.dopo){M.sar=spawnPed('gang',q.x-.9,q.z+.5,{keep:true,look:{shirt:'#7c1d1d',pants:'#111',hair:'#1a1a1a',baffi:true},wep:'pist',hostile:false});M.sar.guardX=M.sar.x;M.sar.guardZ=M.sar.z;objAt('bar_n','Parla con il Saraceno, davanti al Bar Sport')}
   if(!VEH.some(v=>v.mission))vicino('fiat131','#8a1c1c',PL.x,PL.z);M.get=gettone(VT.x+.5,VT.z+.4)},
  tick(){if(busy())return;if(!M.dopo){if(M.sar)setObj(OBJ.txt,M.sar.x,M.sar.z);if(M.talk||PL.car||!M.sar||!nearXZ(M.sar.x,M.sar.z,1.8))return;M.talk=true;(async()=>{
    await say(['Guarda chi c\'è. Due anni e ancora ti chiami '+S.nick+'.','Le macchine non rendono più. Adesso il Ponte lavora a Rancitelli, in Via Tavo. Sta tutto dentro un palazzo a ferro di cavallo.','C\'è un pacco da ritirare in fondo al cortile. In macchina non ci entri: hanno messo i paletti.','Chiedi di Tonino. Lo chiamano Gettone, fa il palo sotto l\'arco. Lui sa da dove si passa.'],'IL SARACENO');
@@ -5260,7 +5264,7 @@ STEPS.n2={setup(){togli('sar');if(!M.get)M.get=gettone(VT.x+.5,VT.z+.4);if(!M.ve
   if(!M.cesto){M.cesto=new THREE.Mesh(new THREE.CylinderGeometry(.24,.18,.24,10),new THREE.MeshStandardMaterial({color:0xa8743a,roughness:.9}));M.cesto.position.set(X-1.3,7,Z);scene.add(M.cesto);toast('Dal terzo piano scende un cesto, di quelli per il pane.')}
   M.pac+=dt;M.cesto.position.y=Math.max(.6,7-M.pac*2);setHint('Aspetta il cesto');if(M.pac>4){scene.remove(M.cesto);delete M.cesto;S.flags.pacco=true;sfx.jingle();toast('Un pacco da due chili, legato con lo spago. Pesa più del pane.');go('n3')}}};
 /* N3 · la consegna: non deve vederti nessuno */
-STEPS.n3={setup(){togli('get');if(!M.ves||!VEH.includes(M.ves)){M.ves=vicino('vespa','#e8e1c8',PL.x,PL.z)}M.eta=9;M.su=true;const q=DOOR('stadio');togli('sar');M.sar=spawnPed('gang',q.x+.5,q.z+.5,{keep:true,look:{shirt:'#7c1d1d',pants:'#111',hair:'#1a1a1a'},wep:'pist',hostile:false,guardX:q.x+.5,guardZ:q.z+.5});big('IL PACCO');objAt('stadio','Porta il pacco al Saraceno, dietro lo Stadio Adriatico')},
+STEPS.n3={setup(){togli('get');if(!M.ves||!VEH.includes(M.ves)){M.ves=vicino('vespa','#e8e1c8',PL.x,PL.z)}M.eta=9;M.su=true;const q=DOOR('stadio');togli('sar');M.sar=spawnPed('gang',q.x+.5,q.z+.5,{keep:true,look:{shirt:'#7c1d1d',pants:'#111',hair:'#1a1a1a',baffi:true},wep:'pist',hostile:false,guardX:q.x+.5,guardZ:q.z+.5});big('IL PACCO');objAt('stadio','Porta il pacco al Saraceno, dietro lo Stadio Adriatico')},
  tick(dt){const v=M.ves;if(!v||v.kind==='wreck'||!VEH.includes(v))return rifai('Il pacco è rimasto sull\'asfalto, aperto. Il Saraceno non l\'ha presa bene.','n2');
   if(PL.car!==v&&!nearPlace('stadio',6)){setObj('Torna sulla Vespa: Gettone aspetta col pacco',v.x,v.z);return}
   if(M.eta>0&&(M.eta-=dt)<=0){toast('«Oh. C\'è una Pantera che ci guarda. No, non ti girare. Ecco, ti sei girato.»');addHeat(Math.max(0,1-S.heat))}
@@ -5300,7 +5304,7 @@ function atto2Fine(){schedaFine('ATTO II · METÀ STRADA','Pescara, luglio 1984.
 Object.assign(A2BACK,{n5:'n5',n6:'n6',n7:'n7',n8:'n8',n9:'n9'});
 Object.assign(HEATCAP,{n5:.9,n6:1.9,n7:1.9,n8:1.9,n9:3.4});
 const MARCHI=[];// segni in più sulla minimappa
-const SARA={shirt:'#7c1d1d',pants:'#111',hair:'#1a1a1a'},PONTE={shirt:'#dfe9f7',pants:'#2b3a55',sleeve:'#dfe9f7'},SDON={shirt:'#27b34f',pants:'#1f2937',sleeve:'#27b34f'},NANDO={shirt:'#c9c4b4',pants:'#4a4438',hair:'#6b6256',sleeve:'#c9c4b4'};
+const SARA={shirt:'#7c1d1d',pants:'#111',hair:'#1a1a1a',baffi:true},PONTE={shirt:'#dfe9f7',pants:'#2b3a55',sleeve:'#dfe9f7'},SDON={shirt:'#27b34f',pants:'#1f2937',sleeve:'#27b34f'},NANDO={shirt:'#c9c4b4',pants:'#4a4438',hair:'#6b6256',sleeve:'#c9c4b4'};
 const RADIO=()=>PLACES.radio,BST=()=>PLACES.bar_sd;
 const saraceno=(x,z)=>spawnPed('gang',x,z,{keep:true,look:SARA,wep:'pist',hostile:false,guardX:x,guardZ:z});
 const aPiedi=()=>!PL.car;
@@ -5467,7 +5471,7 @@ STEPS.n8={setup(){sgombraPed();M.sar=saraceno(...MOLO);setMusic('ferro78');setOb
    if(!(S.ammo.mitra>30)){giveWeapon('mitra',84);toast('Ricevuto: MITRA · 84 colpi')}M.sar.keep=false;delete M.sar;go('n9')})()}};
 
 /* ---------------------------------------------------------------- N9 · La cassa di San Donato e i ponti chiusi */
-const PONTI=[[81.5,144.5],[68.5,144.5]];
+const PONTI=[[82,144.4],[68,144.4]];
 /* la borsa presa è un punto di ripresa: se cadi o ti arrestano dopo, si riparte con la borsa in mano. Ogni volta che va male, una volante in meno */
 const OVEST=[48,143];
 STEPS.n9={setup(){sgombraPed();sgombra(false);for(const v of[...VEH])if(v.bloc)killVeh(v);S.loot=0;M.nem=[];M.ami=[];M.bfs=0;const ko=cadute(),borsa=!!S.flags.n9borsa;M.f=borsa?1:0;HEATCAP.n9=ko>1?1.9:ko?2.4:3.4;
@@ -5477,7 +5481,7 @@ STEPS.n9={setup(){sgombraPed();sgombra(false);for(const v of[...VEH])if(v.bloc)k
    if(S.flags.koA2||ko){S.ammo.mitra=Math.max(S.ammo.mitra||0,56);S.own.mitra=true}
    if(!PL.car&&!VEH.some(v=>v.mine&&dist2P(v.x,v.z)<20))vicino('alfetta','#2b2f38',PL.x,PL.z);if(!borsa){setMusic('questura');big('LA CASSA');objAt('bar_sd','Bar Totocalcio, San Donato: prendi il borsone con la cassa')}},
  presa(){const ko=cadute();M.f=1;S.loot=20000000;S.heat=0;addHeat(ko>1?1:ko?2:3);spawnCD=6;M.div=ko?4:7;
-   M.blc=[];for(const[x,z]of PONTI)for(const[dx,id]of[[-.6,'pantera'],[.9,'gazzella']]){const v=newVeh('parked',id,null,x+dx,z+dx*.9,1.35);v.mission=v.bloc=true;M.blc.push(v)}},
+   M.blc=[];for(const[x,z]of PONTI)for(const[dx,id]of[[-.6,'pantera'],[.9,'gazzella']]){const v=newVeh('parked',id,null,x,z+dx,1.35);v.mission=v.bloc=true;M.blc.push(v)}},
  tick(dt){if(busy())return;const q=BST(),vivi=alive(M.nem).filter(p=>Math.hypot(p.x-q.x-.5,p.z-q.z-.5)<10&&(losClear(p.x,p.z,q.x+.5,q.z+.5)||dist2P(p.x,p.z)<8&&losClear(p.x,p.z,...ppos()))); /* contano solo quelli davvero davanti al bar */if((M.bfs-=dt)<=0){M.bfs=.5;const[px,pz]=ppos();if(nearPlace('bar_sd',40))bfsW(Math.floor(px),Math.floor(pz))}
   if(M.f===0){alleati(dt);if(!M.al&&nearPlace('bar_sd',9)){M.al=true;[[39.6,186.2],[39.7,187.6],[40.8,187.7],[38.6,186.9]].forEach(([x,z],i)=>{M.ami[i].guardX=x;M.ami[i].guardZ=z});for(const p of vivi)p.alert=true;toast('«Quello è del Ponte! Rocco, è del Ponte!»');fumetto(M.ami[0],'«Vai alla porta! Qui ci stiamo noi!»',null,'amico')}
    objAt('bar_sd',vivi.length>1?'Bar Totocalcio: caccia San Donato · '+vivi.length+' nemici':'Prendi il borsone davanti alla porta del bar');
@@ -5597,7 +5601,7 @@ Object.assign(HEATCAP,{v1:.9,v2:1.9,v3:.9,v3b:2.4,v4:1.9,v5:2.4,v6:.9,v6b:2.9,v7
 Object.assign(SCONTRI,{v3b:['Ti hanno tirato fuori dal furgone. I tavoli li hanno recuperati i nostri.',100.5,146.5],v5:['Ti sei svegliato dietro un\'edicola della Tiburtina. A Roma nessuno ha visto niente.',22.5,255.5],v6b:['Ti hanno rialzato in due e rimesso in piedi, davanti al Circolo.',100.5,146.5]});
 const a3=ph=>{S.flags.a3ph=ph};
 const N84=()=>S.flags.nome||'nessuno';// che cosa hai raccontato nel 1984: nando, nessuno, gettone
-const ELVIRA={shirt:'#3a1230',pants:'#15121a',hair:'#6b1d14',dress:true},MADRE={shirt:'#3b3f4a',pants:'#23252b',hair:'#8d8d90',dress:true},COLOMBO={shirt:'#8a93a3',pants:'#3a4150',hair:'#c9c4b8',sleeve:'#8a93a3'};
+const ELVIRA={shirt:'#3a1230',pants:'#15121a',hair:'#6b1d14',dress:true},MADRE={shirt:'#6b4a4e',pants:'#3a3038',hair:'#8b7866',skin:'#e0b796',dress:true,triste:true},COLOMBO={shirt:'#8a93a3',pants:'#3a4150',hair:'#c9c4b8',sleeve:'#8a93a3'};
 const direttore=()=>N84()==='nando'?'ELVIRA':'NANDO';
 /* in scena solo se serve: sposta il giocatore al punto di partenza quando è troppo lontano (ripresa, arresto, prova) */
 const vieni=(x,z,r)=>{if(dist2P(x,z)<=r)return;if(PL.car)exitCarForce();placeOnFoot(...freeSpotNear(x,z))};
@@ -6337,8 +6341,8 @@ function scCanale(C){const a=cAuto(C,'giulia',GIULIA,113,150.7,Math.PI),u=[cUomo
   for(let i=0;i<2;i++)u[i].g.position.z=(i?149.2:149.3)+Math.min(k,.55)*1.6;if(c>=1&&!tuffo){tuffo=true;sfx.splash();for(let i=0;i<40;i++)sp3(113+(Math.random()-.5)*1.1,L+.05,z+(Math.random()-.5)*1.4,(Math.random()-.5)*1.6,1.6+Math.random()*1.6,(Math.random()-.5)*1.6,.85,.92,1,.16,.8,1)}
   if(g>0&&g<.95&&Math.random()<.7)sp3(113+(Math.random()-.5)*1.3,L+.05,z+(Math.random()-.5)*1.3,0,.9,0,.8,.9,1,.16,.7,1)}}
 /* lungomare: la Pantera dietro la Giulia della rapina */
-function scPantera(C){const a=cAuto(C,'giulia',GIULIA,118.5,158,0),b=cAuto(C,'pantera','#1d4ed8',118.45,163.4,0);for(const v of[...VEH])if(v.kind==='traffic')killVeh(v);for(const c of[a,b])if(c.userData.beam)c.userData.beam.visible=true;
- return(t,dt)=>{const V=17.5;a.position.z=158-V*t;b.position.z=163.2-V*1.03*t;a.position.x=118.45+Math.sin(t*2.1)*.28;b.position.x=118.45+Math.sin(t*2.1-.55)*.3;a.rotation.y=-Math.cos(t*2.1)*.035;b.rotation.y=-Math.cos(t*2.1-.55)*.035;
+function scPantera(C){const a=cAuto(C,'giulia',GIULIA,118.5,146,0),b=cAuto(C,'pantera','#1d4ed8',118.45,150.4,0);for(const v of[...VEH])if(v.kind==='traffic')killVeh(v);for(const c of[a,b])if(c.userData.beam)c.userData.beam.visible=true;
+ return(t,dt)=>{const V=12.5;a.position.z=146-V*t;b.position.z=150.2-V*1.03*t;a.position.x=118.45+Math.sin(t*2.1)*.28;b.position.x=118.45+Math.sin(t*2.1-.55)*.3;a.rotation.y=-Math.cos(t*2.1)*.035;b.rotation.y=-Math.cos(t*2.1-.55)*.035;
   for(const c of[a,b])updateCarWheels(c,V,0,dt);for(const z of b.userData.sir)z.mt.emissiveIntensity=Math.sin(t*15+z.ph*Math.PI)>0?3.2:.1;sirenUpdate(clamp(1-Math.abs(b.position.z-131)/40,.05,.8),dt);return[a.position.x,.45,a.position.z]}}
 /* lo scambio nella corte: una borsa per terra, uno di guardia */
 function scScambio(C){cAuto(C,'fiat131','#2f4858',21.3,166.3,-1.2);cUomo(C,{shirt:'#3a3f4a',pants:'#1d1f24',hair:'#1a1a1a'},19.55,165.5,20.6,165.1);cUomo(C,{shirt:'#6b2d2d',pants:'#22252b',hair:'#3b2a1a'},20.65,165.05,19.5,165.5);cUomo(C,{shirt:'#23262e',pants:'#15171c',hair:'#1a1a1a'},18.2,164.1,17.5,158,true);
@@ -6394,7 +6398,7 @@ const verdi={shirt:'#27b34f',pants:'#1f2937',sleeve:'#27b34f'};
 function scVedette(C){const v=cAuto(C,'pantera','#1d4ed8',36,158.5,Math.PI/2);cUomo(C,{shirt:'#dfe9f7',pants:'#2b3a55'},20.4,160.6,30,158.5);cUomo(C,{shirt:'#8a5a3a',pants:'#22252b'},22.4,161.6,30,159);if(v.userData.beam)v.userData.beam.visible=true;
  return(t,dt)=>{const V=t<2.6?5.2:5.2*Math.max(.35,1-(t-2.6)*.5);v.userData.px=(v.userData.px==null?36:v.userData.px)-V*dt;v.position.x=v.userData.px;updateCarWheels(v,V,0,dt)}}
 function scFila(C){[['#5b6472',0],['#7b5a44',1],['#6b7fa8',2],['#8a8f98',3],['#54476b',4]].forEach(([c,i])=>cUomo(C,{shirt:c,pants:'#2b2f38'},24.35,163.4+i*.82,24.35,170));cUomo(C,{shirt:'#dfe9f7',pants:'#2b3a55'},24.5,167.9,24.3,160);return()=>{}}
-function scSoldi(C){const a=cUomo(C,{shirt:'#dfe9f7',pants:'#2b3a55'},19.35,161.4,20.6,161.6),b=cUomo(C,{shirt:'#7c1d1d',pants:'#111',hair:'#1a1a1a'},20.75,161.65,19.3,161.4),m=new THREE.Mesh(new THREE.BoxGeometry(.44,.26,.2),new THREE.MeshStandardMaterial({color:col('#4a2f1c'),roughness:.8}));m.castShadow=true;scene.add(m);C.push(m);
+function scSoldi(C){const a=cUomo(C,{shirt:'#dfe9f7',pants:'#2b3a55'},19.35,161.4,20.6,161.6),b=cUomo(C,{shirt:'#7c1d1d',pants:'#111',hair:'#1a1a1a',baffi:true},20.75,161.65,19.3,161.4),m=new THREE.Mesh(new THREE.BoxGeometry(.44,.26,.2),new THREE.MeshStandardMaterial({color:col('#4a2f1c'),roughness:.8}));m.castShadow=true;scene.add(m);C.push(m);
  for(let i=0;i<3;i++){const s=new THREE.Mesh(new THREE.BoxGeometry(.13,.05,.08),new THREE.MeshStandardMaterial({color:col('#4f8f5a'),roughness:.9}));s.position.set(20.02+i*.15,.14,161.95+(i%2)*.1);s.rotation.y=i;scene.add(s);C.push(s)}
  return t=>{const k=clamp((t-1.2)/1.6,0,1),e=k*k*(3-2*k);m.position.set(19.75+e*.65,.34+Math.sin(e*Math.PI)*.1,161.5+e*.08)}}
 function scEntrano(C){const v=cAuto(C,'fiat131','#1f7a4d',21.5,157.6,Math.PI);if(v.userData.beam)v.userData.beam.visible=true;const u=[-1.1,-.35,.45,1.2].map((x,i)=>{const q=cUomo(C,verdi,21.4+x*.6,159.3-i%2*.5,21.4+x,168,true);q.x0=21.4+x*.6;q.x1=21.4+x*1.5;q.z0=159.3-i%2*.5;return q});
@@ -6407,7 +6411,7 @@ const FILM_CORTILE=[
  {da:[21.5,.75,168.6],a:[21.5,.7,167.8],guarda:[21.5,.75,160],verso:[21.5,.8,161],dur:5.6,ora:1385,cast:scEntrano,voce:'Ieri sera alle undici, mentre cambiava la guardia, è entrato San Donato. Se restano lì, a Rancitelli il Ponte è finito.'}];
 /* il piano della cassa: chi c'è, quali ponti sono chiusi, da dove si torna */
 function scBar(C){[[40.6,186.2],[42.4,186.6],[44.3,186.3]].forEach(([x,z],i)=>cUomo(C,verdi,x,z,42.5+i,190));const m=new THREE.Mesh(new THREE.BoxGeometry(.5,.26,.24),new THREE.MeshStandardMaterial({color:col('#1f5fa8'),roughness:.8}));m.position.set(42.5,.14,185.75);m.castShadow=true;scene.add(m);C.push(m);return()=>{}}
-function scPonti(C){const L=[cAuto(C,'pantera','#1d4ed8',81,144.4,1.35),cAuto(C,'gazzella','#101e36',82.4,144.9,1.35)];cUomo(C,{shirt:'#2b3f73',pants:'#1c2541',cap:'#1c2541'},81.4,143.2,81.4,140,true);cUomo(C,{shirt:'#151b28',pants:'#151b28',cap:'#151b28'},82.8,143.5,82,140,true);return t=>{for(const g of L)for(const z of g.userData.sir)z.mt.emissiveIntensity=Math.sin(t*13+z.ph*Math.PI)>0?3.2:.1}}
+function scPonti(C){const L=[cAuto(C,'pantera','#1d4ed8',82,145.4,1.35),cAuto(C,'gazzella','#101e36',82,143.8,1.35)];cUomo(C,{shirt:'#2b3f73',pants:'#1c2541',cap:'#1c2541'},81.4,143.2,81.4,140,true);cUomo(C,{shirt:'#151b28',pants:'#151b28',cap:'#151b28'},82.8,143.5,82,140,true);return t=>{for(const g of L)for(const z of g.userData.sir)z.mt.emissiveIntensity=Math.sin(t*13+z.ph*Math.PI)>0?3.2:.1}}
 function scOvest(C){const a=cAuto(C,'alfetta','#2b2f38',47.6,149,0);if(a.userData.beam)a.userData.beam.visible=true;return(t,dt)=>{const V=4.2;a.position.z=149-V*t;updateCarWheels(a,V,0,dt)}}
 function scEsca(C){const a=cAuto(C,'fiat131','#8a1c1c',37.4,190,Math.PI),b=[cAuto(C,'pantera','#1d4ed8',37.4,184.6,Math.PI),cAuto(C,'gazzella','#101e36',37.2,181.6,Math.PI)];for(const g of[a,...b])if(g.userData.beam)g.userData.beam.visible=true;return(t,dt)=>{const V=6.4;[a,...b].forEach((g,i)=>{g.position.z=[184,178.6,175.6][i]+V*t;updateCarWheels(g,V,0,dt)});for(const g of b)for(const z of g.userData.sir)z.mt.emissiveIntensity=Math.sin(t*15+z.ph*Math.PI)>0?3.2:.1;return[37.3,.45,(a.position.z+b[0].position.z)/2]}}
 const FILM_CASSA=[
@@ -6424,7 +6428,14 @@ async function filmato(shots,musica){if(location.hash==='#senzafilm'||INTRO)retu
    Tre soltanto, dove serve capire perché: il corridoio, il velluto, Roma. Gli interni sono piccoli set costruiti a mezz'aria sopra il bosco, solo per la durata dell'inquadratura. */
 const SET3={x:36,y:30,z:242};
 function pezzi(C){const mm={};return(w,h,d,x,y,z,c,o)=>{const k=c+(o||'');const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mm[k]||(mm[k]=o==='luce'?new THREE.MeshBasicMaterial({color:col(c).multiplyScalar(1.5)}):new THREE.MeshStandardMaterial({color:col(c),roughness:o==='lucido'?.35:.85,metalness:o==='ferro'?.6:0})));m.position.set(SET3.x+x,SET3.y+y,SET3.z+z);m.receiveShadow=true;m.castShadow=o!=='luce'&&o!=='soffitto';scene.add(m);C.push(m);return m}}
-const attore=(C,look,x,z,vx,vz,o)=>{o=o||{};const q=cUomo(C,look,SET3.x+x,SET3.z+z,SET3.x+vx,SET3.z+vz);q.g.position.y=SET3.y+(o.y||0);if(o.siede){q.sit=true;q.anim(.01,0)}if(o.letto){q.g.rotation.set(-Math.PI/2,0,o.letto,'YXZ')}return q};
+/* seduti davvero: cosce sul sedile, ginocchia piegate, piedi a terra. Le gambe dritte del modello si nascondono */
+function siedi(q,look,o){q.sit=true;const m=q.st.m,A=o.alto||.385,mt=(c,r)=>new THREE.MeshStandardMaterial({color:col(c),roughness:r||.8}),P=mt(look.pants||'#23252b'),K=o.gonna?mt('#c9a184',.7):P,S=mt('#17130f',.5),ad=(g,k,x,y,z,rx)=>{const e=new THREE.Mesh(g,k);e.position.set(x,y,z);e.rotation.x=rx||0;e.castShadow=e.receiveShadow=true;m.add(e);return e},hy=.345;
+ for(const l of q.st.legs)l.visible=false;q.g.position.y=SET3.y+A+.055-hy*1.05+.06;const giu=(q.g.position.y-SET3.y-.06)/1.05,sh=hy+giu;// distanza vera dell'anca dal pavimento
+ for(const s of[-1,1]){ad(new THREE.CylinderGeometry(.052,.058,.25,10),P,s*.075,hy,-.12,Math.PI/2);ad(new THREE.SphereGeometry(.053,10,8),P,s*.075,hy,-.245);ad(new THREE.CylinderGeometry(.045,.036,sh-.05,10),K,s*.075,hy-(sh-.05)/2,-.25);ad(new THREE.BoxGeometry(.082,.05,.16),S,s*.075,hy-sh+.026,-.285)}
+ if(o.gonna){const g=new THREE.CylinderGeometry(.155,.185,.3,14);g.scale(1,1,.62);ad(g,P,0,hy,-.13,Math.PI/2)}
+ if(o.borsa){ad(new THREE.BoxGeometry(.25,.17,.1),mt('#3a221a',.45),0,hy+.145,-.2);const t=ad(new THREE.TorusGeometry(.07,.01,6,16,Math.PI),mt('#3a221a',.45),0,hy+.23,-.2);t.castShadow=false}
+ for(const[i,s]of[[0,-1],[1,1]]){q.st.arms[i].rotation.x=o.borsa?.92:1.12;q.st.arms[i].rotation.z=-s*(o.borsa?.3:.12)}}
+const attore=(C,look,x,z,vx,vz,o)=>{o=o||{};const q=cUomo(C,look,SET3.x+x,SET3.z+z,SET3.x+vx,SET3.z+vz);q.g.position.y=SET3.y+(o.y||0);if(o.siede)siedi(q,look,o);if(o.letto){q.g.rotation.set(-Math.PI/2,0,o.letto,'YXZ')}return q};
 /* terzo piano del Santo Spirito: corridoio, panca, telefono a muro, una stanza con la porta aperta */
 function setCorridoio(C,dove){const b=pezzi(C),L=16;b(6.6,.04,L,1.9,1.76,0,'#e4e1d2','soffitto');b(2.6,.1,L,0,-.05,0,'#9aa59a','lucido');for(let z=-7.5;z<8;z+=1)b(2.6,.004,.02,0,.004,z,'#7f8a80');for(const s of[-1,1]){if(s<0){b(.12,.62,L,-1.36,.31,0,'#6f9482');b(.12,1.05,L,-1.36,1.145,0,'#ddd8c6')}else{for(const[z,l]of[[-4.7,6.6],[4.7,6.6]]){b(.12,.62,l,1.36,.31,z,'#6f9482');b(.12,1.05,l,1.36,1.145,z,'#ddd8c6')}b(.12,.35,2.8,1.36,1.5,0,'#ddd8c6')}b(.05,.05,L,s*1.29,.64,0,'#4e6b5c')}
  b(2.8,1.7,.1,0,.85,-8,'#cfcab8');b(1.1,1.2,.04,0,.9,-7.93,'#cfe6ef','luce');for(let z=-6;z<8;z+=3.2)b(.5,.05,1.4,0,1.72,z,'#f3f7e8','luce');
@@ -6432,14 +6443,14 @@ function setCorridoio(C,dove){const b=pezzi(C),L=16;b(6.6,.04,L,1.9,1.76,0,'#e4e
  // panca, telefono a muro
  b(.34,.05,1.9,-1.08,.36,.5,'#7a5a38');for(const z of[-.3,1.3])b(.3,.34,.06,-1.08,.17,z,'#4a4f54');b(.12,.34,.26,-1.26,.98,-1.4,'#c8372d','lucido');b(.05,.22,.06,-1.17,.98,-1.4,'#1c1c1c');b(.3,.03,.4,-1.18,.74,-1.4,'#8c9196','ferro');
  // la stanza
- b(3.4,.1,3.4,3.1,-.05,0,'#a8b0a6','lucido');b(.1,1.7,3.4,4.8,.85,0,'#ddd8c6');for(const s of[-1,1])b(3.4,1.7,.1,3.1,.85,s*1.7,'#d6d2c0');b(.04,.8,1.1,4.73,1.05,0,'#cfe6ef','luce');b(1.75,.3,.86,3.4,.3,0,'#eef0ea');b(1.75,.08,.9,3.4,.12,0,'#9aa0a5','ferro');b(.34,.09,.6,4.1,.49,0,'#ffffff');b(1.1,.12,.84,3.1,.5,0,'#8fb0a8');b(.3,.5,.34,4.4,.25,-.9,'#c9c4b6');b(.02,1.3,.02,4.35,.65,.7,'#b9bec4','ferro');b(.14,.22,.06,4.35,1.3,.7,'#dfeef2','lucido');
- const mad=attore(C,{shirt:'#4a3f4a',pants:'#23252b',hair:'#8a8078',sleeve:'#4a3f4a'},-1.02,.5,1,.5,{siede:true,y:.12});const t=attore(C,{shirt:'#cfd8dc',pants:'#cfd8dc',hair:'#2a1a10',skin:'#dcc0a6'},3.75,0,3.75,2,{letto:Math.PI/2,y:.5});t.g.rotation.set(0,0,0);t.g.rotation.order='YXZ';t.g.rotation.y=-Math.PI/2;t.g.rotation.x=Math.PI/2;t.g.position.set(SET3.x+3.0,SET3.y+.54,SET3.z);
+ b(3.4,.1,3.4,3.1,-.05,0,'#a8b0a6','lucido');b(.1,1.7,3.4,4.8,.85,0,'#ddd8c6');for(const s of[-1,1])b(3.4,1.7,.1,3.1,.85,s*1.7,'#d6d2c0');b(.04,.8,1.1,4.73,1.05,0,'#cfe6ef','luce');b(1.75,.3,.86,3.4,.3,0,'#eef0ea');b(1.75,.08,.9,3.4,.12,0,'#9aa0a5','ferro');b(.34,.09,.6,4.1,.49,0,'#ffffff');b(1.16,.2,.8,3.18,.55,0,'#8fb0a8');b(.3,.5,.34,4.4,.25,-.9,'#c9c4b6');b(.02,1.3,.02,4.35,.65,.7,'#b9bec4','ferro');b(.14,.22,.06,4.35,1.3,.7,'#dfeef2','lucido');
+ const mad=attore(C,{shirt:'#6b4a4e',pants:'#3a3038',hair:'#8b7866',skin:'#e0b796',crocchia:true,triste:true},-1.06,.5,1,.5,{siede:true,gonna:true,borsa:true});const t=attore(C,{shirt:'#cfd8dc',pants:'#cfd8dc',hair:'#2a1a10',skin:'#dcc0a6'},3.75,0,3.75,2,{letto:Math.PI/2,y:.5});t.g.rotation.set(0,0,0);t.g.rotation.order='YXZ';t.g.rotation.y=Math.PI/2;t.g.rotation.x=Math.PI/2;t.g.position.set(SET3.x+3.22,SET3.y+.6,SET3.z);for(const l of t.st.legs)l.visible=false;
  if(dove==='dottore'){attore(C,{shirt:'#f2f3ee',pants:'#e6e8e2',hair:'#7a7a78',sleeve:'#f2f3ee'},.35,-1.1,1.5,0);attore(C,{shirt:'#f2f3ee',pants:'#7fa3b0',hair:'#3a2418',sleeve:'#f2f3ee'},.95,-1.6,.3,-1)}
  if(dove==='tu'){const p=attore(C,{shirt:'#c98a2e',pants:'#26344f',hair:'#141414',skin:'#d9a57c'},.25,1.6,-1,.5)}return mad}
 const FILM_CORRIDOIO=[
  {da:[36,31.05,249],a:[36.1,31,246.2],guarda:[35.9,30.7,238],verso:[35.8,30.6,238],dur:5.4,ora:1010,cast:C=>{setCorridoio(C);return()=>{}},voce:'Vengo tutti i giorni alle cinque. Mi siedo qui fuori, perché dentro non mi vuole.'},
  {da:[36.7,31,241.6],a:[36.2,31,241.2],guarda:[34.8,30.95,240.5],verso:[34.75,30.95,240.55],dur:4.8,ora:1012,cast:C=>{setCorridoio(C);return()=>{}},voce:'Il telefono di casa l\'ho guardato per due anni. Come se potevo farlo suonare io.'},
- {da:[36.3,31.15,243.4],a:[36.6,31.1,242.9],guarda:[39,30.55,241.9],verso:[39.2,30.5,241.9],dur:5.4,ora:1015,cast:C=>{setCorridoio(C,'dottore');return()=>{}},voce:'Il dottore parla piano. Quando un dottore parla piano, non è mai per non svegliare.'},
+ {da:[37.1,31.3,243],a:[37.9,31.28,243.1],guarda:[39.9,30.65,241.9],verso:[40,30.6,241.95],dur:5.4,ora:1015,cast:C=>{setCorridoio(C,'dottore');return()=>{}},voce:'Il dottore parla piano. Quando un dottore parla piano, non è mai per non svegliare.'},
  {da:[22.8,.85,161.4],a:[22.6,.9,162],guarda:[24.3,.55,166],verso:[24.3,.6,166.4],dur:5.2,ora:1180,cast:scFila,voce:'Deve cinque milioni a quelli di Via Tavo. Se esce di qua, lo aspettano sotto casa.'},
  {da:[36.7,30.95,241.2],a:[36.3,30.9,241.7],guarda:[35,30.62,242.6],verso:[34.95,30.62,242.6],dur:5.2,ora:1020,cast:C=>{setCorridoio(C,'tu');return()=>{}},voce:'Voi lo conoscete. Ditemi voi che devo fare.'}];
 for(const s of FILM_CORRIDOIO){s.chi='LA MADRE DI GETTONE';s.fermo=s.vuota=true}
@@ -6448,17 +6459,17 @@ function setBisca(C){const b=pezzi(C);b(9.2,.04,7.2,0,1.93,0,'#1a0a10','soffitto
  const tav=(x,z)=>{b(1.7,.07,1.1,x,.5,z,'#5a3418','lucido');b(1.56,.03,.96,x,.545,z,'#1f7a4a');for(const a of[-.7,.7])for(const c of[-.42,.42])b(.08,.48,.08,x+a,.24,z+c,'#3b2210');b(.02,.75,.02,x,1.72,z,'#222');b(.72,.1,.36,x,1.34,z,'#2f6b45');b(.62,.03,.28,x,1.285,z,'#ffe2a0','luce');for(let i=0;i<4;i++)b(.1,.012,.07,x-.4+i*.24,.568,z+(i%2?.18:-.2),'#f3efe2');for(let i=0;i<5;i++)b(.06,.03+i*.012,.06,x+.45-(i%2)*.1,.58,z-.2+i*.1,['#c8372d','#2e6ca8','#e0b04a'][i%3])};
  tav(-2.2,-.6);tav(1.2,.4);tav(-.4,2.4);return{b,tav}}
 const giacca=['#23262e','#4a2f3a','#6b5a3a','#2f4858','#7a7a78','#3f5d4d'];
-function gioca(C,x,z,n,i0){for(let i=0;i<n;i++){const a=i/n*6.2832+.4,c=giacca[(i+(i0||0))%6];attore(C,{shirt:c,sleeve:c,pants:'#1a1c22',hair:['#1a1a1a','#5a4632','#bdbdbd'][i%3]},x+Math.cos(a)*1.25,z+Math.sin(a)*.95,x,z,{siede:true,y:.1})}}
-function scCassa(C){const S1=setBisca(C),b=S1.b;gioca(C,1.2,.4,4,1);b(1.8,.75,.5,3.3,.38,-2.6,'#4a2a16','lucido');b(1.85,.05,.55,3.3,.78,-2.6,'#d9b24a','ferro');attore(C,ELVIRA,3.3,-3.1,3.3,0);const u=attore(C,{shirt:'#dfe9f7',pants:'#2b3a55'},2.3,-1.7,3.2,-2.6),m=b(.36,.42,.2,2.65,.98,-2.45,'#c9b27a');for(let i=0;i<4;i++)b(.16,.07,.09,3+i*.2,.84,-2.5,'#4f8f5a');return t=>{const k=clamp((t-.6)/1.2,0,1);m.position.y=SET3.y+1.25-k*.24}}
+function gioca(C,x,z,n,i0){for(let i=0;i<n;i++){const a=i/n*6.2832+.4,c=giacca[(i+(i0||0))%6];attore(C,{shirt:c,sleeve:c,pants:'#1a1c22',hair:['#1a1a1a','#5a4632','#bdbdbd'][i%3]},x+Math.cos(a)*1.25,z+Math.sin(a)*.95,x,z,{siede:true,alto:.33});const S=C.b3||(C.b3=pezzi(C));S(.34,.05,.34,x+Math.cos(a)*1.25,.3,z+Math.sin(a)*.95,'#3b2210');S(.06,.28,.06,x+Math.cos(a)*1.25,.14,z+Math.sin(a)*.95,'#2a1712')}}
+function scCassa(C){const S1=setBisca(C),b=S1.b;gioca(C,1.2,.4,4,1);b(1.8,.75,.5,3.3,.38,-2.6,'#4a2a16','lucido');b(1.85,.05,.55,3.3,.78,-2.6,'#d9b24a','ferro');attore(C,ELVIRA,3.3,-3.1,3.3,0);const u=attore(C,{shirt:'#dfe9f7',pants:'#2b3a55',hair:'#1a1a1a'},2.3,-1.7,3.2,-2.6),m=b(.36,.42,.2,2.65,.98,-2.45,'#c9b27a');for(let i=0;i<4;i++)b(.16,.07,.09,3+i*.2,.84,-2.5,'#4f8f5a');return t=>{const k=clamp((t-.6)/1.2,0,1);m.position.y=SET3.y+1.25-k*.24}}
 function scPerde(C){const S1=setBisca(C),b=S1.b;gioca(C,1.2,.4,4);gioca(C,-2.2,-.6,3,2);const L=[0,1,2,3,4,5].map(i=>b(.09,.05,.09,1.2-.5+(i%3)*.12,.58+(i>2?.05:0),.75,['#c8372d','#e0b04a'][i%2]));return t=>{const k=clamp((t-1.4)/1.3,0,1),e=k*k*(3-2*k);for(const[i,q]of L.entries()){q.position.x=SET3.x+.7+(i%3)*.12+e*.75;q.position.z=SET3.z+.75-e*.7}}}
 function scVuota(C){const b=setBisca(C).b;b(.5,.05,.36,1.2,.6,.4,'#efe6cc');return()=>{}}
-function scFinanza(C){const v=cAuto(C,'fiat131','#6b7358',96,147.6,-Math.PI/2);if(v.userData.beam)v.userData.beam.visible=true;cUomo(C,{shirt:'#7c1d1d',pants:'#111',hair:'#1a1a1a'},101.6,146.5,96,148);return(t,dt)=>{const V=2.6;v.position.x=90+V*t;updateCarWheels(v,V,0,dt)}}
+function scFinanza(C){const v=cAuto(C,'fiat131','#6b7358',103.5,136,Math.PI);if(v.userData.beam)v.userData.beam.visible=true;cUomo(C,{shirt:'#7c1d1d',pants:'#111',hair:'#1a1a1a',baffi:true},100.9,146.5,103.5,143);return(t,dt)=>{const V=2.1;v.position.z=135.6+V*t;updateCarWheels(v,V,0,dt)}}
 const FILM_VELLUTO=[
  {da:[104.6,1.2,151.4],a:[103.2,1.05,150.4],guarda:[100.2,.95,146],verso:[100,1,146],dur:5.2,ora:1390,voce:'Di fuori è un circolo ricreativo. Carte, biliardo, gassosa. La licenza sta in cornice, all\'ingresso.'},
  {da:[36.4,31.25,241.4],a:[37,31.15,240.9],guarda:[39.2,30.8,239.4],verso:[39.2,30.85,239.4],dur:5.4,ora:1100,cast:scCassa,voce:'Di notte, dalla porta dietro, arrivano i soldi di Via Tavo. Dentro le buste della spesa.'},
  {da:[38.6,31.3,244.6],a:[38.2,31.1,244],guarda:[37.1,30.5,242.3],verso:[37.2,30.5,242.4],dur:5.6,ora:1100,cast:scPerde,voce:'Uno dei nostri si siede e perde apposta, un altro vince. La mattina dopo quei soldi sono una vincita.'},
  {da:[37.2,31.35,243.5],a:[37.2,31,243.1],guarda:[37.2,30.5,242.3],verso:[37.2,30.5,242.35],dur:4.4,ora:1100,cast:scVuota,voce:'Soldi di velluto, li chiamo io. Dopo che passano di qua non fanno più rumore.'},
- {da:[98.6,.8,149.4],a:[98.8,.8,149.4],guarda:[94,.5,147.6],verso:[98,.5,147.4],dur:5,ora:1395,cast:scFinanza,vuota:true,voce:'Ma domattina, all\'alba, entra la Finanza. E per quell\'ora quei tavoli non devono esserci.'}];
+ {da:[101.9,1.05,149],a:[101.7,.95,148.6],guarda:[103.2,.5,140],verso:[103.3,.45,143],dur:5,ora:1395,cast:scFinanza,vuota:true,voce:'Ma domattina, all\'alba, entra la Finanza. E per quell\'ora quei tavoli non devono esserci.'}];
 for(const s of FILM_VELLUTO){s.chi='IL SARACENO';s.fermo=true}
 const FILM_ROMA=[
  {da:[6,3.6,268.6],a:[10,2.9,266.8],guarda:[30,2.7,262],verso:[33,2.6,262.2],dur:3.4,ora:1205,vuota:true,title:'ROMA',sub:'Via Tiburtina, la sera di Italia–Francia'},

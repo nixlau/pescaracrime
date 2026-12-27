@@ -20,6 +20,10 @@ PATCH = {
   ("if(G[z][x]==='G'&&rnd()<0.6)TREES.add(z*W+x);", "if(G[z][x]==='G'&&rnd()<0.6){let riva=false;for(let b=-2;b<=2&&!riva;b++)for(let a=-2;a<=2;a++)if(T(x+a,z+b)==='V'){riva=true;break}if(!riva)TREES.add(z*W+x)}"),
  ],
  'atto3/hd_20_models.js': [
+  # facce: occhi, sopracciglia e bocca fusi nel corpo (nessun disegno in più). Prima i primi piani dei filmati erano senza volto
+  ("    brim: (() => {", "    occhio: (() => { const g = noUV(new T.SphereGeometry(0.021, 8, 6)); g.scale(1, 0.82, 0.55); return g; })(),\n    pupilla: noUV(new T.SphereGeometry(0.0105, 6, 5)), ciglio: noUV(new T.BoxGeometry(0.046, 0.009, 0.012)), bocca: noUV(new T.BoxGeometry(0.05, 0.009, 0.012)), baffo: noUV(new T.BoxGeometry(0.074, 0.018, 0.02)), orecchio: noUV(new T.SphereGeometry(0.024, 7, 5)), crocchia: noUV(new T.SphereGeometry(0.062, 10, 8)),\n    brim: (() => {"),
+  ("o.hat || '', o.kind === 'vigile'].join('|');", "o.hat || '', o.kind === 'vigile', !!o.baffi, !!o.crocchia, !!o.triste].join('|');"),
+  ("[PG.nose, H.mtx(0, hy, hz), C(skin)]);\n", "[PG.nose, H.mtx(0, hy, hz), C(skin)]);\n    for (const s of [-1, 1]) body.push([PG.occhio, H.mtx(s * 0.044, hy + 0.012, hz - 0.112, 0, -s * 0.36, 0), C('#f4efe6')], [PG.pupilla, H.mtx(s * 0.043, hy + 0.01, hz - 0.122), C('#1d1613')], [PG.ciglio, H.mtx(s * 0.046, hy + 0.046, hz - 0.113, 0, -s * 0.36, s * (o.triste ? -0.34 : 0.08)), C(fem ? '#4a3226' : hair)], [PG.orecchio, H.mtx(s * 0.122, hy - 0.004, hz + 0.004), C(skin)]);\n    body.push([PG.bocca, H.mtx(0, hy - 0.058, hz - 0.109, 0.28, 0, 0), C(fem ? '#a8433c' : '#84483a')]); if (o.baffi) body.push([PG.baffo, H.mtx(0, hy - 0.038, hz - 0.121), C(hair)]); if (o.crocchia) body.push([PG.crocchia, H.mtx(0, hy + 0.045, hz + 0.122), C(hair)]);\n"),
   ("  const SC = 1.05;\n",
    "  const SC = 1.05;\n  const gunGeo = noUV(new T.BoxGeometry(0.045, 0.19, 0.06)), gunMat = new T.MeshStandardMaterial({ color: H.col('#1c1c1c'), roughness: 0.35, metalness: 0.7 });\n"),
   ("    const st = { g, m, legs, arms, old: L.old,",

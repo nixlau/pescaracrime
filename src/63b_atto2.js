@@ -3,7 +3,7 @@
 Object.assign(A2BACK,{n5:'n5',n6:'n6',n7:'n7',n8:'n8',n9:'n9'});
 Object.assign(HEATCAP,{n5:.9,n6:1.9,n7:1.9,n8:1.9,n9:3.4});
 const MARCHI=[];// segni in più sulla minimappa
-const SARA={shirt:'#7c1d1d',pants:'#111',hair:'#1a1a1a'},PONTE={shirt:'#dfe9f7',pants:'#2b3a55',sleeve:'#dfe9f7'},SDON={shirt:'#27b34f',pants:'#1f2937',sleeve:'#27b34f'},NANDO={shirt:'#c9c4b4',pants:'#4a4438',hair:'#6b6256',sleeve:'#c9c4b4'};
+const SARA={shirt:'#7c1d1d',pants:'#111',hair:'#1a1a1a',baffi:true},PONTE={shirt:'#dfe9f7',pants:'#2b3a55',sleeve:'#dfe9f7'},SDON={shirt:'#27b34f',pants:'#1f2937',sleeve:'#27b34f'},NANDO={shirt:'#c9c4b4',pants:'#4a4438',hair:'#6b6256',sleeve:'#c9c4b4'};
 const RADIO=()=>PLACES.radio,BST=()=>PLACES.bar_sd;
 const saraceno=(x,z)=>spawnPed('gang',x,z,{keep:true,look:SARA,wep:'pist',hostile:false,guardX:x,guardZ:z});
 const aPiedi=()=>!PL.car;
@@ -170,7 +170,7 @@ STEPS.n8={setup(){sgombraPed();M.sar=saraceno(...MOLO);setMusic('ferro78');setOb
    if(!(S.ammo.mitra>30)){giveWeapon('mitra',84);toast('Ricevuto: MITRA · 84 colpi')}M.sar.keep=false;delete M.sar;go('n9')})()}};
 
 /* ---------------------------------------------------------------- N9 · La cassa di San Donato e i ponti chiusi */
-const PONTI=[[81.5,144.5],[68.5,144.5]];
+const PONTI=[[82,144.4],[68,144.4]];
 /* la borsa presa è un punto di ripresa: se cadi o ti arrestano dopo, si riparte con la borsa in mano. Ogni volta che va male, una volante in meno */
 const OVEST=[48,143];
 STEPS.n9={setup(){sgombraPed();sgombra(false);for(const v of[...VEH])if(v.bloc)killVeh(v);S.loot=0;M.nem=[];M.ami=[];M.bfs=0;const ko=cadute(),borsa=!!S.flags.n9borsa;M.f=borsa?1:0;HEATCAP.n9=ko>1?1.9:ko?2.4:3.4;
@@ -180,7 +180,7 @@ STEPS.n9={setup(){sgombraPed();sgombra(false);for(const v of[...VEH])if(v.bloc)k
    if(S.flags.koA2||ko){S.ammo.mitra=Math.max(S.ammo.mitra||0,56);S.own.mitra=true}
    if(!PL.car&&!VEH.some(v=>v.mine&&dist2P(v.x,v.z)<20))vicino('alfetta','#2b2f38',PL.x,PL.z);if(!borsa){setMusic('questura');big('LA CASSA');objAt('bar_sd','Bar Totocalcio, San Donato: prendi il borsone con la cassa')}},
  presa(){const ko=cadute();M.f=1;S.loot=20000000;S.heat=0;addHeat(ko>1?1:ko?2:3);spawnCD=6;M.div=ko?4:7;
-   M.blc=[];for(const[x,z]of PONTI)for(const[dx,id]of[[-.6,'pantera'],[.9,'gazzella']]){const v=newVeh('parked',id,null,x+dx,z+dx*.9,1.35);v.mission=v.bloc=true;M.blc.push(v)}},
+   M.blc=[];for(const[x,z]of PONTI)for(const[dx,id]of[[-.6,'pantera'],[.9,'gazzella']]){const v=newVeh('parked',id,null,x,z+dx,1.35);v.mission=v.bloc=true;M.blc.push(v)}},
  tick(dt){if(busy())return;const q=BST(),vivi=alive(M.nem).filter(p=>Math.hypot(p.x-q.x-.5,p.z-q.z-.5)<10&&(losClear(p.x,p.z,q.x+.5,q.z+.5)||dist2P(p.x,p.z)<8&&losClear(p.x,p.z,...ppos()))); /* contano solo quelli davvero davanti al bar */if((M.bfs-=dt)<=0){M.bfs=.5;const[px,pz]=ppos();if(nearPlace('bar_sd',40))bfsW(Math.floor(px),Math.floor(pz))}
   if(M.f===0){alleati(dt);if(!M.al&&nearPlace('bar_sd',9)){M.al=true;[[39.6,186.2],[39.7,187.6],[40.8,187.7],[38.6,186.9]].forEach(([x,z],i)=>{M.ami[i].guardX=x;M.ami[i].guardZ=z});for(const p of vivi)p.alert=true;toast('«Quello è del Ponte! Rocco, è del Ponte!»');fumetto(M.ami[0],'«Vai alla porta! Qui ci stiamo noi!»',null,'amico')}
    objAt('bar_sd',vivi.length>1?'Bar Totocalcio: caccia San Donato · '+vivi.length+' nemici':'Prendi il borsone davanti alla porta del bar');

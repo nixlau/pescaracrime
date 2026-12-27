@@ -14,7 +14,7 @@ async function rifai(testo,ph){if(M.failing)return;M.failing=true;S.ph='wait';bi
  S.hp=Math.max(S.hp,70);S.heat=0;placeOnFoot(...freeSpotNear(VT.x+.5,VT.z-.5));go(ph)}
 /* N1 · il Saraceno manda a cercare Gettone */
 STEPS.n1={setup(){const q=DOOR('bar_n');togli('sar');togli('get');M.talk=false;M.dopo=!!S.flags.n1;
-  if(!M.dopo){M.sar=spawnPed('gang',q.x-.9,q.z+.5,{keep:true,look:{shirt:'#7c1d1d',pants:'#111',hair:'#1a1a1a'},wep:'pist',hostile:false});M.sar.guardX=M.sar.x;M.sar.guardZ=M.sar.z;objAt('bar_n','Parla con il Saraceno, davanti al Bar Sport')}
+  if(!M.dopo){M.sar=spawnPed('gang',q.x-.9,q.z+.5,{keep:true,look:{shirt:'#7c1d1d',pants:'#111',hair:'#1a1a1a',baffi:true},wep:'pist',hostile:false});M.sar.guardX=M.sar.x;M.sar.guardZ=M.sar.z;objAt('bar_n','Parla con il Saraceno, davanti al Bar Sport')}
   if(!VEH.some(v=>v.mission))vicino('fiat131','#8a1c1c',PL.x,PL.z);M.get=gettone(VT.x+.5,VT.z+.4)},
  tick(){if(busy())return;if(!M.dopo){if(M.sar)setObj(OBJ.txt,M.sar.x,M.sar.z);if(M.talk||PL.car||!M.sar||!nearXZ(M.sar.x,M.sar.z,1.8))return;M.talk=true;(async()=>{
    await say(['Guarda chi c\'è. Due anni e ancora ti chiami '+S.nick+'.','Le macchine non rendono più. Adesso il Ponte lavora a Rancitelli, in Via Tavo. Sta tutto dentro un palazzo a ferro di cavallo.','C\'è un pacco da ritirare in fondo al cortile. In macchina non ci entri: hanno messo i paletti.','Chiedi di Tonino. Lo chiamano Gettone, fa il palo sotto l\'arco. Lui sa da dove si passa.'],'IL SARACENO');
@@ -31,7 +31,7 @@ STEPS.n2={setup(){togli('sar');if(!M.get)M.get=gettone(VT.x+.5,VT.z+.4);if(!M.ve
   if(!M.cesto){M.cesto=new THREE.Mesh(new THREE.CylinderGeometry(.24,.18,.24,10),new THREE.MeshStandardMaterial({color:0xa8743a,roughness:.9}));M.cesto.position.set(X-1.3,7,Z);scene.add(M.cesto);toast('Dal terzo piano scende un cesto, di quelli per il pane.')}
   M.pac+=dt;M.cesto.position.y=Math.max(.6,7-M.pac*2);setHint('Aspetta il cesto');if(M.pac>4){scene.remove(M.cesto);delete M.cesto;S.flags.pacco=true;sfx.jingle();toast('Un pacco da due chili, legato con lo spago. Pesa più del pane.');go('n3')}}};
 /* N3 · la consegna: non deve vederti nessuno */
-STEPS.n3={setup(){togli('get');if(!M.ves||!VEH.includes(M.ves)){M.ves=vicino('vespa','#e8e1c8',PL.x,PL.z)}M.eta=9;M.su=true;const q=DOOR('stadio');togli('sar');M.sar=spawnPed('gang',q.x+.5,q.z+.5,{keep:true,look:{shirt:'#7c1d1d',pants:'#111',hair:'#1a1a1a'},wep:'pist',hostile:false,guardX:q.x+.5,guardZ:q.z+.5});big('IL PACCO');objAt('stadio','Porta il pacco al Saraceno, dietro lo Stadio Adriatico')},
+STEPS.n3={setup(){togli('get');if(!M.ves||!VEH.includes(M.ves)){M.ves=vicino('vespa','#e8e1c8',PL.x,PL.z)}M.eta=9;M.su=true;const q=DOOR('stadio');togli('sar');M.sar=spawnPed('gang',q.x+.5,q.z+.5,{keep:true,look:{shirt:'#7c1d1d',pants:'#111',hair:'#1a1a1a',baffi:true},wep:'pist',hostile:false,guardX:q.x+.5,guardZ:q.z+.5});big('IL PACCO');objAt('stadio','Porta il pacco al Saraceno, dietro lo Stadio Adriatico')},
  tick(dt){const v=M.ves;if(!v||v.kind==='wreck'||!VEH.includes(v))return rifai('Il pacco è rimasto sull\'asfalto, aperto. Il Saraceno non l\'ha presa bene.','n2');
   if(PL.car!==v&&!nearPlace('stadio',6)){setObj('Torna sulla Vespa: Gettone aspetta col pacco',v.x,v.z);return}
   if(M.eta>0&&(M.eta-=dt)<=0){toast('«Oh. C\'è una Pantera che ci guarda. No, non ti girare. Ecco, ti sei girato.»');addHeat(Math.max(0,1-S.heat))}
