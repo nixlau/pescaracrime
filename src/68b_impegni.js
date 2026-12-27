@@ -5,18 +5,18 @@
 const IMP={
  m1:{t:'La Spider rossa',k:'falegnameria',o:'falegnameria di Vincenzo, la Spider rossa',d:'La luce è accesa e la Spider è sotto il telo.',go:()=>go('m1')},
  m2:{t:'L\'Alfetta di Walter',k:'astoria',o:'Bar Astoria, l\'Alfetta blu di Walter',d:'Walter è dentro, davanti al televisore. L\'Alfetta è qui fuori. Dopo questa si va dritti a casa di Dino Volante.',go:()=>{S.clock=Math.min(S.clock,21*60+44);go('m2')}},
- m3b:{t:'La spartizione',k:'bar_n',o:'Bar Sport, la tua parte dei trenta milioni',d:'Il Saraceno ha già messo due sedie nel retro.',go:()=>go('m3b')},
+ m3b:{t:'La spartizione',k:'bar_n',o:'Bar Sport, la tua parte dei trenta milioni',d:'Il Saraceno ha già messo due sedie nel retro.',sera:1,go:()=>go('m3b')},
  a2:{t:'Atto II · Il Ferro di Cavallo',k:'bar_n',o:'Bar Sport, il Saraceno ha un lavoro (Atto II, estate 1984)',d:'Roba di Rancitelli. Passano due anni, e non si torna indietro.',go:()=>atto2Inizio()},
- n1:{t:'Il pacco',k:'ferro_w',p:()=>[VT.x+.5,VT.z+.6],o:'Via Tavo, chiedi di Gettone sotto l\'arco del Ferro di Cavallo',d:'Sotto l\'arco c\'è un ragazzo con la giacca di uno più grande.',go:()=>go('n1')},
- n2:{t:'Il pacco',k:'ferro_w',p:()=>[VT.x+.5,VT.z+.6],o:'Via Tavo, Gettone aspetta con la Vespa',d:'«Allora? Entriamo?»',go:()=>go('n2')},
+ n1:{t:'Il pacco',k:'ferro_w',p:()=>[VT.x+.5,VT.z+.6],o:'Via Tavo, chiedi di Gettone sotto l\'arco del Ferro di Cavallo',d:'Sotto l\'arco c\'è un ragazzo con la giacca di uno più grande.',sera:1,go:()=>go('n1')},
+ n2:{t:'Il pacco',k:'ferro_w',p:()=>[VT.x+.5,VT.z+.6],o:'Via Tavo, Gettone aspetta con la Vespa',d:'«Allora? Entriamo?»',sera:1,go:()=>go('n2')},
  n4:{t:'La telefonata',k:'bar_n',g:21,o:'Bar Sport, squilla il telefono',d:'Il telefono dietro il bancone squilla e nessuno lo prende. Tutti guardano te.',go:()=>passaN4()},
  n5:{t:'Il cortile',k:'bar_n',g:30,o:'Bar Sport, ti cercano da Rancitelli',d:'San Donato si è preso il cortile del Ferro di Cavallo. Il Saraceno lo rivuole, e ti vuole davanti.',go:()=>atto2Parte2()},
  n6:{t:'La dedica',k:'radio',o:'Radio Libera, sui Colli: scopri chi manda le dediche',d:'Tra poco va in onda il programma delle dediche.',sera:1,go:()=>go('n6')},
  n8:{t:'Un nome',k:'trabocco',p:()=>[MOLO[0]-.9,MOLO[1]],o:'il molo nord, il Saraceno vuole un nome',d:'Al trabocco c\'è un tavolo apparecchiato per due.',sera:1,go:()=>go('n8')},
  n9:{t:'La cassa',k:'bar_sd',p:()=>[38.5,193.5],o:'San Donato, i quattro del Ponte aspettano vicino al Bar Totocalcio',d:'I nostri sono già all\'angolo. «Quando entri tu, entriamo noi.»',sera:1,go:()=>go('n9')},
  a3:{t:'Atto III · Soldi di Velluto',k:'bar_n',o:'Bar Sport, ha telefonato una donna (Atto III, maggio 1986)',d:'Il barista ti passa la cornetta: una donna, e il corridoio di un ospedale. Passano due anni, e non si torna indietro.',go:()=>atto3Inizio()},
- v1:{t:'Il corridoio',k:'ospedale',o:'Santo Spirito, una donna ti aspetta',d:'È seduta fuori dalla stanza, con la borsa sulle ginocchia.',go:()=>go('v1')},
- v2:{t:'I Colli',k:'ospedale',o:'Santo Spirito, Gettone ha la busta pronta',d:'«Pensavo che non tornavi.»',go:()=>go('v2')},
+ v1:{t:'Il corridoio',k:'ospedale',o:'Santo Spirito, una donna ti aspetta',d:'È seduta fuori dalla stanza, con la borsa sulle ginocchia.',giorno:1,go:()=>go('v1')},
+ v2:{t:'I Colli',k:'ospedale',o:'Santo Spirito, Gettone ha la busta pronta',d:'«Pensavo che non tornavi.»',giorno:1,go:()=>go('v2')},
  v3:{t:'Quattro tavoli',k:'bisca',g:7,o:'Circolo Lungofiume, il Saraceno ha fretta',d:'La moquette è rossa, la licenza è per il biliardo e il Saraceno guarda l\'orologio.',go:()=>passaV3()},
  v4:{t:'La valigia',k:'aeroporto',g:21,o:'aeroporto, da Milano arriva una valigia',d:'C\'è un solo volo, e il nastro dei bagagli è rotto.',go:()=>passaV4()},
  v5:{t:'Roma',k:'bisca',g:45,o:'Circolo Lungofiume, si parte per Roma',d:'L\'Alfetta ha il pieno. Stasera gioca l\'Italia, e a Roma c\'è una porta da aprire.',go:()=>passaV5()},
@@ -41,7 +41,10 @@ function impegnoTick(){if(S.ph!=='libero'||!S.next||!IMP[S.next]||busy()||RAP||G
  if(PL.car){if(d<4&&Math.abs(PL.car.vf)<2)setHint('Scendi per cominciare: '+A.t);return false}if(d>1.6||shopCD>0)return false;
  if(lvl()>0){setHint('Con le volanti dietro no: prima seminale');return true}if(S.borsa>0){setHint('Prima metti al sicuro la borsa: casa tua, o Targa & Vernice');return true}
  if(bussa('Lavoro: '+A.t)){shopCD=1;const id=S.next;(async()=>{const c=await choose(A.d,['Comincia','Non ancora'],A.t.toUpperCase());if(c){impMuto=id;return}
-  for(const p of RESTI.splice(0))if(PEDS.includes(p))removePed(p);if(A.sera&&(S.clock>24*60+30||S.clock<20*60)){nuovoGiorno(1);S.clock=22*60+30}S.next=null;A.go()})()}return true}
+  for(const p of RESTI.splice(0))if(PEDS.includes(p))removePed(p);await oraGiusta(A);S.next=null;A.go()})()}return true}
+/* i lavori hanno la loro ora: quasi tutti di sera, l'ospedale di pomeriggio. Se è presto si aspetta, se è tardi passa un giorno */
+async function oraGiusta(A){const[a,b,m]=A.sera?[1200,1470,1350]:A.giorno?[600,1200,1010]:[0,1e9,0];if(S.clock>=a&&S.clock<=b)return;const dopo=S.clock>b;S.ph='wait';
+ await loadCard(dopo?'IL GIORNO DOPO':'PIÙ TARDI',A.t.toUpperCase(),A.sera?dopo?'A quest\'ora non c\'è più nessuno. Torni la sera dopo.':'Con la luce non si fa niente. Aspetti che venga buio.':dopo?'L\'orario delle visite è finito. Torni il pomeriggio dopo.':'In corsia non si entra prima delle dieci. Aspetti fuori.',1700,()=>{if(dopo)nuovoGiorno(1);S.clock=m})}
 /* il bar o il circolo che stanno nello stesso posto aspettano il loro turno */
 const impegnoVince=()=>{const A=S.next&&IMP[S.next];return!!A&&impMuto!==S.next&&dist2P(...dovImp(A))<=1.6};
 /* la riga in alto: dice dove, ma non insegue nessuno */

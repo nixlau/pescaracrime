@@ -142,12 +142,12 @@ async function zioMenu(){const opts=WEAPONS.filter(w=>w.cost).map(w=>S.own[w.id]
  if(c<ws.length){const w=ws[c],price=S.own[w.id]?w.ammoCost:w.cost;if(S.lire<price)return say('Senza soldi niente ferro, nipote.','LO ZIO');S.lire-=price;if(S.own[w.id])S.ammo[w.id]+=w.ammo;else giveWeapon(w.id,w.ammo*2);sfx.jingle();toast(w.n+' · '+S.ammo[w.id]+' colpi')}
  else if(c===ws.length){if(S.lire<800000)return say('Il giubbotto costa. La vita di più, ma costa.','LO ZIO');S.lire-=800000;S.arm=100;sfx.jingle();toast('Giubbotto antiproiettile')}}
 let shopCD=0;
-/* casa: il giorno cambia solo se ci dormi */
+/* casa: si dorme fino a sera o fino al mattino. La notte conta solo se in mezzo c'è un'alba */
 async function casaTua(){if(lvl()>0){if(policeNear(15))return say('Con le volanti sotto casa? Falle allontanare un attimo, poi sali.','CASA TUA');
   S.heat=0;S.calmT=0;for(const v of[...VEH])if(v.kind==='police')killVeh(v);await say(['Luce spenta, tapparella giù. Le sirene passano sotto e tirano dritto.'].concat(S.borsa>0?['Vuoti la borsa sul letto e conti due volte.']:[]),'CASA TUA')}
  if(S.borsa>0)incassa('La borsa finisce sotto il letto. Adesso è roba tua.');
- const c=await choose('Una stanza al terzo piano, il ventilatore, la finestra sul cortile. La padrona non fa domande.',['Dormire fino a stasera','Riposare un\'ora','Uscire'],'CASA TUA');if(c===2)return;if(c===0&&S.next==='m2')return say('Stasera no. Tutta Pescara è sveglia, e tu hai un\'Alfetta da prendere.','CASA TUA');
- await loadCard(c===0?'DORMI':'TI RIPOSI','CASA TUA · ZANNI',c===0?'Il ventilatore gira, le serrande sono giù. Quando apri gli occhi è di nuovo sera.':'Ti lavi la faccia, ti siedi sul letto, conti i soldi. Tornano sempre meno di quelli che ricordavi.',1800,()=>{S.hp=100;S.calmT=0;S.heat=0;if(c===0){S.festa=false;S.fineFesta=0;nuovoGiorno(1);S.clock=20*60+30;viziNotte();for(const v of VEH)if(v.kind==='traffic'&&v.g.userData.flag)v.g.userData.flag.visible=false}else S.clock=Math.min(29*60,S.clock+60)});
+ const giorno0=S.next==='m1'||S.next==='m2',q=S.clock>=360&&S.clock<1200?'stasera':'domani sera',c=await choose('Una stanza al terzo piano, il ventilatore, la finestra sul cortile. La padrona non fa domande.',['Dormire fino a '+q,'Dormire fino al mattino','Riposare un\'ora','Uscire'],'CASA TUA');if(c===3)return;if(c<2&&giorno0)return say('Stasera no. Tutta Pescara è sveglia, e tu hai un\'Alfetta da prendere.','CASA TUA');
+ await loadCard(c<2?'DORMI':'TI RIPOSI','CASA TUA · ZANNI',c===0?'Il ventilatore gira, le serrande sono giù. Quando apri gli occhi è di nuovo sera.':c===1?'Dormi come un sasso. Ti svegliano il camion della nettezza e una radio al piano di sotto.':'Ti lavi la faccia, ti siedi sul letto, conti i soldi. Tornano sempre meno di quelli che ricordavi.',1800,()=>{S.hp=100;S.calmT=0;S.heat=0;if(c<2){fineCaroselli();const m=c===0?20*60+30:8*60;if(S.clock>=360&&S.clock<1200&&c===0)S.clock=m;else{nuovoGiorno(1);S.clock=m;viziNotte()}}else passaTempo(60)});
  save();toast('Salute piena. Partita salvata.')}
 function shopsTick(dt){shopCD-=dt;if(busy()||shopCD>0||RAP)return;
  if(impegnoTick())return;
@@ -187,15 +187,19 @@ function respawn(k,msg,prev){if(RAP||S.borsa>0){const b=Math.floor(RAP?RAP.b:S.b
  if(back==='m3'){M.alf=parkMission('alfetta','#1e293b',k,10);toast('Qualcuno della banda ti ha riportato l\'Alfetta.')}
  if(back==='intro'){S.ph='intro';STEPS.intro.setup();return}
  S.ph=back;if(STEPS[back].setup)STEPS[back].setup(true)}
-/* ---------------- orologio e finale ---------------- */
-function clockTick(dt){if(!S||S.ph==='dead')return;const before=S.clock;const cap=['intro','m1','m1b','m2','m2b','m2c','m2d','wait'].includes(S.ph)||S.next==='m2'?21*60+44:S.ph==='libero'||/^v[67]/.test(S.ph)?1e9:24*60+50;
- S.clock=Math.min(cap,S.clock+dt/2);
- // città libera: i caroselli finiscono a notte fonda, poi le notti si susseguono (di giorno si dorme)
- if(S.ph==='libero'){if(S.festa&&S.clock>=(S.fineFesta||(S.fineFesta=Math.max(1500,S.clock+90)))){S.festa=false;S.fineFesta=0;for(const v of VEH)if(v.kind==='traffic'&&v.g.userData.flag)v.g.userData.flag.visible=false;toast('Le bandiere tornano a casa. In strada restano i tassisti, i cani e le volanti.')}
-  // l'alba non ti mette a letto: l'orologio si ferma lì finché non vai a dormire a casa
-  if(S.clock>=29*60){S.clock=29*60;if(S.alba!==(S.day||0)+1){S.alba=(S.day||0)+1;toast('Sta per fare giorno. Se vuoi dormire, casa tua è a Zanni, vicino al Bar Sport.')}}}
+/* ---------------- orologio e finale ----------------
+   In città libera un secondo vale un minuto: un giorno intero dura 24 minuti, con alba, giorno e tramonto. Alle sei cambia la data.
+   Durante i lavori l'orologio va a metà e si ferma prima dell'alba. La sera della finale resta ferma finché non prendi l'Alfetta. */
+function fineCaroselli(){S.festa=false;S.fineFesta=0;for(const v of VEH)if(v.kind==='traffic'&&v.g.userData.flag)v.g.userData.flag.visible=false}
+function passaTempo(m){S.clock+=m;while(S.clock>=30*60){S.clock-=1440;nuovoGiorno(1);if(S.festa)fineCaroselli();esitiSera()}}
+/* quanta gente c'è in giro a quest'ora: solo in città libera */
+const affollata=()=>{if(!S||S.ph!=='libero'||S.festa||seraFinale())return 1;const h=oraN();return h>=1.5&&h<6?.4:h>=6&&h<7.5||h>=23||h<1.5?.75:1.1};
+const seraFinale=()=>S.next==='m1'||S.next==='m2';
+function clockTick(dt){if(!S||S.ph==='dead')return;if(S.ph==='wait')return;const before=S.clock;const cap=['intro','m1','m1b','m2','m2b','m2c','m2d'].includes(S.ph)||seraFinale()?21*60+44:24*60+50,libero=S.ph==='libero'&&!seraFinale();
+ if(libero||/^v[67]/.test(S.ph)){const k=libero&&!S.festa?1:.5;if(libero)passaTempo(dt*k);else S.clock+=dt*k}else S.clock=cap<1400?Math.min(cap,S.clock+dt/2):Math.max(S.clock,Math.min(cap,S.clock+dt/2));
+ if(S.ph==='libero'){if(S.festa&&S.clock>=(S.fineFesta||(S.fineFesta=Math.max(1500,S.clock+90)))){fineCaroselli();toast('Le bandiere tornano a casa. In strada restano i tassisti, i cani e le volanti.')}}
  for(const e of S.day||S.atto>=2?[]:MATCH)if(before<e.t&&S.clock>=e.t){big(e.big);toast(e.txt);if(e.radio)radioSay(e.radio);
-  if(e.goal){for(let i=0;i<5;i++)setTimeout(()=>sfx.horn(0.45),i*240);sfx.firework&&sfx.firework()}
+  if(e.goal){for(let i=0;i<5;i++)setTimeout(()=>sfx.horn(0.45,['fiat127','fiat500','alfetta'][i%3]),i*240);sfx.firework&&sfx.firework()}
   if(e.final&&!S.festa){S.festa=true;for(const v of VEH)if(v.kind==='traffic')addFlag(v.g);for(let i=0;i<8;i++)setTimeout(()=>sfx.carosello&&sfx.carosello(),i*500)}}}
 /* schede di fine atto: su telefono due colonne, pulsanti sempre in vista */
 function schedaFine(titolo,testo,righe,nota,bott){_setMusic(null);JUKE.play('remix');const e=$('#end');

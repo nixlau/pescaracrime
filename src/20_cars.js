@@ -200,3 +200,9 @@ function setCarBrake(g,on,dt){const u=g.userData,t=u.ms.tail;if(!t||u.burnt)retu
 function burnCar(g){const u=g.userData;if(u.burnt)return;u.burnt=true;for(const k of['paint','roof','chrome','glass'])if(u.ms[k])u.ms[k].material=BURN;for(const k of['head','tail'])if(u.ms[k])u.ms[k].visible=false;for(const q of u.sir)q.mt.emissiveIntensity=0;if(u.wheels)for(const w of u.wheels)w.material=BURN;if(u.plate)u.plate.visible=false;if(u.beam)u.beam.visible=false;if(u.rider)u.rider.g.visible=false}
 function addFlag(g){const u=g.userData;if(u.flag)return;const f=new THREE.Group(),p=new THREE.Mesh(new THREE.CylinderGeometry(0.012,0.012,0.6,5),CM.chrome);p.position.y=0.3;f.add(p);const fl=new THREE.Mesh(new THREE.PlaneGeometry(0.42,0.28),flagMat);fl.position.set(0.21,0.48,0);f.add(fl);
  const s=spec(u.id);f.position.set(s.w*0.38,s.h*0.6,s.l*0.18);u.body.add(f);u.flag=fl}
+
+/* velocità massime vere, in km/h: le leggono il tachimetro in città e gli inseguimenti in 3D. In città vmax resta in caselle al secondo */
+const KMH={fiat500:95,fiat127:140,a112:160,golfgti:182,giulia:175,alfetta:185,fiat131:160,bmw320:182,mercedes:200,alfa75:205,ferrari308:250,countach:290,deltahf:215,fiat238:105,portavalori:120,pantera:190,gazzella:195,ambulanza:130,vespa:97,spider:190,trattorino:30};
+const kmhDi=id=>KMH[id]||Math.round((MODELS[id]||{vmax:18}).vmax*9);
+/* motori turbo: la spinta in più arriva con un attimo di ritardo */
+const TURBO=new Set(['deltahf','alfa75']);

@@ -90,7 +90,7 @@ function collideCars(list){for(let it=0;it<2;it++)for(let i=0;i<list.length;i++)
 function impact(a,b,imp){const pa=a===PL.car,pb=b===PL.car,k=(imp-MIN_IMPACT+0.5)*2.4;
  carHit(a.g);carHit(b.g);
  if(a.hitCD<=0){a.hitCD=HIT_CD;vDamage(a,k*b.s.ramDmg/Math.sqrt(a.s.mass),pb)}if(b.hitCD<=0){b.hitCD=HIT_CD;vDamage(b,k*a.s.ramDmg/Math.sqrt(b.s.mass),pa)}
- if(imp>4)sfx.crash(Math.min(1,imp/12)*(pa||pb?1:0.4));if(pa||pb){shake(imp*0.015);const o=pa?b:a;if(o.kind==='traffic'){sfx.horn(0.7);if(o.patrol){if(imp>6)addHeat(1);else if(imp>2.5)incidente(false)}else if(imp>8&&!S.festa&&policeNear(12))incidente(false);if(o.kind==='traffic'&&imp>9)o.botta=0.6;if(o.kind==='traffic'&&imp>5&&!(o.offeso>0)){o.angry=2.2;o.offeso=12}}if(o.kind==='police'&&imp>5&&!(o.heatCD>0)){o.heatCD=3;addHeat(S.heat<1?1:0.35)}}}
+ if(imp>4)sfx.crash(Math.min(1,imp/12)*(pa||pb?1:0.4));if(pa||pb){shake(imp*0.015);const o=pa?b:a;if(o.kind==='traffic'){sfx.horn(0.7,o.id);if(o.patrol){if(imp>6)addHeat(1);else if(imp>2.5)incidente(false)}else if(imp>8&&!S.festa&&policeNear(12))incidente(false);if(o.kind==='traffic'&&imp>9)o.botta=0.6;if(o.kind==='traffic'&&imp>5&&!(o.offeso>0)){o.angry=2.2;o.offeso=12}}if(o.kind==='police'&&imp>5&&!(o.heatCD>0)){o.heatCD=3;addHeat(S.heat<1?1:0.35)}}}
 /* danni, fuoco, esplosioni */
 const boom=new THREE.PointLight(0xffa040,0,12,2);boom.position.y=2;scene.add(boom);let boomK=0;
 function vDamage(v,amt,byPlayer){if(v.kind==='wreck'||amt<=0)return;if(v===PL.car)amt*=S.festa?0.4:0.7; // nei caroselli ci si struscia: conta meno

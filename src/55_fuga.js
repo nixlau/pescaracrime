@@ -4,7 +4,7 @@
 let FUGA=null;
 const FUGA_LEN=5200;
 function fuga(carId,carCol,opt){return new Promise(done=>{
- const R=WORLD.renderer,HQ=HDX.q||'media',hi=HQ!=='media',DS=6,K=2.2,MARE=!!(opt&&opt.mare),LEN=MARE?4300:FUGA_LEN,KL=LEN/FUGA_LEN,N=Math.ceil((LEN+900)/DS),rng=HDX.rng(1982),rr=(a,b)=>a+(b-a)*rng(),sm=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
+ const R=WORLD.renderer,HQ=HDX.q||'media',hi=HQ!=='media',DS=6,K=2.2,MARE=!!(opt&&opt.mare),CR=clamp(kmhDi(carId)/3.6,38,80),SPI=8.6,RIT=TURBO.has(carId)?.5:.12,LEN=MARE?Math.round(4300*Math.max(1,CR/52)):FUGA_LEN,KL=LEN/FUGA_LEN,N=Math.ceil((LEN+900)/DS),rng=HDX.rng(1982),rr=(a,b)=>a+(b-a)*rng(),sm=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
  const sc=new THREE.Scene(),cm=new THREE.PerspectiveCamera(64,innerWidth/innerHeight,0.3,6000),trash=[];
  const C=h=>new THREE.Color(h).convertSRGBToLinear(),keep=o=>{trash.push(o);return o};
  /* ---- tracciato ---- */
@@ -151,13 +151,13 @@ function fuga(carId,carCol,opt){return new Promise(done=>{
  if(AC&&NOISE){const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=NOISE;s.loop=true;f.type='bandpass';f.frequency.value=600;f.Q.value=.5;g.gain.value=0;s.connect(f);f.connect(g);g.connect(SFX);s.start();wind={s,f,g}}
  const hurt=(d,sh)=>{carHit(ME.g);ME.hp=Math.max(0,ME.hp-d*.36);shk=Math.min(1,shk+sh);red=Math.min(.8,red+d*.05)};
  const finish=w=>{if(over)return;over=.001;win=w;msg(w?'SEMINATI':ME.hp<=0?'MACCHINA DISTRUTTA':'PRESO',3)};
- const step=dt=>{T0+=dt;hitCD-=dt;cool-=dt;const sp=ME.v/52;
+ let boost=0;const step=dt=>{T0+=dt;hitCD-=dt;cool-=dt;const sp=ME.v/52;
   /* comandi */
   let st=(held('R')?1:0)-(held('L')?1:0),gas=held('U')||(isTouch&&!held('BRK')),brk=held('D')||held('BRK');if(JOY.on)st=clamp(JOY.x*1.25,-1,1);let tu=held('RUN')&&gas&&cool<=0&&!over;
   if(over){gas=win;brk=!win;tu=false;st=0}
   if(tu){heat+=dt*.2;if(heat>=1){heat=1;cool=3.2;tu=false;msg('MOTORE BOLLENTE')}}else heat=Math.max(0,heat-dt*.17);
-  steer+=(st-steer)*Math.min(1,dt*(st?7:10));const vm=tu?61:52;
-  if(gas&&ME.v<vm)ME.v+=(tu?13:9.5)*(1-Math.pow(ME.v/(vm+4),2))*dt+.4*dt;else ME.v-=(ME.v>vm?6:2)*dt;if(brk)ME.v-=24*dt;ME.v=Math.max(0,ME.v);
+  steer+=(st-steer)*Math.min(1,dt*(st?7:10));boost+=((tu?1:0)-boost)*Math.min(1,dt/RIT);const vm=CR+SPI*boost;
+  if(gas&&ME.v<vm)ME.v+=(9.5+3.5*boost)*(1-Math.pow(ME.v/(vm+4),2))*dt+.4*dt;else ME.v-=(ME.v>vm?6:2)*dt;if(brk)ME.v-=24*dt;ME.v=Math.max(0,ME.v);
   const q=at(ME.s,ME.u,{});ME.psi+=(-steer*(1.05-.62*clamp(sp,0,1))*clamp(ME.v/9,0,1))*dt+q.k*ME.v*.5*dt;if(Math.abs(st)<.12)ME.psi*=Math.exp(-3*dt);else ME.psi*=Math.exp(-1.15*dt);ME.psi=clamp(ME.psi,-.42,.42);
   ME.u-=Math.sin(ME.psi)*ME.v*dt;ME.s+=Math.cos(ME.psi)*ME.v*dt;
   for(const[lim,sg]of[[5.35,1],[-4.95,-1]])if((ME.u-lim)*sg>0){const lat=Math.abs(Math.sin(ME.psi))*ME.v;ME.u=lim;ME.psi*=-.25;ME.v*=1-.35*dt-(lat>3?.05:0);spark(ME.s+1.2,lim+sg*.95,lat>1?7:2,[6,3.2,1]);if(lat>3.2&&hitCD<=0){hitCD=.4;hurt(clamp((lat-2)*.9,1,9),.35);sfx.crash(clamp(lat/10,.2,1))}}
@@ -173,7 +173,7 @@ function fuga(carId,carCol,opt){return new Promise(done=>{
    else if(c.kind==='cop'){const d=ME.s-c.s;c.tm-=dt;if(c.spin>0){c.spin-=dt;c.v=Math.max(0,c.v-20*dt);c.u=clamp(c.u+Math.sign(c.u||1)*3*dt,-5.2,6);c.yaw=(c.yaw||0)+c.sw*dt*clamp(c.v/12,0,1);if(c.hp<=0&&Math.random()<dt*20)spark(c.s,c.u,1,[1.4,.5,.15],1)}else{if(c.tm<=0){c.tm=rr(2.2,4.5);c.mode=rng()<.6&&!cops.some(o=>o!==c&&o.mode&&o.spin<=0)?1:0}
      // affianca e stringe, oppure resta in coda e tampona
      const lat=ME.u>.4?-3.3:3.3;let tu2=c.mode&&Math.abs(d)<3?ME.u:ME.u+lat;if(d>16)tu2=ME.u*.8;for(const b of BLK)if(b.s>c.s-4&&b.s-c.s<80)tu2=b.gap<0?-3.1:3.3;for(const o of CARS)if(o!==c&&o.kind!=='cop'&&!o.op&&o.s>c.s&&o.s-c.s<8+(c.v-o.v)*1.3&&Math.abs(o.u-c.u)<2.3)tu2=o.u>0?o.u-3.7:o.u+3.7;
-     let tv=ME.v+clamp(c.mode?d*.55:(d-16)*.6,-14,15);tv=Math.min(tv,60);if(over&&win)tv=8;c.v+=clamp(tv-c.v,-22*dt,14*dt);const lv=clamp((tu2-c.u)*1.6,-5,5);c.lv=(c.lv||0)+(lv-(c.lv||0))*Math.min(1,dt*4);c.u=clamp(c.u+c.lv*dt,-4.9,5.3);c.yaw=-Math.atan2(c.lv,Math.max(8,c.v))}
+     let tv=ME.v+clamp(c.mode?d*.55:(d-16)*.6,-14,15);tv=Math.min(tv,Math.max(60,CR+8));if(over&&win)tv=8;c.v+=clamp(tv-c.v,-22*dt,14*dt);const lv=clamp((tu2-c.u)*1.6,-5,5);c.lv=(c.lv||0)+(lv-(c.lv||0))*Math.min(1,dt*4);c.u=clamp(c.u+c.lv*dt,-4.9,5.3);c.yaw=-Math.atan2(c.lv,Math.max(8,c.v))}
     c.s+=c.v*dt;if(d>150||c.spin<=0&&c.hp<=0){sc.remove(c.g);CARS.splice(i,1);continue}}
    if(c.kind==='blk'&&ME.s-c.s>60){sc.remove(c.g);CARS.splice(i,1);continue}
    /* urto con il giocatore */
@@ -207,7 +207,7 @@ function fuga(carId,carCol,opt){return new Promise(done=>{
   if(ME.hp<45&&Math.random()<dt*26)spark(ME.s+1.6,ME.u,1,ME.hp<18?[1.6,.6,.12]:[.16,.16,.17],1);if(tu&&Math.random()<dt*40)spark(ME.s-2.2,ME.u+.5,1,[2.4,1.1,.4],.35);
   for(let i=0;i<NP;i++){const z=pd[i];if(z.t>0){z.t-=dt;z.vy-=9*dt;z.x+=z.vx*dt;z.y+=z.vy*dt;z.z+=z.vz*dt;const a=Math.max(0,z.t/z.T);pp[i*3]=z.x;pp[i*3+1]=z.y;pp[i*3+2]=z.z;pc[i*3]=z.c[0]*a;pc[i*3+1]=z.c[1]*a;pc[i*3+2]=z.c[2]*a}else pc[i*3]=pc[i*3+1]=pc[i*3+2]=0}pg.attributes.position.needsUpdate=pg.attributes.color.needsUpdate=true;
   /* suono e cruscotto */
-  const ms=spec(carId);engineUpdate(ms,clamp(ME.v/52,0,1.05)*ms.vmax,gas?1:0,SET.sfx);if(wind){wind.g.gain.setTargetAtTime(.10*sp*sp,AC.currentTime,.1);wind.f.frequency.setTargetAtTime(350+900*sp,AC.currentTime,.1)}
+  const ms=spec(carId);engineUpdate(ms,clamp(ME.v/CR,0,1.05)*ms.vmax,gas?1:0,SET.sfx);if(wind){wind.g.gain.setTargetAtTime(.10*sp*sp,AC.currentTime,.1);wind.f.frequency.setTargetAtTime(350+900*sp,AC.currentTime,.1)}
   shk=Math.max(0,shk-dt*1.8);red=Math.max(0,red-dt*.9);msgT-=dt;if(msgT<.5)hm.style.opacity=Math.max(0,msgT/.5);
   hv.textContent=Math.round(ME.v*3.6);hb.style.width=heat*100+'%';hb.style.background=cool>0?'#8a8f96':heat>.75?'#ff2d55':'#ffd166';hh.style.width=ME.hp+'%';hd.style.width=clamp(ME.s/LEN*100,0,100)+'%';
   ME.tu=tu;ME.brk=brk};

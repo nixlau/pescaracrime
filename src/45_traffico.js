@@ -71,7 +71,7 @@ function trafficAI(v,dt){const hl=v.s.l*0.5;
  const al=v.ex*R[2]+v.ez*R[3];v.q=Math.max(0,v.q+al);v.ex-=al*R[2];v.ez-=al*R[3];
  if(Math.hypot(v.ex,v.ez)>1.15&&v.botta>0){dropDriver(v);return}if(v.botta>0)v.botta-=dt;{const e=Math.hypot(v.ex,v.ez);if(e>2){v.ex*=2/e;v.ez*=2/e}} // botta forte: l'auto resta lì e il guidatore scappa
  let tg=(S&&S.festa?0.8:1)*Math.min(v.base,v.s.vmax*0.35),stop=false,why=null;v.ghost=(v.ghost||0)-dt;
- if(v.angry>0){v.angry-=dt;stop=true;if(Math.random()<dt*0.8)sfx.horn(Math.max(0,1-dist2P(v.x,v.z)/20))}
+ if(v.angry>0){v.angry-=dt;stop=true;if(Math.random()<dt*0.8)sfx.horn(Math.max(0,1-dist2P(v.x,v.z)/20),v.id)}
  const L=v.lat,at=(d,l)=>{const r=railAt(v,d);return[r[0]+r[3]*l,r[1]-r[2]*l,r]}; // l>0: verso sinistra
  for(const[g,f]of[[0.2,0],[0.9,0.3],[1.8,0.62]]){const p=at(hl+g,L),o=blockedAt(v,p[0],p[1],v.J);if(o){if(!f){stop=true;why=o}else tg*=f;break}}
  for(const g of[0,0.8,1.5])if(railAt(v,g)[4].t)tg=Math.min(tg,2.9);
@@ -91,7 +91,7 @@ function trafficAI(v,dt){const hl=v.s.l*0.5;
  // ostacolo fermo davanti: se l'altra corsia è libera lo si supera, con uno spostamento dolce
  const dritto=()=>{for(let d=0;d<=5;d+=1){const r=railAt(v,d);if(r[4].t||LANE.jAt(r[0],r[1]))return false}return true};
  if(stop&&why){v.stopT+=dt;const fermo=why.kind!=='traffic'&&!(Math.abs(why.vf||0)>0.5);
-  if(v.stopT>3.5&&!v.honked&&dist2P(v.x,v.z)<14){v.honked=true;sfx.horn(Math.max(0.2,1-dist2P(v.x,v.z)/14))}
+  if(v.stopT>3.5&&!v.honked&&dist2P(v.x,v.z)<14){v.honked=true;sfx.horn(Math.max(0.2,1-dist2P(v.x,v.z)/14),v.id)}
   if(fermo&&v.stopT>1.5&&!v.latT&&dritto()){let ok=true;for(let d=-0.5;d<=6.5&&ok;d+=0.8){const p=at(Math.max(d,-v.q),1);if(!roadOK(Math.floor(p[0]),Math.floor(p[1]))||blockedAt(v,p[0],p[1]))ok=false}if(ok){v.latT=1;v.passT=0;v.q=Math.max(0,v.q-0.25)}}
   if(v.stopT>10&&!v.rot&&fuoriVista(v.x,v.z)){v.gone=true;killVeh(v);return}}
  else{if(!stop){v.stopT=0;v.honked=false}else if((v.waitJ=(v.waitJ||0)+dt)>14){v.waitJ=0;v.ghost=2;const j=LANE.jAt(...railAt(v,hl+0.3));if(j&&dist2P(v.x,v.z)>19)JOCC.delete(j)}}

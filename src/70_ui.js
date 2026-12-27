@@ -10,6 +10,7 @@ function vehiclesTick(dt){const[px,pz]=ppos(),now=performance.now()/1000;let sir
   if(v.fireT>0){v.fireT-=dt;if(v.fireT<=0){explodeVeh(v);continue}}
   // finché siete uno dentro l'altro il permesso di passare non scade
   if(v.offeso>0)v.offeso-=dt;if(v.passa>0&&(v.passa-=dt)<=0&&PL.car&&v!==PL.car&&satMTV(obb(v,.86),obb(PL.car,.86)))v.passa=0.3;
+  if(v===PL.car&&(v.volo||rampaStacca(v,dt))){voloTick(v,dt);if(v.g.userData.body)v.g.userData.body.rotation.x=0;updateCarWheels(v.g,v.volo&&!v.volo.ok?0:v.vf,0,dt);continue}
   if(d<40){smokeFor(v,dt);act.push(v)}
   if(v.kind==='player')carControl(v,dt);else if(v.kind==='police'){policeAI(v,dt);sirK=Math.max(sirK,lvl()>=1?clamp(1-d/34,0,1):0)}else if(v.kind==='traffic'){trafficAI(v,dt)}
   else if(v.kind==='parked'||v.kind==='wreck'){if(v.pvx||v.pvz){const nx=v.x+v.pvx*dt,nz=v.z+v.pvz*dt;if(fitsV(v,nx,nz,v.ang)){v.x=nx;v.z=nz}else{v.pvx*=-0.3;v.pvz*=-0.3}const k=Math.exp(-3*dt);v.pvx*=k;v.pvz*=k;if(Math.abs(v.pvx)+Math.abs(v.pvz)<0.03)v.pvx=v.pvz=0}
@@ -18,7 +19,7 @@ function vehiclesTick(dt){const[px,pz]=ppos(),now=performance.now()/1000;let sir
   {const sp=v.kind==='traffic'?v.spd:v.vf||0,me=v===PL.car,g=v.g;if(v.kind==='wreck')carDetail(g,false);else carDetail(g,me||d<(g.userData.near?15:12.5));
    if(!me){const giu=((v.spP==null?sp:v.spP)-sp)/dt;v.frT=giu>2.5&&sp>-0.2?0.25:Math.max(0,(v.frT||0)-dt);const da=wrapA(v.ang-(v.angP==null?v.ang:v.angP))/dt;v.volante=Math.abs(sp)>0.4?clamp(da/Math.max(1.2,Math.abs(sp))*1.1*Math.sign(sp),-1,1):0}
    setCarBrake(g,me?!!v.frena:v.kind==='traffic'?v.frT>0||sp<0.15:v.kind==='police'&&v.frT>0,dt);updateCarWheels(g,sp,v.volante||0,dt);v.spP=sp;v.angP=v.ang}
-  v.g.position.set(v.x,0,v.z);v.g.rotation.y=v.ang;const b=v.g.userData.body;b.rotation.z=clamp((v.vl||0)*0.012,-0.06,0.06);b.rotation.x=clamp(-(v.acc||0)*0.002,-0.03,0.03);
+  {const ry=rampaY(v.x,v.z);v.g.position.set(v.x,ry,v.z);v.g.rotation.y=v.ang;if(ry>0||v.inRampa){v.inRampa=ry>0;v.g.rotation.order='YXZ';v.g.rotation.x=ry>0&&v.z<RAMPA.zb?.33*-Math.cos(v.ang):0}}const b=v.g.userData.body;b.rotation.z=clamp((v.vl||0)*0.012,-0.06,0.06);b.rotation.x=clamp(-(v.acc||0)*0.002,-0.03,0.03);
   const u=v.g.userData;if(u.sir.length){const on=v.kind==='police'&&lvl()>=1||(v===PL.car&&v.sirOn);for(const q of u.sir)q.mt.emissiveIntensity=on?(Math.sin(now*14+q.ph*Math.PI)>0?3:0.1):0}}
  sirenaApre(dt);pulisciLontano(dt);collideCars(act);if(PL.car&&PL.car.sirOn)sirK=1;sirenUpdate(sirK,dt);
  TRENO.tick(dt);
@@ -141,7 +142,7 @@ const _setMusic=setMusic; // il nome del brano non compare mai a schermo
 function hudTick(dt){streetTick(dt);{const e=$('#street');if(e._t>0){e._t-=dt;if(e._t<0.6)e.style.opacity=Math.max(0,e._t/0.6)}}const h=Math.floor(S.clock/60)%24,m=Math.floor(S.clock%60);setT('#date',dataTxt());setT('#clock',String(h).padStart(2,'0')+':'+String(m).padStart(2,'0'));setT('#money',fmtL(S.lire));setT('#nick',S.nick||'');{const b=RAP?Math.floor(RAP.b/10000)*10000:S.borsa||0;setT('#borsa',b>0?'in borsa '+fmtL(b):'')}
  const l=lvl(),bl=Math.floor(performance.now()/200)%2;SIRS.forEach((d,i)=>{const c=i<l?((i+bl)%2?'sir r':'sir b'):'sir';if(d.className!==c)d.className=c});const wl=$('#wlab');wl.hidden=l<1;if(l)setT('#wlab',l+' SU 5 · '+WANTED_LABELS[l]);
  $('#hpb').style.width=clamp(S.hp,0,100)+'%';$('#arb').style.width=clamp(S.arm,0,100)+'%';const w=curW();setT('#wep',w.n+(w.id==='mani'?'':' · '+(S.ammo[w.id]||0)));
- const ve=$('#veh');ve.hidden=!PL.car;if(PL.car){const v=PL.car;setT('#veh',spec(v.id).n+' · '+Math.round(Math.abs(v.vf)*9)+' km/h · '+Math.max(0,Math.round(v.hp/v.s.hp*100))+'%')}
+ const ve=$('#veh');ve.hidden=!PL.car;if(PL.car){const v=PL.car;setT('#veh',spec(v.id).n+' · '+Math.round(Math.abs(v.vf)/v.s.vmax*kmhDi(v.id))+' km/h · '+Math.max(0,Math.round(v.hp/v.s.hp*100))+'%')}
  const ev=$('#evt');ev.hidden=!S.festa;if(S.festa)setT('#evt','CAROSELLI · calore dimezzato');
  radioT-=dt;$('#radio').hidden=radioT<=0;bigT-=dt;if(bigT<0.6)$('#big').style.opacity=Math.max(0,bigT/0.6);
  const hn=$('#hint');hn.hidden=!hintTxt;if(hintTxt)setT('#hint',hintTxt);hintTxt=null;hintNow=labB||hintAct==='OK'||!PL.car&&nearestEnterable()?hintAct:'';etichette();labB='';hintAct='ENTER';PASSO.tick(Math.min(.1,(performance.now()-(PASSO.l||0))/1000));PASSO.l=performance.now();
@@ -158,10 +159,11 @@ function gameTick(dt){
  if(FR.has('MENU')){pauseMenu();return}
  if(S.ph==='dead'){vehiclesTick(dt);combatTick(dt);PART.tick(dt);return}
  // mondo
- clockTick(dt);if(RAP)rapinaTick(dt);heatTick(dt);missionTick(dt);barettoTick(dt);viziTick(dt);
+ clockTick(dt);if(RAP)rapinaTick(dt);heatTick(dt);missionTick(dt);barettoTick(dt);viziTick(dt);voliTick(dt);
  if(RAP){vehiclesTick(dt);combatTick(dt);PART.tick(dt);engineUpdate(null,0,0,false);return}
  if(PRESSED('WEP'))nextWeapon();
- if(PRESSED('HORN')){if(PL.car){if(PL.car.g.userData.sir.length){PL.car.sirOn=!PL.car.sirOn;toast(PL.car.sirOn?'Sirena accesa: il traffico si scansa':'Sirena spenta')}else sfx.horn(1);for(const v of VEH)if(v.kind==='traffic'&&dist2P(v.x,v.z)<7&&!(v.angry>0))v.ghost=1;
+ if(CLX&&((clxT+=dt)>.24&&!held('HORN')||clxT>5||!PL.car)){CLX();CLX=null}
+ if(PRESSED('HORN')){if(PL.car){if(PL.car.g.userData.sir.length){PL.car.sirOn=!PL.car.sirOn;toast(PL.car.sirOn?'Sirena accesa: il traffico si scansa':'Sirena spenta')}else{if(CLX)CLX();CLX=clacson(1,PL.car.id,0,0);clxT=0}for(const v of VEH)if(v.kind==='traffic'&&dist2P(v.x,v.z)<7&&!(v.angry>0))v.ghost=1;
   // nei caroselli il clacson è una lingua: chi ti sta davanti accosta e lascia un varco in mezzo
   if(PL.car&&S.festa)for(const v of VEH)if(v.kind==='traffic'&&!(v.varco>0.5)){const dx=v.x-PL.car.x,dz=v.z-PL.car.z,av=-Math.sin(PL.car.ang)*dx-Math.cos(PL.car.ang)*dz,la=Math.abs(Math.cos(PL.car.ang)*dx-Math.sin(PL.car.ang)*dz);if(av>-1&&av<11&&la<3){v.varco=3.2;if(Math.random()<0.35)setTimeout(()=>sfx.carosello&&sfx.carosello(),150+Math.random()*500)}}}}
  if(PRESSED('ENTER')){if(PL.car)exitCar();else{const v=nearestEnterable();if(v)enterCar(v)}}
@@ -236,4 +238,5 @@ function frame(t){requestAnimationFrame(frame);fpsTick();const dt=Math.min(0.05,
  if(!S)return;camTick(dt);hudTick(dt);if(SET.music)musicTick();WORLD.draw(dt)}
 requestAnimationFrame(frame);
 WORLD.setToast(t=>toast(t));
-window.__pc={STEPS,bancoTira,smVal,mazzo,IMP,impegno,dovImp,lasciaMissione,lasciabile,atto2Mondo,atto3Mondo,scopa,setteMezzo,puntoBanco,roulette,get GIOCO(){return GIOCO},VZ,CORPO,crollo,filmPartita,amichevole,get FILM_PARTITA(){return filmPartita({avv:'Dinamo Spalato',p:2,a:1,g:[['P','Rebonetti'],['A','Petrić'],['P','Paganucci']]})},get LUL(){return LUL},get SVE(){return SVE},viziNotte,SET,wasted,FUM,vitaTick,VITA,fumetto,scegliVoce,sfx,makeCar,carDetail,setCarBrake,updateCarWheels,burnCar,addFlag,MODELS,paintMat,step:(n,dt)=>{for(let i=0;i<n;i++){if(DLG)break;gameTick(dt||0.05)}},get S(){return S},PL,VEH,PEDS,PICKS,PLACES,LM,M,go,STEPS,OBJ,addHeat,lvl,giveWeapon,newGame,T,G,WORLD,streetAt,quartiere,joy:JOY,fits,enter:enterCar,LANE,TRENO,sponda,fuoriVista,addTraffic,fuga,reachable,CAB,get GIRO(){return GIRO},get RAP(){return RAP},CABT,MARCHI,autista,guidaTel,LEV:levettaVolante,get DLG(){return DLG},get INTRO(){return INTRO},get INTRO_SHOTS(){return INTRO?INTRO.shots:INTRO_SHOTS},filmato,get FILM_CASSA(){return FILM_CASSA},get FILM_CORRIDOIO(){return FILM_CORRIDOIO},get FILM_VELLUTO(){return FILM_VELLUTO},get FILM_ROMA(){return FILM_ROMA},S4,get FILM_CORTILE(){return FILM_CORTILE},press:PRESS,freeSpot:freeSpotNear,riparti,busted,wasted,keys:KEYS,get FUGA(){return FUGA}};
+let CLX=null,clxT=0;// clacson tenuto premuto
+window.__pc={STEPS,newVeh,RAMPA,clacson,kmhDi,HDX,VOLI,passaTempo,oraN,bancoTira,smVal,mazzo,IMP,impegno,dovImp,lasciaMissione,lasciabile,atto2Mondo,atto3Mondo,scopa,setteMezzo,puntoBanco,roulette,get GIOCO(){return GIOCO},VZ,CORPO,crollo,filmPartita,amichevole,get FILM_PARTITA(){return filmPartita({avv:'Dinamo Spalato',p:2,a:1,g:[['P','Rebonetti'],['A','Petrić'],['P','Paganucci']]})},get LUL(){return LUL},get SVE(){return SVE},viziNotte,SET,wasted,FUM,vitaTick,VITA,fumetto,scegliVoce,sfx,makeCar,carDetail,setCarBrake,updateCarWheels,burnCar,addFlag,MODELS,paintMat,step:(n,dt)=>{for(let i=0;i<n;i++){if(DLG)break;gameTick(dt||0.05)}},get S(){return S},PL,VEH,PEDS,PICKS,PLACES,LM,M,go,STEPS,OBJ,addHeat,lvl,giveWeapon,newGame,T,G,WORLD,streetAt,quartiere,joy:JOY,fits,enter:enterCar,LANE,TRENO,sponda,fuoriVista,addTraffic,fuga,reachable,CAB,get GIRO(){return GIRO},get RAP(){return RAP},CABT,MARCHI,autista,guidaTel,LEV:levettaVolante,get DLG(){return DLG},get INTRO(){return INTRO},get INTRO_SHOTS(){return INTRO?INTRO.shots:INTRO_SHOTS},filmato,get FILM_CASSA(){return FILM_CASSA},get FILM_CORRIDOIO(){return FILM_CORRIDOIO},get FILM_VELLUTO(){return FILM_VELLUTO},get FILM_ROMA(){return FILM_ROMA},S4,get FILM_CORTILE(){return FILM_CORTILE},press:PRESS,freeSpot:freeSpotNear,riparti,busted,wasted,keys:KEYS,get FUGA(){return FUGA}};

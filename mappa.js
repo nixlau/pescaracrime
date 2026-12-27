@@ -43,7 +43,10 @@ road('ASSE ATTREZZATO',0,rz1+2,OX+3,rz1+3);paint(0,rz1+1,OX+2,rz1+1,'W');
 road('VIA TIBURTINA VALERIA',6,rz1+12,OX+2,rz1+13);road('VIA TAVO',6,rz1+30,OX+2,rz1+31);road(null,6,rz1+50,OX+2,rz1+51);
 road(null,20,rz1+4,21,HP-15);road(null,36,rz1+4,37,HP-15);road(null,52,rz1+4,53,HP-15);
 // ponti sul fiume per le strade dell'ovest
-for(const x of[12,28,47]){road(null,x,rz0,x+1,rz1+1);for(let z=rz0;z<=rz1;z++){BR.add(z*W+x);BR.add(z*W+x+1)}}
+for(const x of[12,28,47]){if(x!==28)road(null,x,rz0,x+1,rz1+1);for(let z=rz0;z<=rz1;z++){BR.add(z*W+x);BR.add(z*W+x+1)}}
+// il ponte del parco è largo come il viale (quattro corsie). Accanto, la rincorsa per saltare il fiume: via le due casette in mezzo, atterraggio sulla strada di fronte (src/48_rampa.js)
+road(null,28,rz0,31,rz1+1);for(let z=rz0;z<=rz1;z++)for(const x of[30,31])BR.add(z*W+x);
+const rincorsa=()=>{paint(35,116,38,rz0-2,'F');paint(36,116,37,rz0-1,'P')};rincorsa();
 // ---- luoghi ----
 const SPECIAL=O.SPECIAL.map(s=>({id:s.id,n:s.n,r:[s.r[0]+OX,s.r[1]+OZ,s.r[2]+OX,s.r[3]+OZ],fl:s.fl,col:s.col}));
 const POI={};for(const k in O.POI){const p=O.POI[k];POI[k]={n:p.n,x:p.x+OX,z:p.z+OZ}}

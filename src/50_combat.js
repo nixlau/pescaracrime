@@ -93,7 +93,7 @@ function npcFire(p,dt){const w=WEAPONS[WI(p.wep)]||WEAPONS[1];const[px,pz]=ppos(
   const h=rayHit(p.x+ux*0.35,p.z+uz*0.35,(dx+mx)/(d||1),(dz+mz)/(d||1),w.range,p);TRC.add(p.x+ux*0.35,p.z+uz*0.35,h.x,h.z);
   if(h.pl)pHurt(w.dmg*0.45);else if(h.v){vDamage(h.v,w.dmg*(h.v===PL.car?0.18:0.3),false);if(h.v===PL.car&&Math.random()<0.25)pHurt(w.dmg*0.2)}else if(h.p&&h.p.team!==p.team)pedHurt(h.p,w.dmg*0.6,false,[ux,uz])}}
 /* ---------------- intelligenza dei passanti e dei nemici ---------------- */
-const sidewalkOK=(x,z)=>{const t=T(x,z);return(t==='.'||t==='P'||t==='Q')&&!TREES.has(z*W+x)};
+const sidewalkOK=(x,z)=>{const t=T(x,z);return(t==='.'||t==='P'||t==='Q')&&!TREES.has(z*W+x)&&!zonaVolo(x,z)&&!zonaRampa(x,z)};
 function stepPed(p,mx,mz,spd,dt){const m=Math.hypot(mx,mz);if(m<0.01){p.mv=0;return}const ux=mx/m,uz=mz/m;let nx=p.x+ux*spd*dt,nz=p.z+uz*spd*dt;
  if(canStand(nx,p.z,0.18,true))p.x=nx;if(canStand(p.x,nz,0.18,true))p.z=nz;const v=vehAt(p.x,p.z,0.18);if(v&&Math.abs(v.vf||v.spd||0)<1){const dx=p.x-v.x,dz=p.z-v.z,dd=Math.hypot(dx,dz)||1;const ax=p.x+dx/dd*dt*2,az=p.z+dz/dd*dt*2;if(canStand(ax,az,0.18,true)){p.x=ax;p.z=az}}
  p.ang+=wrapA(Math.atan2(-ux,-uz)-p.ang)*Math.min(1,10*dt);p.mv=spd}
@@ -135,7 +135,7 @@ function pedsTick(dt){const[px,pz]=ppos();
   for(const v of VEH){if(v===car||v.kind!=='police'&&v.kind!=='traffic')continue;const sp=v.kind==='traffic'?v.spd:Math.abs(v.vf);if(sp>5&&vehAt(p.x,p.z,0.1)===v&&p.team!=='cop')pedHurt(p,sp*5,false)}
   p.p.g.position.set(p.x,0,p.z);p.p.g.rotation.y=p.ang;p.p.anim(dt,p.mv)}
  // passanti intorno al giocatore
- const civ=PEDS.filter(p=>p.team==='civ'&&!p.dead).length,want=S&&S.festa?34:isTouch?16:22;
+ const civ=PEDS.filter(p=>p.team==='civ'&&!p.dead).length,want=S&&S.festa?34:Math.round((isTouch?16:22)*affollata());
  if(civ<want&&Math.random()<dt*6){for(let t=0;t<12;t++){const a=Math.random()*6.283,r=rnd(13,26),x=Math.floor(px+Math.cos(a)*r),z=Math.floor(pz+Math.sin(a)*r);if(!sidewalkOK(x,z))continue;spawnCiv(x+.5,z+.5);break}}}
 /* ---------------- raccolte: soldi, munizioni, salute, giubbotto ---------------- */
 const PICKS=[];

@@ -61,7 +61,7 @@ const LUNGOFIUME_RIVE=new THREE.Group();LUNGOFIUME_RIVE.userData.lungofiume=1;
   for(let x=X0;x<X1;x++)for(const s of[1,-1]){let a=-1;for(let z=RZ0-1;z<=RZ1+13;z++){const ok=z<=RZ1+12&&terra(x,z)&&acqua(x+s,z);if(ok&&a<0)a=z;if(!ok&&a>=0){const e=(s>0?x+1-E:x+E);ringhiera(e-OX,a-OZ,e-OX,z-OZ);a=-1}}}}
  // Pescara Crime: il lungofiume nuovo a ovest, stessa ringhiera in ghisa e stessi lampioni di quello di Dino Volante
  for(const[zw,zv,edge,lo]of[[RZ0-1,RZ0,RZ0-0.06,-0.12],[RZ1+1,RZ1,RZ1+1.06,0.12]]){let a=-1;
-  for(let x=0;x<=OX;x++){const ok=x<OX&&G[zw][x]==='W'&&G[zv][x]==='V';if(ok&&a<0)a=x;
+  for(let x=0;x<=OX;x++){const ok=x<OX&&G[zw][x]==='W'&&G[zv][x]==='V'&&!(zw<RZ0&&x>=36&&x<=37);if(ok&&a<0)a=x;
    if(!ok&&a>=0){ringhiera(a-OX,edge-OZ,x-OX,edge-OZ);for(let lx=a+2;lx<x-1;lx+=6){add(new THREE.BoxGeometry(.05,1.15,.05),met,lx+.5-OX,.58,edge+lo-OZ);add(new THREE.SphereGeometry(.1,8,6),lampMat,lx+.5-OX,1.17,edge+lo-OZ)}a=-1}}}
  scene.add(LUNGOFIUME_RIVE)}
 

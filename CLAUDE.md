@@ -62,8 +62,8 @@ Ogni schermata deve stare in 640x360 e i pulsanti devono restare sempre in vista
 ## Acqua, ponti e rive
 Le strade stanno a y=0, l'acqua a `HDX.LIVELLO` (−0,75). Il suolo è bucato sulle caselle S e V (`PATCH` di `hd_31_suolo.js`); muri di banchina, solette e pile dei ponti, battigia sotto il mare e pali dei pontili li costruisce `src/08_world_extra.js`. Tutto quello che galleggia, affonda o schizza parte da `HDX.LIVELLO`, mai da 0.
 
-## Colpi notturni
-`src/64_rapine.js`: Poste di Corso Vittorio e Banca del Litorale (inventata), solo in città libera. `COLPI` ha importi, velocità e secondi prima dell'allarme. I soldi stanno in `S.borsa`: diventano tuoi se semini le volanti e ti allontani, oppure subito in un rifugio (`RIFUGI`: casa tua se nessuna volante ti vede entrare, Targa & Vernice in auto). Arresto o ospedale la fanno perdere, e il messaggio dice quanto. Un colpo per posto a notte (`notte()`).
+## Colpi alle Poste e in banca
+`src/64_rapine.js`: Poste di Corso Vittorio e Banca del Litorale (inventata), solo in città libera. `COLPI` ha importi, velocità e secondi prima dell'allarme. I soldi stanno in `S.borsa`: diventano tuoi se semini le volanti e ti allontani, oppure subito in un rifugio (`RIFUGI`: casa tua se nessuna volante ti vede entrare, Targa & Vernice in auto). Arresto o ospedale la fanno perdere, e il messaggio dice quanto. Un colpo per posto al giorno (`notte()`).
 
 ## Guida sul telefono
 `levettaFacile` in `src/70_ui.js` (solo con la levetta; da Pausa → Guida si sceglie AIUTATA, LIBERA o VOLANTE, che è `levettaVolante`: destra e sinistra girano, come in GTA 2): la spinta decide la velocità, frena da sola prima delle curve, segue l'asse della strada, evita gli spigoli e, se chiedi di girare prima dell'incrocio, aspetta l'apertura. Passa `agile` e `presa` a `stepCar`; da tastiera restano 1.
@@ -89,6 +89,18 @@ Interni: piccoli set a mezz'aria (`SET3`), solo per la durata dell'inquadratura.
 ## Impegni: città libera tra le missioni
 `src/68b_impegni.js`. Le missioni non si concatenano: a fine lavoro si chiama `impegno(id)`, che lascia in città libera con `S.next=id`. Il lavoro parte solo a piedi sul cerchio giallo, dopo «Comincia». In alto si legge «Quando vuoi: ...», senza freccia (`OBJ.soft`). Ogni missione nuova che comincia dopo una pausa va in `IMP` (e in `LASCIA` se si può abbandonare dalla pausa). Restano attaccati solo i pezzi della stessa azione (colpo e fuga, tavoli e furgone, Roma e ritorno).
 `giorno(n)` e `nuovoGiorno(n)` spostano la data: mai toccare `S.day` a mano, o schedine e colpi notturni si sfasano. Prova: `test/t_impegni.py [id ...]`.
+
+## Salto del fiume
+`src/48_rampa.js`: accanto al ponte del parco (largo quattro corsie, come il viale) c'è una rampa. Sopra i 55 km/h di tachimetro il volo è una parabola calcolata alla partenza, che passa sopra l'Asse e finisce a z 149; sotto, l'auto cade in acqua e si va in ospedale. Durante il volo `v.volo` toglie l'auto a guida e urti. Scritta del salto riuscito: NGULO DA PAZZI (voluta da Nicola). La rincorsa sta in `mappa.js` (`rincorsa`). Prova: `test/t_salto.py`.
+
+## Velocità vere
+`KMH` in `20_cars.js` ha la velocità massima reale di ogni modello: la usano il tachimetro (`kmhDi`) e gli inseguimenti 3D (`CR`), dove la spinta vale 8,6 m/s in più e sulle auto in `TURBO` arriva in ritardo. Un modello nuovo va aggiunto anche lì e in `TROMBE` (note del clacson). Prova: `test/t_velocita.py`.
+
+## Orologio
+In città libera un secondo vale un minuto (24 minuti a giornata) e il tempo non si ferma mai: alba 5:36, tramonto 20:45, la data cambia alle 6 (`passaTempo`, in `60_missions.js`: usare questa per far passare il tempo, mai `S.clock+=`). Fanno eccezione la sera della finale (ferma alle 21:44 finché non si prende l'Alfetta) e i lavori, dove l'orologio va a metà. I lavori hanno la loro ora: `sera:1` o `giorno:1` in `IMP`, e `oraGiusta` aspetta da sola. Circolo, Lulù e Via Tavo dalle 21 alle 6; Poste 8–14 e banca 8:30–13:30 si rapinano armati, di notte si forza la porta, nel resto del giorno no. Prova: `test/t_giorno.py`.
+
+## Aeroporto
+`src/67a_aeroporto.js`: aerei fermi, volo di linea che arriva e riparte tra le 6 e le 23:30, due operai. Niente passanti da `zonaVolo`. Durante `v4` sparisce tutto e resta l'aereo della missione. `fondiAereo` unisce le parti in un disegno solo: usarla per ogni aereo nuovo.
 
 ## Lungofiume
 Il tracciato delle due rive sta in `LF` dentro `mappa.js`: due corsie intere, cambi di riga graduali. Le ringhiere seguono la riva da sole (`07_world_base.js`). Prova: `test/t_lungofiume.py`.

@@ -8,6 +8,16 @@ function tone(f,dur,type,vol,delay,dest){if(!AC)return;vol=Number.isFinite(vol)&
  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol||0.05,t+0.008);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);o.connect(g);g.connect(dest||SFX);o.start(t);o.stop(t+dur+0.05)}
 function noise(dur,freq,q,vol,type,delay,dest){if(!AC)return;vol=Number.isFinite(vol)&&vol>0?vol:0.05;if(!Number.isFinite(freq)||!(dur>0))return;const t=AC.currentTime+(delay||0),s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=NOISE;f.type=type||'bandpass';f.frequency.value=freq;f.Q.value=q||0.8;
  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+0.004);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);s.connect(f);f.connect(g);g.connect(dest||SFX);s.start(t,Math.random()*0.5);s.stop(t+dur+0.05)}
+/* clacson: due trombe scordate di poco, sature e chiuse dalla lamiera del cofano. Ogni tipo d'auto ha le sue note.
+   Restituisce una funzione che lo spegne: chi tiene premuto continua a suonare (dur=0) */
+const TROMBE={fiat500:[466],vespa:[523],trattorino:[440],fiat127:[415,494],a112:[440,523],golfgti:[400,500],mercedes:[330,415],bmw320:[392,494],fiat238:[294,349],portavalori:[247,311],ambulanza:[311,392],ferrari308:[440,554],countach:[466,587],deltahf:[405,510],betoniera:[196,247]};
+let SATURA=null;
+function clacson(v,id,delay,dur){if(!AC||!(v>0))return()=>{};if(!SATURA){SATURA=new Float32Array(257);for(let i=0;i<257;i++){const x=i/128-1;SATURA[i]=Math.tanh(x*2.6)}}
+ const t=AC.currentTime+(delay||0),F=TROMBE[id]||[392,494],una=F.length===1,mix=AC.createGain(),sh=AC.createWaveShaper(),lp=AC.createBiquadFilter(),cx=AC.createBiquadFilter(),hp=AC.createBiquadFilter(),g=AC.createGain(),O=[];mix.gain.value=una?.5:.34;sh.curve=SATURA;lp.type='lowpass';lp.frequency.value=una?2300:2700;lp.Q.value=.6;cx.type='peaking';cx.frequency.value=una?1250:1050;cx.gain.value=7;cx.Q.value=1.1;hp.type='highpass';hp.frequency.value=una?380:260;
+ for(const f of F)for(const d of[-4,5]){const o=AC.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(f*.965,t);o.frequency.linearRampToValueAtTime(f,t+.03);o.detune.value=d+(Math.random()-.5)*4;o.connect(mix);o.start(t);O.push(o)}
+ mix.connect(sh);sh.connect(cx);cx.connect(lp);lp.connect(hp);hp.connect(g);g.connect(SFX);const V=.062*v;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(V,t+.014);let spento=false;
+ const via=q=>{if(spento)return;spento=true;q=Math.max(q,t+.05);g.gain.setValueAtTime(V,q);g.gain.setTargetAtTime(0,q,.022);for(const o of O)o.stop(q+.2);O[0].onended=()=>g.disconnect()};
+ if(dur)via(t+dur);return()=>via(AC.currentTime)}
 /* spari: ogni colpo è sintetizzato una volta sola a strati (schiocco, corpo, botta bassa, carrello, eco dei palazzi) e poi riprodotto */
 const GUNDEF={
  pist:{len:0.75,crack:1.0,body:1.0,bt:0.042,f0:7200,f1:650,ft:0.030,th:0.95,th0:210,th1:62,tt:0.055,tail:0.20,tl:0.17,drive:2.6,mech:0.10,mt:0.062,shell:0.030,peak:0.50},
@@ -43,8 +53,8 @@ const sfx={
  gun:(w,v)=>gunPlay(w,v==null?1:v),
  boom:()=>{noise(1.2,300,0.5,0.35,'lowpass');tone(42,0.9,'sawtooth',0.12);tone(30,1.1,'square',0.08,0.05)},
  pick:()=>[660,990].forEach((f,i)=>tone(f,0.09,'triangle',0.05,i*0.07)),
- horn:v=>{v=v==null?1:v;tone(349,0.3,'square',0.035*v);tone(440,0.3,'square',0.03*v)},
- carosello:v=>{v=v==null?1:v;[0,0.22,0.44,0.6,0.76].forEach((t,i)=>{tone(i<3?392:440,i<3?0.16:0.12,'square',0.03*v,t);tone(i<3?494:554,i<3?0.16:0.12,'square',0.022*v,t)})},
+ horn:(v,id,dt)=>clacson(v==null?1:v,id,dt||0,.3),
+ carosello:(v,id)=>{v=v==null?1:v;id=id||['fiat127','alfetta','fiat500','fiat131'][Math.random()*4|0];[0,0.22,0.44,0.6,0.76].forEach((t,i)=>clacson(v*.8,id,t,i<3?0.15:0.11))},
  hit:()=>tone(140,0.1,'triangle',0.06),punch:()=>noise(0.07,300,1,0.15),splash:()=>noise(0.8,900,0.4,0.2,'lowpass'),firework:v=>noise(0.4,500,0.5,0.06*(v==null?1:v),'lowpass')};
 /* motore della macchina del giocatore: un suono per modello */
 let ENG=null;

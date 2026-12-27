@@ -53,7 +53,7 @@ with sync_playwright() as p:
     if 'v4' in Q:
         pg=apri('v4');print('V4',st(pg));foto(pg,'c4_0');va(pg,35.6,222.4 if False else 221.2);print(len(dial(pg)),st(pg));va(pg,49.5,227);foto(pg,'c4_1');sali(pg,'tug');print(st(pg))
         r=pg.evaluate("""(()=>{const P=__pc,L=[];for(let i=0;i<1400;i++){const A=P.S4.aereo,c=P.PL.car;if(P.M.f===2&&i>200){c.x=A.x+Math.sin(A.ang)*1.6-Math.cos(A.ang)*1.35;c.z=A.z+Math.cos(A.ang)*1.6+Math.sin(A.ang)*1.35;c.ang=A.ang;c.vf=A.v}P.step(1,.03);if(i%100===0)L.push([+A.x.toFixed(1),+A.z.toFixed(1),+A.v.toFixed(1),+A.y.toFixed(1),P.M.f,+P.M.pr.toFixed(2)]);if(i===290)break}return L})()""");print(r);foto(pg,'c4_2')
-        r=pg.evaluate("(()=>{const P=__pc,L=[];for(let i=0;i<1300;i++){P.step(1,.03);const A=P.S4.aereo;if(!A)break;if(i%130===0)L.push([Math.round(A.x),+A.z.toFixed(1),+A.v.toFixed(1),+A.y.toFixed(1),P.M.f])}return L})()");print(r,st(pg));foto(pg,'c4_3')
+        r=pg.evaluate("(()=>{const P=__pc,L=[];for(let i=0;i<1300;i++){P.S.heat=0;P.step(1,.03);const A=P.S4.aereo;if(!A)break;if(i%130===0)L.push([Math.round(A.x),+A.z.toFixed(1),+A.v.toFixed(1),+A.y.toFixed(1),P.M.f])}return L})()");print(r,st(pg));foto(pg,'c4_3')
         pg.evaluate("for(const v of [...__pc.VEH])if(v.kind==='police'){v.x=3;v.z=100}for(const q of __pc.PEDS)if(q.team==='cop')q.remove=true");va(pg,25,220.5);T=dial(pg);print(T[-1:]);attesa(pg,'v5');print(st(pg));fine(pg,'v4')
     if 'v5' in Q:
         pg=apri('v5');pg.wait_for_timeout(500);print('V5',st(pg));foto(pg,'c5_0');n=pg.evaluate("__pc.M.nan?[__pc.M.nan.x,__pc.M.nan.z]:null");va(pg,n[0],n[1]+1.4);print(dial(pg,[0])[-1:],st(pg),pg.evaluate("__pc.S.flags.comb"));va(pg,37.5,253.6)
