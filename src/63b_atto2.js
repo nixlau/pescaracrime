@@ -22,63 +22,88 @@ function segno(p,k){const r=new THREE.Mesh(segnoG,segnoM[k]);r.position.y=.05;r.
 const cadute=()=>S.ph==='n5'?S.flags.koA2||0:0,facile=()=>cadute()>=2;
 const amico=(x,z,gx,gz)=>{const p=spawnPed('gang',x,z,{keep:true,look:PONTE,wep:'pist',hostile:false,amico:true,hp:200,guardX:gx==null?x:gx,guardZ:gz==null?z:gz});return segno(p,'a')};
 function alleati(dt){const k=facile()?1.6:1;for(const a of M.ami||[]){if(a.dead)continue;const gx=a.guardX-a.x,gz=a.guardZ-a.z;if(Math.hypot(gx,gz)>.6)stepPed(a,gx,gz,2.9,dt);
-  a.sp=(a.sp==null?.4+Math.random():a.sp)-dt;if(a.sp>0)continue;let b=null,bd=13;for(const p of M.nem||[]){if(p.dead)continue;const d=Math.hypot(p.x-a.x,p.z-a.z);if(d<bd&&losClear(a.x,a.z,p.x,p.z)){bd=d;b=p}}a.sp=b?.75+Math.random()*.5:.25;if(!b)continue;
-  a.ang=Math.atan2(-(b.x-a.x),-(b.z-a.z));a.p.aim=.5;sfx.gun('pist',.35);const ok=Math.random()<.42*k,j=()=>ok?0:(Math.random()-.5)*1.4;TRC.add(a.x,a.z,b.x+j(),b.z+j());b.alert=true;
-  if(ok)pedHurt(b,13*k,false,[(b.x-a.x)/bd,(b.z-a.z)/bd]);
-  // chi si trova sotto il fuoco dei tuoi pensa a loro, non a te
-  if(!b.dead&&Math.random()<.38*k){b.cd=Math.max(b.cd,1.1);b.ang=Math.atan2(-(a.x-b.x),-(a.z-b.z));b.p.aim=.4;TRC.add(b.x,b.z,a.x+(Math.random()-.5)*1.2,a.z+(Math.random()-.5)*1.2);sfx.gun('pist',.3)}}}
+  a.sp=(a.sp==null?.4+Math.random():a.sp)-dt;if(a.sp>0)continue;let b=null,bd=13;for(const p of M.nem||[]){if(p.dead)continue;const d=Math.hypot(p.x-a.x,p.z-a.z);if(d<bd&&losClear(a.x,a.z,p.x,p.z)){bd=d;b=p}}a.sp=b?.85+Math.random()*.6:.25;if(!b)continue;
+  a.ang=Math.atan2(-(b.x-a.x),-(b.z-a.z));a.p.aim=.5;sfx.gun('pist',.35);const ok=Math.random()<.36*k,j=()=>ok?0:(Math.random()-.5)*1.4;TRC.add(a.x,a.z,b.x+j(),b.z+j());b.alert=true;
+  if(ok)pedHurt(b,11*k,false,[(b.x-a.x)/bd,(b.z-a.z)/bd])}
+ // i nemici sparano anche ai tuoi, e fanno male: chi mira a loro in quel momento non mira a te
+ for(const b of M.nem||[]){if(b.dead||!b.alert)continue;b.ta=(b.ta==null?.6+Math.random():b.ta)-dt;if(b.ta>0)continue;b.ta=1+Math.random()*.7;const mani=b.wep==='mani';let a=null,ad=mani?1.3:10;for(const q of M.ami||[]){if(q.dead)continue;const d=Math.hypot(q.x-b.x,q.z-b.z);if(d<ad&&losClear(b.x,b.z,q.x,q.z)){ad=d;a=q}}
+  if(!a||Math.random()>.5)continue;b.cd=Math.max(b.cd,.8);b.ang=Math.atan2(-(a.x-b.x),-(a.z-b.z));b.p.aim=.4;const fine=M.destino===a,ok=fine||Math.random()<(facile()?.25:.42),j=()=>ok?0:(Math.random()-.5)*1.4;
+  if(mani)sfx.punch();else{TRC.add(b.x,b.z,a.x+j(),a.z+j());sfx.gun(b.wep,.3)}if(ok)pedHurt(a,fine?999:b.wep==='lup'?26:15,false,[(a.x-b.x)/ad,(a.z-b.z)/ad])}}
 /* nemici alla portata di uno solo: mirano peggio, e ancora peggio se sei già caduto qui */
 const miraA2=()=>facile()?.12:(isTouch?.4:.46)-cadute()*.06;
 const nemA2=(x,z,o)=>segno(spawnPed('sd',x,z,Object.assign({keep:true,guardX:x,guardZ:z,acc:miraA2(),hp:facile()?42:70,look:SDON},o||{})),'n');
-const fiato=()=>{S.hp=Math.min(100,S.hp+50);S.ammo.pist=Math.max(S.ammo.pist||0,40);S.own.pist=true;for(const p of[...PICKS])if(p.a2)takePick(p);M.cura=[addPick('hp',17.6,171.3,0,{life:Infinity,a2:1}),addPick('arm',25.4,171.3,0,{life:Infinity,a2:1})]};
+const fiato=n=>{S.hp=Math.min(100,S.hp+(n||50));S.ammo.pist=Math.max(S.ammo.pist||0,60);S.own.pist=true;for(const p of[...PICKS])if(p.a2)takePick(p);M.cura=[addPick('hp',17.6,171.3,0,{life:Infinity,a2:1}),addPick('arm',25.4,171.3,0,{life:Infinity,a2:1})]};
 /* a terra durante uno scontro dell'Atto II: niente ospedale e niente conto, si riparte da lì */
 const SCONTRI={n5:['Ti hanno steso nel cortile. I tuoi ti hanno tirato fuori per la giacca.',21.5,161.5],n9:['Ti hanno steso davanti al Bar Totocalcio. I tuoi ti hanno caricato in macchina.',52,187.5]};
 async function rialzati(ph){const[t,x,z]=SCONTRI[ph];if(ph==='n5')S.flags.koA2=(S.flags.koA2||0)+1;scene.remove(PL.p.g);PL.p=makePerson({shirt:'#c98a2e',pants:'#26344f',hair:'#141414',skin:'#d9a57c'});scene.add(PL.p.g);if(PL.car)exitCarForce();PL.car=null;S.ph='wait';S.loot=0;placeOnFoot(x,z);
  await choose(ph==='n5'&&S.flags.koA2>=2?t+' Stavolta il Saraceno manda altri due uomini, e a te un giubbotto nuovo.':t,['Riprova da qui'],'A TERRA');sgombra(true);S.hp=100;S.arm=ph==='n5'&&S.flags.koA2>=2?100:Math.max(S.arm,50);S.heat=0;S.calmT=0;for(const v of[...VEH])if(v.kind==='police')killVeh(v);for(const p of[...PEDS])if(p.team==='cop')removePed(p);placeOnFoot(...freeSpotNear(x,z));go(ph)}
 
 /* il cortile vive: i tuoi si chiamano per nome, i vicini gridano dai balconi, chi sta di guardia fischia */
-const NOMI=['Mimmo','Peppe','Zampetta','il Sordo','Nunzio','lo Svizzero'];
+const NOMI=['Mimmo','Peppe','Zampetta','il Sordo','Nunzio','lo Svizzero','Tarcisio','il Geometra','Rocchino','Sandro'];
 const BALC=()=>({x:Math.random()<.5?17.3:25.7,y:2.2+Math.random()*2.2,z:163.5+Math.random()*7});
-const GRIDA={dentro:['«Piano. Guarda i balconi.»','«Io a destra, tu a sinistra.»'],spara:['«Dietro! Uno dietro!»','«Coprimi!»','«Sta\' basso, scemo!»'],giu:['«Uno in meno!»','«Questo non torna.»','«E due!»'],male:['«Stai perdendo sangue! Dietro di noi!»','«Vieni qua, ti copro io!»'],
+const GRIDA={dentro:['«Piano. Guarda i balconi.»','«Io a destra, tu a sinistra.»'],spara:['«Dietro! Uno dietro!»','«Coprimi!»','«Sta\' basso, scemo!»'],giu:['«Uno in meno!»','«Questo non torna.»','«E due!»'],morto:['«Hanno preso NOME! NOME!»','«NOME! Rispondi! ...Bastardi.»','«NOME è andato. Non ti fermare, spara!»'],scale:['«Le scale! Escono dalle scale!»','«Dietro, dietro! Dal portone in fondo!»'],
+ male:['«Stai perdendo sangue! Dietro di noi!»','«Vieni qua, ti copro io!»'],
  nem:['«Il cortile è nostro!»','«Uscite, morti di fame!»','«Rocco vi saluta!»'],balc:['«Fatela finita! C\'è una creatura che dorme!»','«Chiudi la finestra, Antonie\'! Chiudi!»','«Sparate a casa vostra!»','«Ho chiamato i Carabinieri! ...Non rispondono.»','«Via dalla finestra, tutti per terra!»'],
  calma:['«È finita?» «Statti giù.»','«Mimmo, tua madre ti cerca. Pure adesso.»','«Domani chi li raccoglie, i vetri?»']};
+const morto=(a)=>{const n=a.nome||'uno dei nostri';(S.flags.n5morti=S.flags.n5morti||[]).push(n);toast(n+' è a terra. Non si rialza.');M.gr=3.5;const v=pick(alive(M.ami).filter(q=>q!==a));if(v)fumetto(v,pick(GRIDA.morto).replace(/NOME/g,n),3.4,'amico')};
+/* uno del Ponte nel cortile: ha un nome, e può morire */
+const delPonte=(x,z,gx,gz)=>{const via=(S.flags.n5morti||[]).concat((M.ami||[]).map(a=>a.nome)),a=amico(x,z,gx,gz),giu=a.onDeath;a.hp=facile()?190:125;a.nome=NOMI.find(n=>!via.includes(n))||'Un ragazzo di Via Tavo';a.onDeath=()=>{giu();morto(a)};return a};
 let ultimeG=[];function grida(k,chi,cls){if(!chi)return;const L=GRIDA[k].filter(t=>!ultimeG.includes(t)),t=pick(L.length?L:GRIDA[k]);ultimeG.push(t);if(ultimeG.length>9)ultimeG.shift();fumetto(chi,t,null,cls)}
 function cortileVivo(dt,n){const A=alive(M.ami),N=alive(M.nem).filter(p=>p.alert);M.gr=(M.gr==null?1.5:M.gr)-dt;if(M.nP!=null&&n<M.nP){grida('giu',pick(A),'amico');M.gr=3}M.nP=n;if(S.hp<38&&!M.gm){M.gm=true;grida('male',pick(A),'amico')}if(S.hp>70)M.gm=false;
  if(M.gr>0)return;M.gr=3.2+Math.random()*2.6;const q=Math.random();if(!n||!N.length){if(M.f>1&&q<.7)grida('calma',BALC(),'balc');return}if(q<.38)grida('balc',BALC(),'balc');else if(q<.7)grida('spara',pick(A),'amico');else grida('nem',pick(N.filter(p=>dist2P(p.x,p.z)<12)),'nem')}
 /* ---------------------------------------------------------------- N5 · Il cortile: riprenderlo e tenerlo. Punti di ripresa: S.flags.n5w (1 = cortile ripreso, 2 = prima auto respinta) */
 const nellaCorte=(x,z)=>x>16.5&&x<26&&z>160&&z<172;
 const POSTI=[[19.6,164],[23.6,164],[21.6,162.6],[18.6,166.6],[24.6,166.6],[21.5,165.4]];
-STEPS.n5={setup(){const w=S.flags.n5vista?S.flags.n5w||0:0;M.f=!S.flags.n5vista?0:w?w+1:1;M.civ0=S.civ||0;M.nem=[];M.ami=[];M.bfs=0;M.at=4;setMusic('ferro78');fiato();
+/* le ondate: chi arriva e da dove. p pistola, c corridore a mani nude, d doppietta, m mitra. Da: arco (a piedi), scale (dal portone in fondo), auto */
+const ONDATE=[
+ {da:[['arco','ppcp']],t:'San Donato torna a piedi, dall\'arco.'},
+ {da:[['auto','ppcc'],['arco','p',9]],t:'Una macchina, dalla Tiburtina.'},
+ {da:[['scale','cpc'],['arco','ppd',5]],t:'Sono passati dalle cantine: occhio alle scale in fondo.'},
+ {da:[['auto','pdcp',0,1],['scale','cp',10]],t:'Un furgone. E altri dalle scale.'},
+ {da:[['arco','ppc'],['scale','dcp',6],['auto','mpp',12]],t:'Vengono tutti. È l\'ultima.'}];
+const TIPI={p:{},c:{wep:'mani',spd:3.7,hp:48,look:{shirt:'#7fd64a',pants:'#1f2937',sleeve:'#d9a57c'}},d:{wep:'lup',hp:95,spd:2.2,look:{shirt:'#1c7a38',pants:'#15171c',cap:'#15171c',sleeve:'#1c7a38'}},m:{wep:'mitra',hp:165,spd:2.3,look:{shirt:'#e6dcc6',pants:'#2a2a2a',hair:'#1a1a1a',sleeve:'#27b34f'}}};
+function arriva(t,x,z){const o=Object.assign({alert:true,fiuta:true},TIPI[t]);if(facile()&&o.hp)o.hp*=.65;const[a,b]=freeSpotNear(x,z),p=nemA2(a,b,o);if(t==='m')p.acc*=.8;M.nem.push(p);return p}
+function ondata(w){M.coda=[];M.wt=0;const O=ONDATE[w-1];for(const[da,chi,dopo,lato]of O.da){let L=[...chi];if(facile())L=L.slice(0,Math.max(1,Math.ceil(L.length*.65)));if(da==='auto')M.coda.push({t:dopo||0,da,L,lato});else L.forEach((c,i)=>M.coda.push({t:(dopo||0)+i*.9,da,L:[c],i}))}M.att0=O.da.reduce((n,d)=>n+d[1].length,0)}
+STEPS.n5={setup(){const w=S.flags.n5vista?S.flags.n5w||0:0;M.f=!S.flags.n5vista?0:w?2:1;M.w=Math.min(w||1,ONDATE.length);M.civ0=S.civ||0;M.nem=[];M.ami=[];M.coda=null;M.bfs=0;M.at=5;setMusic('ferro78');fiato();if(!w)S.flags.n5morti=[];
   M.sar=saraceno(28.6,157.5);M.sar.amico=true;
-  if(w)for(let i=0;i<3;i++)M.ami.push(amico(...POSTI[i]));else for(const[x,z]of[[27.4,160.5],[29.4,160.4],[30.6,160.5]])M.ami.push(amico(x,z));
-  if(facile())for(let i=0;i<2;i++)M.ami.push(w?amico(...POSTI[3+i]):amico(26+i*.9,160.5));
-  if(!w)for(const[x,z]of[[18.6,164.8],[24.4,165.6],[19.6,169.4],[23.4,170]])M.nem.push(nemA2(x,z,{leash:[21.5,166.5,8.5]}));
+  if(w)for(let i=0;i<3;i++)M.ami.push(delPonte(...POSTI[i]));else for(const[x,z]of[[27.4,160.5],[29.4,160.4],[30.6,160.5]])M.ami.push(delPonte(x,z));
+  if(facile())for(let i=0;i<2;i++)M.ami.push(w?delPonte(...POSTI[3+i]):delPonte(26+i*.9,160.5));
+  if(!w)for(const[x,z,t]of[[18.6,164.8,'p'],[24.4,165.6,'p'],[21.5,167.4,'c'],[19.6,169.4,'p'],[23.4,170,'d']])M.nem.push(nemA2(x,z,Object.assign({leash:[21.5,166.5,8.5]},TIPI[t])));
   if(!VEH.some(v=>v.mission))vicino('fiat131','#8a1c1c',31,157.5);if(!w){setObj('Rancitelli: parla con il Saraceno',M.sar.x,M.sar.z);big('IL FERRO DI CAVALLO')}},
  tick(dt){if(busy())return;const vivi=alive(M.nem),n=vivi.length,nn=n+(n===1?' nemico':' nemici');
   if(M.f===0){setObj('Rancitelli: parla con il Saraceno',M.sar.x,M.sar.z);if(M.t||!aPiedi()||!nearXZ(M.sar.x,M.sar.z,2))return;M.t=true;(async()=>{
     await say('Prima di mandarti là dentro voglio che tu sappia per cosa rischi. Guarda bene.','IL SARACENO');await filmato(FILM_CORTILE);
     const c=await choose('Adesso lo sai. Hai qualcosa da dire?',['«In quella fila c\'era anche Gettone»','«Chi gli ha detto l\'ora?»','«Dimmi che devo fare»'],'IL SARACENO');S.flags.detto=c;
     await say(c===0?'Gettone è uno che paga. Se non compra da noi compra da San Donato. Per lui non cambia niente. Per te sì.':c===1?'Uno dei nostri, di sicuro. Chi è lo scopriamo dopo. Prima ci riprendiamo il cortile.':'Così mi piaci.','IL SARACENO');
-    await say(['Dentro sono in quattro, in maglia verde. I nostri hanno la camicia chiara: tre vengono con te.','Prima li cacciate. Poi resti nel cortile, perché torneranno con due macchine. Se tieni fino alla fine, è nostro.'],'IL SARACENO');
-    if(!(S.ammo.pist>40)){giveWeapon('pist',60);toast('Ricevuto: BERETTA 9MM · 60 colpi')}S.flags.n5vista=true;S.flags.n5w=0;M.f=1;save()})();return}
+    await say(['Dentro sono in cinque, in maglia verde. I nostri hanno la camicia chiara: Mimmo, Peppe e Zampetta vengono con te.','Prima li cacciate. Poi resti nel cortile, perché torneranno, e non una volta sola. Se tieni fino alla fine, è nostro.','E guardami i ragazzi. Mimmo ha ventun anni.'],'IL SARACENO');
+    if(!(S.ammo.pist>60)){giveWeapon('pist',72);toast('Ricevuto: BERETTA 9MM · 72 colpi')}S.flags.n5vista=true;S.flags.n5w=0;M.f=1;save()})();return}
   if((M.bfs-=dt)<=0){M.bfs=.5;const[px,pz]=ppos();bfsW(Math.floor(px),Math.floor(pz))}
   if(!M.av&&M.f===1&&nearXZ(21.5,161,6)){M.av=true;toast('Cerchio azzurro: i tuoi. Cerchio rosso: San Donato.');M.ami.forEach((a,i)=>{a.guardX=19.8+i*.9;a.guardZ=160.6})}
-  if(M.av&&!M.dentro&&nellaCorte(PL.x,PL.z)&&PL.z>162&&aPiedi()){M.dentro=true;M.ami.forEach((a,i)=>{[a.guardX,a.guardZ]=POSTI[i%6]});for(const p of vivi)if(dist2P(p.x,p.z)<9)p.alert=true;setMusic('questura');fumetto(M.ami[0],'«Io a destra. Tu resta in mezzo.»',null,'amico');for(let i=0;i<4;i++)setTimeout(()=>sfx.tapparella(.8),500+i*420)}
+  if(M.av&&!M.dentro&&nellaCorte(PL.x,PL.z)&&PL.z>162&&aPiedi()){M.dentro=true;M.ami.forEach((a,i)=>{[a.guardX,a.guardZ]=POSTI[i%6]});for(const p of vivi)if(dist2P(p.x,p.z)<9)p.alert=true;setMusic('questura');fumetto(alive(M.ami)[0],'«Io a destra. Tu resta in mezzo.»',null,'amico');for(let i=0;i<4;i++)setTimeout(()=>sfx.tapparella(.8),500+i*420)}
   alleati(dt);cortileVivo(dt,n);M.mus=n&&(M.dentro||M.f>1)?'questura':M.f===1?'ferro78':null;
-  if(M.f===1){setObj('Entra nel cortile e caccia San Donato · '+nn,21.5,167);if(!n){M.f=2;M.at=8;S.flags.n5w=1;fiato();save();big('CORTILE RIPRESO');toast('Il cortile è di nuovo del Ponte. Resta dentro: stanno per tornare.')}return}
-  if(M.f===2||M.f===3){const w=M.f===2?0:1;setObj(n?'Difendi il cortile · '+nn:M.at>0?'Resta nel cortile: tra poco tornano':'Difendi il cortile: sta arrivando un\'auto di San Donato',21.5,167);
-   // alla seconda auto arrivano i rinforzi del Ponte
-   if(w&&M.rin>0&&(M.rin-=dt)<=0){big('ARRIVANO I NOSTRI');toast('Il Saraceno ha mandato altri tre uomini. Entrano adesso dall\'arco.');for(let i=0;i<3;i++){const a=amico(20.2+i*1.3,159.8,...POSTI[3+i]);M.ami.push(a);if(!i)fumetto(a,'«Il Ponte! È arrivato il Ponte!»',null,'amico')}}
-   if(M.at>0){if(!M.fi&&M.at<3.2){M.fi=true;sfx.fischio();fumetto({x:25.6,y:4.2,z:164},w?'«Un\'altra! Un furgone!»':'«Arrivano! Una macchina, dalla Tiburtina!»',3,'balc')}if((M.at-=dt)<=0){M.fi=false;M.auto=autista(w?'fiat238':'fiat131',w?'#3f5a45':'#1f7a4d',w?6:50,158.5,w?17:26,158.6,6.6);M.arr=13;if(w)M.rin=2.5}return}
-   if(M.arr>0){M.arr-=dt;const v=M.auto,ok=v&&VEH.includes(v),qui=ok&&Math.hypot(v.x-21.5,v.z-158.6)<8;if(qui||M.arr<=0||!ok){M.arr=0;let x=w?16:27,z=158.6;if(ok){x=v.x;z=v.z;v.kind='parked';v.rot=null;v.vf=v.vl=0;v.J=0}
-     for(let i=0;i<(w?4:3);i++){const[a,b]=freeSpotNear(x+(i%2?1.4:-1.4),z+1.4+(i>1?.8:0));M.nem.push(nemA2(a,b,{alert:true,fiuta:true}))}}return}
-   if(!n){if(!w){M.f=3;M.at=9;S.flags.n5w=2;fiato();save();toast('Respinti. Riprendi fiato: ne arriva un\'altra.')}else{M.f=4;fiato();S.flags.koA2=0;big('IL CORTILE È NOSTRO')}}
-   else if(!nearXZ(21.5,166,30)){M.fuga=(M.fuga||0)+dt;if(M.fuga>1)setHint('Torna nel cortile, o se lo riprendono');if(M.fuga>14)return rifaiQui('Ti sei allontanato e San Donato si è ripreso il cortile.','n5',21.5,161.5)}else M.fuga=0;return}
+  if(M.f===1){setObj('Entra nel cortile e caccia San Donato · '+nn,21.5,167);if(!n){M.f=2;M.w=1;M.at=9;S.flags.n5w=1;fiato();save();big('CORTILE RIPRESO');toast('Il cortile è di nuovo del Ponte. Resta dentro: adesso tornano, a ondate.')}return}
+  if(M.f===2){const tot=ONDATE.length,O=ONDATE[M.w-1],TT='Ondata '+M.w+' di '+tot;
+   if(!nearXZ(21.5,166,30)){M.fuga=(M.fuga||0)+dt;if(M.fuga>1)setHint('Torna nel cortile, o se lo riprendono');if(M.fuga>14)return rifaiQui('Ti sei allontanato e San Donato si è ripreso il cortile.','n5',21.5,161.5)}else M.fuga=0;
+   if(!M.coda){setObj(TT+' tra '+Math.max(1,Math.ceil(M.at))+' secondi: resta nel cortile',21.5,167);M.at-=dt;
+    if(!M.fi&&M.at<3.4){M.fi=true;sfx.fischio();fumetto({x:25.6,y:4.2,z:164},O.da[0][0]==='auto'?'«Arrivano! Una macchina, dalla Tiburtina!»':O.da[0][0]==='scale'?'«Le cantine! Ho sentito la porta delle cantine!»':'«Eccoli! Tornano dall\'arco!»',3,'balc')}
+    if(M.at<=0){M.fi=false;big('ONDATA '+M.w+' DI '+tot);toast(O.t);ondata(M.w);
+     // alla quarta arrivano i rinforzi del Ponte
+     if(M.w===4)M.rin=4;if(M.w>=3&&!(S.flags.n5morti||[]).length)M.dT=facile()?1e9:9}return}
+   M.wt+=dt;if(M.dT>0&&(M.dT-=dt)<=0&&!(S.flags.n5morti||[]).length)M.destino=alive(M.ami)[0];if(M.destino&&M.destino.dead)M.destino=null;
+   if(M.rin>0&&(M.rin-=dt)<=0){big('ARRIVANO I NOSTRI');toast('Il Saraceno ha mandato altri tre uomini. Entrano adesso dall\'arco.');for(let i=0;i<3;i++){const a=delPonte(20.2+i*1.3,159.8,...POSTI[3+i]);M.ami.push(a);if(!i)fumetto(a,'«Il Ponte! È arrivato il Ponte!»',null,'amico')}}
+   for(let i=0;i<M.coda.length;i++){const q=M.coda[i];if(q.auto){q.arr-=dt;const v=q.auto,ok=VEH.includes(v),qui=ok&&Math.hypot(v.x-21.5,v.z-158.6)<8;if(!qui&&ok&&q.arr>0)continue;let x=q.lato?16:27,z=158.6;if(ok){x=v.x;z=v.z;v.kind='parked';v.rot=null;v.vf=v.vl=0;v.J=0}q.L.forEach((c,k)=>arriva(c,x+(k%2?1.4:-1.4),z+1.4+(k>1?.8:0)));M.coda.splice(i--,1);continue}
+    if(M.wt<q.t||n>=(isTouch?7:9))continue;
+    if(q.da==='auto'){const v=autista(q.lato?'fiat238':'fiat131',q.lato?'#3f5a45':'#1f7a4d',q.lato?6:50,158.5,q.lato?17:26,158.6,6.6);if(!v){q.da='arco';continue}q.auto=v;q.arr=13;M.auto=M.auto&&VEH.includes(M.auto)?M.auto:v;(M.aut2=M.aut2||[]).push(v);continue}
+    if(q.da==='scale'&&!q.i){sfx.crash(.2);const a=pick(alive(M.ami));if(a)fumetto(a,pick(GRIDA.scale),2.6,'amico')}
+    arriva(q.L[0],q.da==='scale'?(q.i%2?24.6:18.4):20.4+q.i%3,q.da==='scale'?171.2:159.2);M.coda.splice(i--,1)}
+   const m=n+M.coda.reduce((k,q)=>k+q.L.length,0);setObj(TT+' · '+(m===1?'ne resta uno':'ne restano '+m),21.5,167);
+   if(!M.coda.length&&!alive(M.nem).length){M.coda=null;if(M.w>=tot){M.f=4;fiato();S.flags.koA2=0;big('IL CORTILE È NOSTRO')}else{M.w++;M.at=M.w===5?11:8;S.flags.n5w=M.w;fiato(35);save();toast('Respinti. Le cure e il giubbotto sono in fondo al cortile. Ne arrivano altri.')}}return}
   if(M.f===4){const v=M.auto&&VEH.includes(M.auto)?M.auto:{x:17,z:158.6};setObj('L\'auto di San Donato ha la radio accesa: vai a sentire',v.x,v.z);if(!nearXZ(v.x,v.z,2.6)||M.t2)return;M.t2=true;(async()=>{
     await say(['È Radio Libera, il programma delle dediche.','«...e questa, come ogni notte, è per gli amici di Via Tavo. Alle undici in punto. Da chi vi vuole bene.»'],'L\'AUTORADIO');
     await say(['Le undici. L\'ora in cui cambia la nostra guardia. È così che li avvisano: con una dedica alla radio.','Secondo me a parlare è Gettone. Sta in ospedale, ha bisogno di soldi e un telefono nel corridoio.'],'IL SARACENO');
     const c=await choose('Vuole sapere se sei d\'accordo.',['«Gettone dorme da nove giorni»','«Trovo io chi è stato»','Non dire niente'],'IL SARACENO');S.flags.difeso=c;
     await say(c===0?'Allora portami il nome di quello vero. Comincia dalla radio.':c===1?'Hai fino a domani notte. Comincia dalla radio.':'Allora vai alla radio e fatti dire chi manda quella dedica. Voglio esserne sicuro.','IL SARACENO');
+    {const D=S.flags.n5morti||[];if(D.length)await say([D.length===1?D[0]+' è rimasto là sotto. Lo hanno coperto con un lenzuolo steso ad asciugare.':D.slice(0,-1).join(', ')+' e '+D[D.length-1]+' sono rimasti là sotto. Li hanno coperti con le lenzuola stese ad asciugare.',D.includes('Mimmo')?'Mimmo aveva ventun anni. Dalla madre ci vado io, e tu vieni con me.':'Alle famiglie ci penso io. Così si dice.'],'IL SARACENO')}
     const g=(S.civ||0)-M.civ0;S.flags.corteCivili=g;if(g>0)await say('E stanotte è morto uno che abitava qui e non c\'entrava niente. Alla moglie ci devo parlare io.','IL SARACENO');
     S.lire+=3000000;big('+ L. 3.000.000');const q=freeSpotNear(31,157.5);sgombra(false);vicino('a112','#f2c230',q[0],q[1]);go('n6')})()}}};
 

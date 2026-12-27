@@ -35,7 +35,7 @@ with sync_playwright() as p:
             if k==1:foto(pg,'b5_1')
             if r==0:break
         print("corte ripresa:",st(pg))
-        for w in (1,2):
+        for w in range(1,6):
             pg.evaluate("__pc.step(120,.05)");print("  auto:",pg.evaluate("(()=>{const v=__pc.M.auto;return v&&[v.id,v.kind,+v.x.toFixed(1),+v.z.toFixed(1)]})()"),end=" ")
             for k in range(40):
                 r=pg.evaluate(BOT,20)
