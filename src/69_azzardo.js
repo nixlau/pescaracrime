@@ -71,6 +71,13 @@ function scopa(LUI){return new Promise(async res=>{const deck=mazzo(),IO=(S.nick
  draw(`Finita: ${IO} ${pts.p} — ${LUI} ${pts.t}`);await attendi(1200);chiudiTavolo(el);await say(['Contiamo: '+why.join(', ')+'.'+(sp+st?' Scope: '+sp+' tue, '+st+' mie.':''),'Tu '+pts.p+', io '+pts.t+'.'],LUI);res(pts.p-pts.t)})}
 
 /* SETTE E MEZZO: lui tiene il banco. Restituisce quanto hai vinto o perso */
+/* il banco ragiona come uno che sa giocare: vede le tue carte scoperte, non la prima, e non bara. Se non hai dichiarato sette e mezzo sa che hai al massimo 7,
+   e siccome a pari vince lui, con 7 sta sempre. Sotto, tira solo se le carte rimaste gli danno più probabilità di vincere che stare */
+function bancoTira(lui,tu,dichiarato){const v=smVal(lui);if(v>=7.5)return false;if(dichiarato)return true;if(v>=7)return false;
+ const vis=tu.slice(1),R=[];for(const s of SUITS)for(let n=1;n<=10;n++)if(![...lui,...vis].some(c=>c.s===s&&c.v===n))R.push({s,v:n});
+ const P=[];let tot=0;for(const c of R){const t=smVal([c,...vis]);if(t>7)continue;const w=t<=3?.08:t<5?.35:t<5.5?.7:1;P.push([t,w]);tot+=w}if(!tot)return false;
+ const sto=x=>P.reduce((a,[t,w])=>a+(t<=x?w:0),0)/tot,vince=(h,k)=>{const x=smVal(h);if(x>7.5)return 0;return k?Math.max(sto(x),tira(h,k)):sto(x)},tira=(h,k)=>R.reduce((a,c)=>a+(h.includes(c)?0:vince([...h,c],k-1)),0)/(R.length-h.length+lui.length);
+ return tira(lui,2)>sto(v)+.02}
 function setteMezzo(LUI,POSTE){return new Promise(async res=>{const el=$('#scopa'),IO=(S.nick||'Tu').toUpperCase();el.classList.add('sm');apriTavolo(el);let net=0,deck=mazzo(),me=[],tn=[],hide=true,bet=0;
  const draw=(msg,fresh)=>{$('#sOpp').innerHTML=`<span class="lab">BANCO · ${LUI}</span>`+tn.map((c,i)=>i===0&&hide?'<div class="cd back"></div>':cardHTML(c,fresh==='t'&&i===tn.length-1?'new':'','sm')).join('')+(tn.length&&!hide?`<span class="lab">= ${smF(smVal(tn))}</span>`:'');$('#sHand').innerHTML=`<span class="lab">${IO}</span>`+me.map((c,i)=>cardHTML(c,fresh==='p'&&i===me.length-1?'new':'','sm')).join('')+(me.length?`<span class="lab">= ${smF(smVal(me))}</span>`:'');$('#sInfo').innerHTML=(msg||'')+`<br><b>SETTE E MEZZO</b> · puntata ${bet?fmtL(bet):'—'} · in tasca ${fmtL(S.lire)}`};
  const take=()=>{if(!deck.length)deck=mazzo();return deck.pop()};
@@ -78,8 +85,8 @@ function setteMezzo(LUI,POSTE){return new Promise(async res=>{const el=$('#scopa
   const bi=await sbChoice(bets.map(b=>'Punta '+fmtL(b)).concat(['Basta così']));if(bi===bets.length)break;bet=bets[bi];me.push(take());tn.push(take());draw('La tua carta. '+LUI+' tiene la sua coperta.','p');tone(500,.05);let bust=false;
   for(;;){const v=smVal(me);if(v>7.5){bust=true;break}if(v===7.5)break;if(await sbChoice(['Carta','Sto']))break;me.push(take());tone(520,.05);draw(smVal(me)>7.5?'Sballato.':'Un\'altra carta.','p')}
   if(bust){S.lire-=bet;net-=bet;tone(160,.3,'sawtooth',.05);draw(`Hai sballato con ${smF(smVal(me))}. ${LUI} incassa ${fmtL(bet)}.`);await attendi(1700);continue}
-  const reale=me.length===2&&me.some(c=>c.v===7)&&me.some(c=>c.v>7&&!(c.s==='denari'&&c.v===10));hide=false;draw(LUI+' scopre la sua carta.','t');await attendi(900);
-  const vis=me.slice(1).reduce((t,c)=>t+(c.v<=7?c.v:.5),0),target=Math.min(7.5,Math.max(5,vis+2));while(smVal(tn)<target){tn.push(take());tone(440,.05);draw(LUI+' si dà carta.','t');await attendi(800)}
+  const reale=me.length===2&&me.some(c=>c.v===7)&&me.some(c=>c.v>7&&!(c.s==='denari'&&c.v===10));hide=false;const dich=smVal(me)===7.5;draw(dich?'Sette e mezzo: lo dichiari e scopri. '+LUI+' può solo pareggiare, quindi deve tirare.':LUI+' scopre la sua carta.','t');await attendi(dich?1900:900);
+  while(bancoTira(tn,me,dich)){tn.push(take());tone(440,.05);draw(LUI+' si dà carta.','t');await attendi(800)}if(smVal(tn)<7.5){draw(LUI+' sta.');await attendi(700)}
   const pv=smVal(me),tv=smVal(tn);if(tv>7.5||pv>tv){const w=reale?bet*2:bet;S.lire+=w;net+=w;sfx.jingle();if(reale)urlo('SETTE E MEZZO!');draw(`${tv>7.5?LUI+' sballa.':`Tu ${smF(pv)}, ${LUI} ${smF(tv)}.`} Vinci ${fmtL(w)}${reale?': sette e mezzo reale, paga doppio':''}.`)}else{S.lire-=bet;net-=bet;tone(200,.3,'sawtooth',.05);draw(`Tu ${smF(pv)}, ${LUI} ${smF(tv)}. ${pv===tv?'Pari: vince il banco.':'Vince il banco.'} Perdi ${fmtL(bet)}.`)}await attendi(1900)}
  el.classList.remove('sm');$('#sBtns').innerHTML='';chiudiTavolo(el);res(net)})}
 
