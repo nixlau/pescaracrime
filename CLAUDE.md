@@ -74,6 +74,8 @@ I tre livelli hanno numeri propri per gli schermi tattili (`PATCH` di `hd_10_cor
 `src/63b_atto2.js`: `n5` il cortile (nei testi del gioco si dice sempre "cortile", non "corte"), `n6` la dedica (tre cabine, indizi dalla radio), `n7` il pedinamento, `n8` il nome, `n9` la cassa e i ponti chiusi, poi `finaleA2`. Scelte salvate in `S.flags`: `difeso`, `corteCivili`, `quaderno`, `nome` (nando, nessuno, gettone), `cesto`, `telefonata`, `gettoni`: servono agli atti dopo.
 `autista(modello, colore, x, z, arrivoX, arrivoZ, velocità)` mette in strada un'auto che va da un punto all'altro rispettando corsie e incroci (`v.rot`, `rotteVerso`). `fiuta:true` su un nemico gli fa girare gli angoli per cercarti. `HDX.ferro(anno)` cambia il Ferro di Cavallo: cantiere nel 1982, panni stesi e balconi dal 1984.
 
+`n9` (Bar Totocalcio): il cortile del bar si apre solo a ovest, su x=38. Nemici contati solo se davvero davanti al bar; `S.flags.n9borsa` è un punto di ripresa; `HEATCAP.n9` scende a ogni tentativo; la 131 della banda porta via le volanti (`M.div`). Prove: `test/t_bar.py [volte]`, `test/t_film.py FILM_CASSA` (fotogrammi in /tmp).
+
 Scontri con alleati: `amico()` (cerchio azzurro, i colpi del giocatore non lo toccano) e `nemA2()` (cerchio rosso). Chi cade in `SCONTRI` si rialza lì, senza ospedale. La difesa del cortile è a ondate (`ONDATE`, `TIPI`: pistola, corridore, doppietta, mitra; da arco, scale o auto) e i nostri muoiono davvero: hanno un nome (`delPonte`), finiscono in `S.flags.n5morti` e il Saraceno li nomina alla fine; dalla terza ondata almeno uno cade sempre. Solo nella difesa del cortile, dalla seconda caduta (`S.flags.koA2`), diventa più facile finché non la si supera.
 
 ## Filmati di storia

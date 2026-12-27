@@ -1,0 +1,19 @@
+import sys
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+nome=sys.argv[1]
+with sync_playwright() as p:
+    b=p.chromium.launch(executable_path="/usr/bin/google-chrome",args=["--use-gl=swiftshader","--enable-unsafe-swiftshader","--ignore-gpu-blocklist"])
+    pg=b.new_page(viewport={"width":860,"height":420});e=[];pg.on("pageerror",lambda x:e.append(str(x)[:300]));pg.on("console",lambda m:m.type=='error' and e.append(m.text[:200]))
+    pg.goto(Path("out/pescara-crime.html").resolve().as_uri());pg.click("#splash");pg.wait_for_function("window.__pc",timeout=90000);pg.wait_for_timeout(1500);pg.fill("#codice","freghete");pg.click("#codOk");pg.evaluate("[...document.querySelectorAll('#prove .it')].find(e=>/Città libera/.test(e.textContent)&&/10 milioni/.test(e.textContent)).click()");pg.wait_for_function("__pc.S&&__pc.S.ph==='libero'&&document.querySelector('#card').hidden",timeout=90000)
+    n=pg.evaluate(f"__pc.{nome}.length");pg.evaluate(f"(()=>{{window.FF=0;__pc.filmato(__pc.{nome}).then(()=>window.FF=1)}})()")
+    for i in range(n):
+        try:
+            pg.wait_for_function(f"__pc.INTRO&&__pc.INTRO.i==={i}",timeout=60000);pg.evaluate("__pc.INTRO.t=__pc.INTRO.shots[__pc.INTRO.i].dur*.5");pg.wait_for_timeout(1100)
+        except Exception as x:print(i,'no',str(x)[:80]);break
+        pg.screenshot(path=f"/tmp/f{i}.png");pg.evaluate("__pc.INTRO.t=99")
+    pg.wait_for_function("window.FF",timeout=60000);print(n,e);b.close()
+from PIL import Image
+r=(n+1)//2;W=Image.new('RGB',(1720,420*r))
+for i in range(n):W.paste(Image.open(f'/tmp/f{i}.png'),((i%2)*860,(i//2)*420))
+W.save('/tmp/ff.png')
