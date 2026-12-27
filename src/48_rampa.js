@@ -28,7 +28,7 @@ function voloTick(v,dt){const w=v.volo,R=RAMPA,g=v.g;w.t+=dt;g.rotation.order='Y
   v.x=w.x+(xf-w.x)*e;v.z=w.z+(R.arrivo-w.z)*k;v.ang=w.a+wrapA(Math.PI-w.a)*e;v.vf=w.v;g.position.set(v.x,y,v.z);g.rotation.set(clamp((V0-G*w.t)*.055,-.34,.32),v.ang,Math.sin(k*Math.PI)*.07);
   if(k>=1){v.volo=null;g.rotation.set(0,v.ang,0);v.vf=Math.max(5,w.v*.82);if(!fitsV(v,v.x,v.z,v.ang)){const q=freeRoadNear({x:Math.floor(v.x),z:Math.floor(v.z)});v.x=q[0];v.z=q[1]}for(const o of VEH)if(o!==v&&Math.abs(o.x-v.x)<1.6&&Math.abs(o.z-v.z)<2.2){o.passa=.6;o.offeso=1}
    shake(.32);sfx.crash(.45);for(let i=0;i<22;i++)sp3(v.x+rnd(-.5,.5),.08,v.z+rnd(-.9,.9),rnd(-3,3),.6+Math.random()*2,rnd(-1,3),1,.75,.35,.05,.4,1);
-   S.salti=(S.salti||0)+1;const rec=w.kmh>(S.saltoRec||0);if(rec)S.saltoRec=w.kmh;big('NGULO DA PAZZI');toast('Fiume saltato a '+w.kmh+' all\'ora'+(S.salti>1?rec?': il tuo record.':'. Il record è '+S.saltoRec+'.':'. Sotto, il traffico dell\'Asse fa finta di niente.'))}}
+   S.salti=(S.salti||0)+1;const rec=w.kmh>(S.saltoRec||0);if(rec)S.saltoRec=w.kmh;big('NGULO DA PAZZI');saltoContato();toast('Fiume saltato a '+w.kmh+' all\'ora'+(S.salti>1?rec?': il tuo record.':'. Il record è '+S.saltoRec+'.':'. Sotto, il traffico dell\'Asse fa finta di niente.'))}}
  else{const vv=Math.max(1.5,Math.abs(w.v)*.62);if(!w.giu){v.z=Math.min(144.4,v.z+vv*dt);w.vy=(w.vy||0)-10*dt;w.y+=w.vy*dt;w.p=Math.max(-1.05,(w.p||.2)-dt*2.1);if(w.y<=HDX.LIVELLO+.1){w.giu=.001;sfx.splash();schizzi(v.x,v.z,50,1.2);shake(.2);big('GLU GLU');rampaPesca(v,w.kmh)}}
   else{w.giu+=dt;w.y=Math.max(-2.6,w.y-dt*.75);w.p+=(-.35-w.p)*Math.min(1,dt*2);if(Math.random()<dt*26)schizzi(v.x,v.z,1,.45)}
   g.position.set(v.x,w.y,v.z);g.rotation.set(w.p||0,v.ang,(w.giu||0)*.12)}}

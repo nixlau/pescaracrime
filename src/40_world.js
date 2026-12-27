@@ -151,7 +151,7 @@ function policeAI(v,dt){const s=v.s,l=lvl(),[px,pz]=ppos(),dx=px-v.x,dz=pz-v.z,d
  stepCar(v,{gas,steer,hand:Math.abs(da)>1.6&&Math.abs(v.vf)>8},dt);}
 let bustT=0,spawnCD=0;
 function heatTick(dt){const l=lvl();if(S.lire>=50000000&&l>=2&&l<4)addHeat(0.02*dt);const near=policeNear(15);patrolTick(dt);if(l<1&&S.heat>0)S.heat=Math.max(0,S.heat-0.015*dt);
- if(l>=1){if(near)S.calmT=Math.max(0,S.calmT-dt*2);else{S.calmT+=dt*(VEH.some(v=>v.kind==='police')?1:0.3);if(S.calmT>(l<2?6:4+l*3.5)){S.calmT=0;S.heat=Math.max(0,Math.floor(S.heat)-0.5);toast(lvl()?'Ti cercano ancora: '+WANTED_LABELS[lvl()]:'Le volanti hanno perso le tue tracce.')}}}
+ if(l>=1){if(near)S.calmT=Math.max(0,S.calmT-dt*2);else{S.calmT+=dt*oblio()*(VEH.some(v=>v.kind==='police')?1:0.3);if(S.calmT>(l<2?6:4+l*3.5)){S.calmT=0;S.heat=Math.max(0,Math.floor(S.heat)-0.5);toast(lvl()?'Ti cercano ancora: '+WANTED_LABELS[lvl()]:'Le volanti hanno perso le tue tracce.')}}}
  fieldT-=dt;if(l>=1&&fieldT<=0){fieldT=0.4;const[px,pz]=ppos();bfs(Math.floor(px),Math.floor(pz));if(PEDS.some(p=>p.team==='cop'&&!p.dead))bfsW(Math.floor(px),Math.floor(pz))}
  const pol=VEH.filter(v=>v.kind==='police'),roster=POLICE_BY_WANTED[Math.min(5,l)];spawnCD-=dt;
  if(roster.length>pol.length&&spawnCD<=0&&spawnPolice(roster[pol.length]))spawnCD=l>=4?2:3.2;
@@ -191,5 +191,5 @@ function enterCar(v){const k=v.patrol&&v.kind==='traffic'?'police':v.kind,id=v.i
  else if(!v.mine&&!v.mission){if(id==='portavalori'){toast('Portavalori: allarme collegato alla Questura!');addHeat(1.5)}else if(EMERG[id]){toast('Un\'ambulanza rubata. Con '+(isTouch?'CLACSON':'H')+' accendi la sirena e il traffico si apre.');addHeat(0.6)}else if(seen){toast('La pattuglia ti ha visto rubarla.');addHeat(1)}else if(Math.random()<0.3){toast(pick(['«Oh! Quella è di mio cognato!»','«Mo\' chiamo il 113!» Ma il telefono è duplex, e sta parlando la vicina.','Qualcuno si affaccia, guarda, e torna alla televisione.']))}}
  v.kind='player';v.vf=v.spd||0;v.vl=0;v.mine=true;PL.car=v;PL.p.g.visible=false;if(v.g.userData.rider)v.g.userData.rider.g.visible=true;
  if(!S.coll.includes(id)&&!spec(id).fuori){S.coll.push(id);toast('Nuovo modello: '+spec(id).n+' · collezione '+S.coll.length+'/'+NMOD)}sfx.blip()}
-function exitCar(){const v=PL.car;if(!v)return;if(Math.abs(v.vf)>3&&!(v.fireT>0)){toast('Rallenta per scendere');return}v.kind=v.hp<=0&&!(v.fireT>0)?'wreck':'parked';v.vl=0;v.vf=0;if(v.g.userData.rider)v.g.userData.rider.g.visible=false;
+function exitCar(){const v=PL.car;if(!v||v.balla)return;if(Math.abs(v.vf)>3&&!(v.fireT>0)){toast('Rallenta per scendere');return}v.kind=v.hp<=0&&!(v.fireT>0)?'wreck':'parked';v.vl=0;v.vf=0;if(v.g.userData.rider)v.g.userData.rider.g.visible=false;
  const side=[Math.cos(v.ang)*-(v.s.w*0.5+0.4),Math.sin(v.ang)*(v.s.w*0.5+0.4)];PL.car=null;let[x,z]=[v.x+side[0],v.z+side[1]];if(!canStand(x,z,0.25)){[x,z]=freeSpotNear(v.x,v.z)}placeOnFoot(x,z);PL.ang=v.ang}

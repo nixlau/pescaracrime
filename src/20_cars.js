@@ -26,6 +26,8 @@ MODELS.spider={id:'spider',n:'Alfa Romeo Spider',cls:'sportiva',body:'roadster',
  vmax:20.5,acc:18.5,brake:25,turn:3.45,grip:10.4,mass:0.95,hp:110,driveBy:true,narrowAccess:false,siren:null,colors:['#b3121e','#f4f1ea','#111111','#1d3557'],
  eng:{wave:'sawtooth',base:47,harm:94,mult:8.2,cut:760,vol:0.044,gears:5},rear:'sedan',ramDmg:0.9,cost:5500000};
 
+/* la moto di Eriberto (68d_eriberto.js): fuori catalogo, ce n'è una sola */
+MODELS.v7sport={id:'v7sport',n:'Moto Guzzi V7 Sport',cls:'moto',body:'moto',epoca:true,minYear:9999,fuori:true,w:.42,l:1.3,h:.6,roofH:0,wheelR:.165,vmax:24,acc:27,brake:30,turn:4.3,grip:14.5,mass:.34,hp:95,driveBy:true,narrowAccess:true,siren:null,colors:['#a4c639'],eng:{wave:'sawtooth',base:36,harm:54,mult:6.8,cut:620,vol:.046,gears:5},rear:'moto',ramDmg:.35,cost:null};
 const spec=id=>MODELS[id]||MODELS.fiat127;
 let YEAR=1982; // l'Atto II lo porta al 1984, il III al 1986: entrano i modelli nuovi
 const ANNI=[0,1982,1984,1986,1988];// anno di ogni atto
@@ -65,7 +67,21 @@ function buildGeo(id){let G=geoCache.get(id);if(G)return G;
  const lampF=(x,y,z,r)=>head.push([noUV(new THREE.SphereGeometry(r,10,8)),mtx(x,y,z,0,0,0,1,1,0.55)]);
  const lampR=(x,y,z,bw,bh)=>tail.push(B(bw,bh,0.03,x,y,z));
  const b=s.body;
- if(b==='moto'){
+ if(b==='moto'&&s.epoca){ // bicilindrico trasversale, telaio rosso, serbatoio verde
+  const O=(g,m,c)=>c?dk([noUV(g),m],c):chrome.push([noUV(g),m]),tubo=(r,h,x,y,z,rx,rz,c)=>O(new THREE.CylinderGeometry(r,r,h,9),mtx(x,y,z,rx||0,0,rz||0),c),R='#c4161c';
+  wheels(0,[-d*.36,d*.33],.075);
+  for(const sx of[-1,1]){tubo(.014,.62,sx*.075,wr+.06,.02,Math.PI/2,0,R);tubo(.014,.3,sx*.07,wr+.17,-d*.2,-.35,0,R);tubo(.014,.34,sx*.075,wr+.18,d*.2,.5,0,R);tubo(.014,.5,sx*.06,wr+.31,.04,Math.PI/2-.08,0,R);
+   tubo(.02,.5,sx*.06,wr+.17,-d*.315,.34,0);tubo(.016,.24,sx*.085,wr+.14,d*.3,.3,0,'#1a1a1a');
+   for(let i=0;i<4;i++)dk(B(.15-i*.012,.022,.15-i*.01,sx*(.115+i*.03),wr+.14+i*.035,-.06,0,0,-sx*.75),i%2?'#8d9297':'#c3c7ca');dk(B(.1,.05,.12,sx*.225,wr+.265,-.06,0,0,-sx*.75),'#a6abb0');
+   tubo(.018,.26,sx*.15,wr+.03,-.16,.5,0);tubo(.026,.62,sx*.135,wr*.72,d*.24,Math.PI/2-.05,0);tubo(.017,.63,sx*.135,wr*.72,d*.24,Math.PI/2-.05,0,'#050505');
+   {const g=smooth(pod(.035,.2,.015,.13,.012,2));g.translate(sx*.095,wr+.14,d*.13);paint.push([g,null])}tubo(.011,.17,sx*.13,wr+.42,-d*.24,0,Math.PI/2+sx*.25);dk(B(.07,.028,.03,sx*.2,wr+.405,-d*.225),'#151515')}
+  dk(B(.15,.17,.3,0,wr+.02,-.03),'#7f858a');dk(B(.17,.1,.1,0,wr+.03,-.21),'#a6abb0');
+  {const g=smooth(pod(.235,.46,.09,.17,.06,3));g.translate(0,wr+.32,-.1);paint.push([g,null])}dk(B(.02,.006,.4,0,wr+.492,-.1),R);
+  dk(B(.19,.075,.36,0,wr+.36,.27),'#141414');dk(B(.19,.05,.09,0,wr+.41,.42),'#141414');
+  for(const[z,l]of[[-d*.36,.3],[d*.35,.34]]){chrome.push(B(.085,.018,l*.6,0,wr*2+.025,z));chrome.push(B(.085,.018,l*.4,0,wr*2-.02,z+(z<0?1:1)*l*.44,.5))}
+  lampF(0,wr+.36,-d*.36,.078);chrome.push([noUV(new THREE.CylinderGeometry(.08,.06,.09,12)),mtx(0,wr+.36,-d*.33,Math.PI/2,0,0)]);for(const sx of[-1,1])dk([noUV(new THREE.CylinderGeometry(.035,.035,.03,10)),mtx(sx*.042,wr+.45,-d*.285,.5,0,0)],'#101010');
+  lampR(0,wr+.27,d*.47,.09,.05);dk(B(.13,.1,.012,0,wr+.17,d*.465),'#0c0c0c');plate=[wr+.17,d*.465+.008,.12];
+ }else if(b==='moto'){
   wheels(0,[-d*0.34,d*0.33],0.08);
   paint.push(B(w*0.42,0.06,d*0.5,0,wr+0.03,0.02));
   paint.push(B(w*0.7,0.42,0.07,0,wr+0.25,-d*0.24,-0.18));
@@ -190,7 +206,7 @@ function makeCar(id,colr){const s=spec(id),G0=buildGeo(id),g=new THREE.Group(),b
  const TXT={pantera:['POLIZIA','#ffffff'],gazzella:['CARABINIERI','#ffffff'],ambulanza:['AMBULANZA','#c81e1e'],portavalori:['VALORI','#f5b50b']}[id];
  if(TXT){const mt=decalMat(TXT[0],TXT[1]),hy=s.body==='police'?lift+s.h*0.3:lift+s.h*0.55;for(const sx of[-1,1]){const p=new THREE.Mesh(new THREE.PlaneGeometry(s.l*0.62,s.l*0.19),mt);p.position.set(sx*(s.w*0.5+0.006),hy,0.04*s.l);p.rotation.y=sx*Math.PI/2;body.add(p)}}
  if(s.taxi){const q=new THREE.Mesh(new THREE.BoxGeometry(.3,.09,.1),new THREE.MeshStandardMaterial({color:col('#f1b63a'),emissive:col('#f1a02a'),emissiveIntensity:1.1}));q.position.set(0,lift+s.h*.52+s.roofH*.66+.05,-.12);body.add(q)}
- let rider=null;if(s.body==='moto'){rider=makePerson({shirt:'#3b2f2a',pants:'#24324a',helmet:true});rider.g.position.set(0,wr+0.05,s.l*0.05);rider.g.scale.setScalar(0.92);rider.sit=true;body.add(rider.g);rider.g.visible=false}
+ let rider=null;if(s.body==='moto'){rider=makePerson({shirt:'#3b2f2a',pants:'#24324a',helmet:true});rider.g.position.set(0,s.epoca?wr+.09:wr+0.05,s.epoca?s.l*.13:s.l*0.05);rider.g.scale.setScalar(0.92);rider.sit=true;body.add(rider.g);rider.g.visible=false}
  g.userData={id,col:colr,ms,sir,beam,rider,body,wheels:null,plate:null,near:null,spin:0,sterzo:0,stop:false,stopT:0};carDetail(g,true);return g}
 /* dettaglio: vicino ha ruote vere che girano, targa e vernice con trasparente; lontano le ruote sono fuse nel resto e non costano nessun disegno in più */
 function carDetail(g,near){const u=g.userData,q=HDX.q!=='media';if(u.burnt||u.near===near&&u.hq===q)return;u.near=near;u.hq=q;const G0=buildGeo(u.id);
@@ -211,7 +227,7 @@ function addFlag(g){const u=g.userData;if(u.flag)return;const f=new THREE.Group(
  const s=spec(u.id);f.position.set(s.w*0.38,s.h*0.6,s.l*0.18);u.body.add(f);u.flag=fl}
 
 /* velocità massime vere, in km/h: le leggono il tachimetro in città e gli inseguimenti in 3D. In città vmax resta in caselle al secondo */
-const KMH={fiat500:95,fiat127:140,a112:160,golfgti:182,giulia:175,alfetta:185,fiat131:160,bmw320:182,mercedes:200,alfa75:205,ferrari308:250,countach:290,deltahf:215,fiat238:105,portavalori:120,pantera:190,gazzella:195,ambulanza:130,vespa:97,betoniera:85,taxi:125,spider:190,trattorino:30};
+const KMH={fiat500:95,fiat127:140,a112:160,golfgti:182,giulia:175,alfetta:185,fiat131:160,bmw320:182,mercedes:200,alfa75:205,ferrari308:250,countach:290,deltahf:215,fiat238:105,portavalori:120,pantera:190,gazzella:195,ambulanza:130,vespa:97,v7sport:208,betoniera:85,taxi:125,spider:190,trattorino:30};
 const kmhDi=id=>KMH[id]||Math.round((MODELS[id]||{vmax:18}).vmax*9);
 /* motori turbo: la spinta in più arriva con un attimo di ritardo */
 const TURBO=new Set(['deltahf','alfa75']);

@@ -48,6 +48,8 @@ for(const x of[12,28,47]){if(x!==28)road(null,x,rz0,x+1,rz1+1);for(let z=rz0;z<=
 road(null,28,rz0,31,rz1+1);for(let z=rz0;z<=rz1;z++)for(const x of[30,31])BR.add(z*W+x);
 // il viale del parco è fatto di due strade accostate: per la segnaletica è una sola, larga quattro, ponte compreso
 const VIALE=R=>R.map(r=>r[0]===28&&r[1]===3?[28,3,29,39,'v']:r).filter(r=>!(r[0]===30&&r[2]===31&&r[4]==='v')&&!(r[0]===28&&r[2]===31)).concat([[28,40,31,147,'v']]);
+// lo slargo in fondo alla pineta, lato sud: terra battuta, senza pini (src/68c_marisa.js)
+const slargo=()=>paint(110,223,116,228,'F');slargo();
 const rincorsa=()=>{paint(35,116,38,rz0-2,'F');paint(36,116,37,rz0-1,'P')};rincorsa();
 // ---- luoghi ----
 const SPECIAL=O.SPECIAL.map(s=>({id:s.id,n:s.n,r:[s.r[0]+OX,s.r[1]+OZ,s.r[2]+OX,s.r[3]+OZ],fl:s.fl,col:s.col}));

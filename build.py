@@ -105,6 +105,7 @@ PATCH = {
   ("hd.q = q; Object.assign(cfg, hd.PRESETS[q]); hd.resScale = 1;", "hd.q = q; Object.assign(cfg, hd.PRESETS[q]); hd.resScale = 1; hd.tetto = 1; hd.bene = 0; pool.forEach((l, i) => { l.visible = i < cfg.lamps; });"),
 
   # scena iniziale: con la telecamera libera niente sagoma azzurra dietro i palazzi
+  ("if (S && S.inCar && night > 0.1) {", "if (S && S.inCar && night > 0.1 && !hd.fariSpenti) {"),
   ("if (!S || CINE) { silMat.opacity = 0; return; }", "if (!S || CINE || hd.dbgCam) { silMat.opacity = 0; silMat.visible = false; silA = 0; return; }"),
   ("const l = new THREE.PointLight(0xffc88a, 0, 5.5, 2);", "const l = new THREE.PointLight(0xffb060, 0, 5.5, 2);"),
   ("hd.exposure = 0.9 + night * 0.35;", "hd.exposure = 0.92 + night * 0.45;"),
@@ -127,7 +128,7 @@ WORLD = ['src/05_world_head.js', 'atto3/base_build.js', 'src/06_world_three.js',
          'atto3/hd_30_palazzi.js', 'atto3/hd_31_suolo.js', 'atto3/hd_32_natura.js', 'atto3/hd_33_luci.js', 'atto3/hd_34_luoghi.js',
          'atto3/hd_36_pescara.js', 'atto3/hd_37_anni80.js', 'src/08_world_extra.js', 'src/08b_atto3.js', 'src/08c_atto4.js', 'src/09_world_render.js', 'atto3/hd_40_resa.js', 'src/09z_world_tail.js']
 GAME = ['src/00_core.js', 'src/01_audio.js', 'src/02_tracce.js'] + WORLD + ['src/10_bridge.js', 'src/20_cars.js', 'src/30_people.js', 'src/40_world.js', 'src/45_traffico.js', 'src/46_treno.js', 'src/48_rampa.js',
-         'src/50_combat.js', 'src/55_fuga.js', 'src/56_calesse.js', 'src/65_insegne.js', 'src/60_missions.js', 'src/62_baretto.js', 'src/63_atto2.js', 'src/63b_atto2.js', 'src/64_rapine.js', 'src/66_vita.js', 'src/67_atto3.js', 'src/67a_aeroporto.js', 'src/47_piloti.js', 'src/67b_atto4.js', 'src/68_vizi.js', 'src/68b_impegni.js', 'src/69_azzardo.js', 'src/70_ui.js', 'src/72_tocco.js', 'src/74_intro.js', 'src/74b_film3.js', 'src/74c_film4.js', 'src/75_freghete.js']
+         'src/50_combat.js', 'src/55_fuga.js', 'src/56_calesse.js', 'src/65_insegne.js', 'src/60_missions.js', 'src/62_baretto.js', 'src/62b_saraceno.js', 'src/63_atto2.js', 'src/63b_atto2.js', 'src/64_rapine.js', 'src/66_vita.js', 'src/67_atto3.js', 'src/67a_aeroporto.js', 'src/47_piloti.js', 'src/67b_atto4.js', 'src/68_vizi.js', 'src/68c_marisa.js', 'src/68d_eriberto.js', 'src/68b_impegni.js', 'src/69_azzardo.js', 'src/70_ui.js', 'src/72_tocco.js', 'src/74_intro.js', 'src/74b_film3.js', 'src/74c_film4.js', 'src/75_freghete.js']
 if len(sys.argv) > 1 and sys.argv[1] == '--world': GAME = ['src/00_core.js'] + WORLD + ['src/zz_preview.js']
 
 fonts = []

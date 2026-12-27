@@ -117,6 +117,7 @@ STEPS.m3b={setup(){objAt('bar_n','Torna al Bar Sport per la spartizione');setMus
   if(c===0){S.lire+=9000000;await say('Bravo. Chi sa contare campa cento anni.','IL SARACENO')}
   else if(c===1){S.lire+=12000000;S.flags.saraceno=-1;await say(['...','Va bene. Stasera va bene. Però me lo segno.'],'IL SARACENO')}
   else{S.lire+=2000000;S.flags.saraceno=2;await say('Questo sì che è parlare. Il Ponte non se lo scorda.','IL SARACENO')}
+  await say('Da una tasca tira fuori un quadernetto nero, con l\'elastico. Scrive una riga. Non te la fa leggere.','');
   S.loot=0;S.flags.atto1=true;clearMission();go('libero',true);endCard()})()}};
 /* ---------------- città libera: ordini dell'Autosilo, negozi ---------------- */
 STEPS.libero={setup(){if(!S.next)S.next=prossimo();setObj('');setMusic('asse84');if(!S.flags.sdGuards)S.flags.sdGuards=true},tick(){comeSiEsce();if(RAP||GIRO||borsaTick())return;if(S.dritta!=null&&drittaTick())return;freeTick()}};
@@ -147,7 +148,7 @@ async function casaTua(){if(lvl()>0){if(policeNear(15))return say('Con le volant
   S.heat=0;S.calmT=0;for(const v of[...VEH])if(v.kind==='police')killVeh(v);await say(['Luce spenta, tapparella giù. Le sirene passano sotto e tirano dritto.'].concat(S.borsa>0?['Vuoti la borsa sul letto e conti due volte.']:[]),'CASA TUA')}
  if(S.borsa>0)incassa('La borsa finisce sotto il letto. Adesso è roba tua.');
  const giorno0=S.next==='m1'||S.next==='m2',q=S.clock>=360&&S.clock<1200?'stasera':'domani sera',c=await choose('Una stanza al terzo piano, il ventilatore, la finestra sul cortile. La padrona non fa domande.',['Dormire fino a '+q,'Dormire fino al mattino','Riposare un\'ora','Uscire'],'CASA TUA');if(c===3)return;if(c<2&&giorno0)return say('Stasera no. Tutta Pescara è sveglia, e tu hai un\'Alfetta da prendere.','CASA TUA');
- await loadCard(c<2?'DORMI':'TI RIPOSI','CASA TUA · ZANNI',c===0?'Il ventilatore gira, le serrande sono giù. Quando apri gli occhi è di nuovo sera.':c===1?'Dormi come un sasso. Ti svegliano il camion della nettezza e una radio al piano di sotto.':'Ti lavi la faccia, ti siedi sul letto, conti i soldi. Tornano sempre meno di quelli che ricordavi.',1800,()=>{S.hp=100;S.calmT=0;S.heat=0;if(c<2){fineCaroselli();const m=c===0?20*60+30:8*60;if(S.clock>=360&&S.clock<1200&&c===0)S.clock=m;else{nuovoGiorno(1);S.clock=m;viziNotte()}}else passaTempo(60)});
+ await loadCard(c<2?'DORMI':'TI RIPOSI','CASA TUA · ZANNI',c===0?'Il ventilatore gira, le serrande sono giù. Quando apri gli occhi è di nuovo sera.':c===1?'Dormi come un sasso. Ti svegliano il camion della nettezza e una radio al piano di sotto.':'Ti lavi la faccia, ti siedi sul letto, conti i soldi. Tornano sempre meno di quelli che ricordavi.',1800,()=>{S.hp=100;S.calmT=0;S.heat=0;if(c<2){fineCaroselli();const m=c===0?20*60+30:8*60;if(S.clock>=360&&S.clock<1200&&c===0)S.clock=m;else{nuovoGiorno(1);S.clock=m;viziNotte()}if(S.flags.guzzi)guzziCasa()}else passaTempo(60)});
  save();toast('Salute piena. Partita salvata.')}
 function shopsTick(dt){shopCD-=dt;if(busy()||shopCD>0||RAP)return;
  if(impegnoTick())return;
@@ -191,7 +192,7 @@ function respawn(k,msg,prev){if(RAP||S.borsa>0){const b=Math.floor(RAP?RAP.b:S.b
    In città libera un secondo vale un minuto: un giorno intero dura 24 minuti, con alba, giorno e tramonto. Alle sei cambia la data.
    Durante i lavori l'orologio va a metà e si ferma prima dell'alba. La sera della finale resta ferma finché non prendi l'Alfetta. */
 function fineCaroselli(){S.festa=false;S.fineFesta=0;for(const v of VEH)if(v.kind==='traffic'&&v.g.userData.flag)v.g.userData.flag.visible=false}
-function passaTempo(m){S.clock+=m;while(S.clock>=30*60){S.clock-=1440;nuovoGiorno(1);if(S.festa)fineCaroselli();esitiSera()}}
+function passaTempo(m){S.clock+=m;while(S.clock>=30*60){S.clock-=1440;nuovoGiorno(1);if(S.festa)fineCaroselli();esitiSera();bustaCircolo()}}
 /* quanta gente c'è in giro a quest'ora: solo in città libera */
 const affollata=()=>{if(!S||S.ph!=='libero'||S.festa||seraFinale())return 1;const h=oraN();return h>=1.5&&h<6?.4:h>=6&&h<7.5||h>=23||h<1.5?.75:1.1};
 const seraFinale=()=>S.next==='m1'||S.next==='m2';

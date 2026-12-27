@@ -45,6 +45,9 @@
 - [x] Bar dove si beve, sbornia che si sente a piedi e alla guida
 - [x] Peppone e la scopa; sette e mezzo al Circolo
 - [x] Lulù di notte, stacco a nero
+- [x] Il quadernetto del Saraceno: le scelte di un atto tornano negli atti dopo
+- [x] Marisa in fondo alla pineta, di notte, dall'Atto III
+- [x] Eriberto e la Guzzi V7 Sport: tre salti, uno sopra i 180, premio all'inizio dell'Atto V
 - [x] La droga come scelta personale: le prime due volte aiuta, poi no
 - [x] Schedina e scommesse vicino allo stadio; un'amichevole estiva del Pescara, nomi inventati
 

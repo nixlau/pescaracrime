@@ -198,3 +198,9 @@ Nella scena iniziale, la sera della finale, c'è un cavallo affacciato a un balc
 ### Perché il cortile va difeso
 Lo racconta il Saraceno in un filmato prima dello scontro: un solo ingresso, le volanti si vedono dai balconi, le auto non entrano, e per questo si spaccia lì. Chi tiene il cortile prende i soldi del quartiere. Qui il giocatore scopre che il pacco dello stadio non era zucchero, e può dire che in quella fila c'era Gettone.
 Quelli del Ponte hanno la camicia chiara, quelli di San Donato la maglia verde.
+
+### Il quadernetto nero
+Il Saraceno scrive una riga su di te alla spartizione dell'Ottantadue e lo riapre a ogni atto: prima è un conto, poi rispetto, poi paura. Alla fine dell'Atto IV passa a te, con l'ultima riga lasciata a metà. Codice in `src/62b_saraceno.js`.
+
+### Eriberto e Marisa
+Eriberto è il padrone dei Bagni Albatro: conta i salti del fiume sul muro della cabina numero sette e tiene una Guzzi V7 Sport del 1971 sotto un telo. La regala nel 1991, quando compie vent'anni. Marisa sta in fondo alla pineta di notte, con una sedia pieghevole e un thermos: ex sarta, giudica gli uomini dagli ammortizzatori.

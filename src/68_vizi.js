@@ -26,7 +26,7 @@ function viziTick(dt){if(!S)return;CORPO.t+=dt;const v=VZ();vista();
  if(v.giu>0){v.giu=Math.max(0,v.giu-dt);if(v.dr>=3&&S.hp>42)S.hp-=dt*.5;if(!v.giu&&v.dr>=3)toast('Ti è passata. Le mani no.')}
  if(S.ph!=='libero'||RAP||GIRO||busy()||S.dritta!=null)return;
  if(v.alc>=6)return crollo();
- luluTick();sveltoTick();if(PL.car||impegnoVince())return;
+ luluTick();marisaTick();eribertoTick();sveltoTick();if(PL.car||impegnoVince())return;
  for(const k of['bar','astoria'])if(nearPlace(k,1.4)&&bussa(k==='bar'?'Bar Corso':'Bar Astoria')){shopCD=1;return barMenu(k,k==='bar'?[['Carte con Peppone',peppone]]:null)}
  if(nearPlace('bisca',1.3)&&bussa('Circolo Lungofiume')){shopCD=1;return circolo()}
  if(nearPlace('ricev',1.4)&&bussa('Ricevitoria: schedina e scommesse')){shopCD=1;return ricevitoria()}
