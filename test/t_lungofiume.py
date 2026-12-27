@@ -1,0 +1,14 @@
+"""Lungofiume: immagini dall'alto e giro in auto da un capo all'altro delle due rive senza mai salire (più di 15 centesimi di casella) su marciapiede, muro o acqua."""
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+with sync_playwright() as p:
+    b=p.chromium.launch(executable_path="/usr/bin/google-chrome",args=["--use-gl=swiftshader","--enable-unsafe-swiftshader","--ignore-gpu-blocklist"])
+    pg=b.new_page(viewport={"width":860,"height":420});e=[];pg.on("pageerror",lambda x:e.append(str(x)[:300]));pg.add_init_script("localStorage.setItem('dv-hd-q','media')")
+    pg.goto(Path("out/pescara-crime.html").resolve().as_uri()+"#senzafilm");pg.click("#splash");pg.wait_for_function("window.__pc",timeout=90000);pg.wait_for_timeout(1200);pg.fill("#codice","freghete");pg.click("#codOk");pg.evaluate("[...document.querySelectorAll('#prove .it')].find(e=>/10 milioni/.test(e.textContent)).click()");pg.wait_for_function("__pc.S&&__pc.S.ph==='libero'&&document.querySelector('#card').hidden",timeout=90000)
+    # guidatore semplice: punta un punto più avanti lungo il profilo della riva (centro della corsia di destra)
+    print(pg.evaluate("""()=>{const P=__pc,W=P.WORLD,out={};const N=[[73,140],[75,140],[79,142],[80,142],[84,144],[91,144],[97,147],[103,147],[105,148],[119,148]],S=[[73,149],[75,149],[79,151],[80,151],[84,153],[91,153],[97,156],[103,156],[105,157],[109,157],[115,160],[125,160]];
+      const at=(L,x)=>{for(let i=1;i<L.length;i++)if(x<=L[i][0]){const[a,b]=L[i-1],[c,d]=L[i];return b+(d-b)*(x-a)/(c-a)}return L[L.length-1][1]};
+      for(const[n,L,x0,x1]of[['nord',N,74.5,116],['sud',S,74.5,121]])for(const s of[1,-1]){for(const v of[...P.VEH])if(v.kind==='traffic')v.x+=500;let x=s>0?x0:x1,fuori=new Set(),min=9;for(;s>0?x<x1:x>x0;x+=s*.1){const z=at(L,x)+(s>0?1.5:.5),h=Math.atan2(at(L,x+.2)-at(L,x-.2),.4),c=Math.cos(h),k=Math.sin(h);for(const[a,b]of[[.85,.4],[.85,-.4],[-.85,.4],[-.85,-.4]]){const X=x+a*c-b*k,Z=z+a*k+b*c,q=W.T(Math.floor(X),Math.floor(Z));if(!'RXT'.includes(q)){const u=X-Math.floor(X),w=Z-Math.floor(Z),d=Math.min(u,1-u,w,1-w);if(d>.15)fuori.add(Math.floor(X)+','+Math.floor(Z)+q+' '+d.toFixed(2))}}}out[n+(s>0?' verso il mare':' verso i monti')]=fuori.size?[...fuori].join(' '):'ok'}return JSON.stringify(out)}"""))
+    for i,(x,z) in enumerate([(77,142),(87,145),(97,147.5),(112,149.5),(77,151),(88,154),(98,156.5),(113,159)]):
+        pg.evaluate(f"(()=>{{const P=__pc;P.PL.car=null;P.PL.x={x};P.PL.z={z};P.S.clock=12*60;P.S.hp=100;P.step(40)}})()");pg.wait_for_timeout(1500);pg.screenshot(path=f"/tmp/l{i}.png")
+    print(pg.evaluate("__pc.VEH.filter(v=>v.kind!==\"traffic\"&&v.x>95&&v.x<126&&v.z>138&&v.z<163).map(v=>v.id+\" \"+v.x.toFixed(1)+\",\"+v.z.toFixed(1)+__pc.T(Math.floor(v.x),Math.floor(v.z))).join(\" | \")"));print(e);b.close()

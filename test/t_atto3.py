@@ -29,7 +29,7 @@ with sync_playwright() as p:
         return T
     va=lambda pg,x,z:pg.evaluate("([x,z])=>{const P=__pc;const o=P.PL.car||P.PL;o.x=x;o.z=z;if(P.PL.car){o.vf=o.vl=0}P.step(3,.03)}",[x,z])
     sali=lambda pg,k:pg.evaluate("k=>{const P=__pc;P.enter(P.M[k]);P.step(3,.03)}",k)
-    attesa=lambda pg,ph:pg.wait_for_function("k=>__pc.S.ph===k&&document.querySelector('#card').hidden",arg=ph,timeout=60000)
+    attesa=lambda pg,ph:pg.wait_for_function("k=>(__pc.S.ph===k||__pc.S.ph==='libero'&&__pc.S.next===k)&&document.querySelector('#card').hidden",arg=ph,timeout=60000)
     def fine(pg,n):print(n,"errori:",pg.e,flush=True);pg.close()
     if 'v1' in Q:
         for s in (0,1,2):

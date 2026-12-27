@@ -84,12 +84,12 @@ const miniC=$('#mini'),miniG=miniC.getContext('2d');
 function drawMini(){const R=isTouch?20:26,sz=miniC.width,sc=sz/(R*2),[px,pz]=ppos();const g=miniG;g.save();g.clearRect(0,0,sz,sz);g.beginPath();g.arc(sz/2,sz/2,sz/2,0,6.283);g.clip();g.fillStyle='#0b1320';g.fillRect(0,0,sz,sz);
  g.imageSmoothingEnabled=false;g.drawImage(MINI,px-R,pz-R,R*2,R*2,0,0,sz,sz);const P=(x,z)=>[(x-px+R)*sc,(z-pz+R)*sc];
  for(const k in ICONS){const q=PLACES[k];if(!q)continue;const[x,y]=P(q.x+.5,q.z+.5);if(x<-6||y<-6||x>sz+6||y>sz+6)continue;g.fillStyle='#000a';g.beginPath();g.arc(x,y,7,0,6.283);g.fill();g.fillStyle=ICONS[k][1];g.font='bold 10px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(ICONS[k][0],x,y+0.5)}
- for(const q of MARCHI){const[x,y]=P(q.x,q.z);if(x<-6||y<-6||x>sz+6||y>sz+6)continue;g.fillStyle='#000c';g.beginPath();g.arc(x,y,8,0,6.283);g.fill();g.fillStyle=q.col;g.font='bold 11px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(q.t,x,y+0.5)}
+ for(const q of MARCHI.concat(impMarchio())){let[x,y]=P(q.x,q.z);if(q.imp){const a=x-sz/2,b=y-sz/2,m=Math.hypot(a,b),L=sz/2-10;if(m>L){x=sz/2+a/m*L;y=sz/2+b/m*L}}if(x<-6||y<-6||x>sz+6||y>sz+6)continue;g.fillStyle='#000c';g.beginPath();g.arc(x,y,8,0,6.283);g.fill();g.fillStyle=q.col;g.font='bold 11px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(q.t,x,y+0.5)}
  const blink=Math.floor(performance.now()/250)%2;for(const v of VEH){if(v.kind!=='police')continue;const[x,y]=P(v.x,v.z);g.fillStyle=blink?'#ff2d55':'#29b6f6';g.fillRect(x-3,y-3,6,6)}
  if(TRENO.on){const[a,b]=TRENO.span(),A=P(TRENO.RX,a),B=P(TRENO.RX,b);g.strokeStyle='#f4f1ea';g.lineWidth=4;g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1]);g.stroke()}
  for(const p of PEDS){if(p.dead||!p.hostile&&!(p.team==='cop'&&lvl()))continue;const[x,y]=P(p.x,p.z);g.fillStyle='#ff4f4f';g.beginPath();g.arc(x,y,2.5,0,6.283);g.fill()}
  for(const p of PEDS)if(p.amico&&!p.dead){const[x,y]=P(p.x,p.z);g.fillStyle='#39c6ff';g.beginPath();g.arc(x,y,2.6,0,6.283);g.fill()}
- if(OBJ.txt&&OBJ.x!=null){let[x,y]=P(OBJ.x,OBJ.z);const dx=x-sz/2,dy=y-sz/2,m=Math.hypot(dx,dy),lim=sz/2-8;if(m>lim){x=sz/2+dx/m*lim;y=sz/2+dy/m*lim}g.fillStyle='#ffd166';g.strokeStyle='#000';g.lineWidth=2;g.beginPath();g.arc(x,y,5+blink,0,6.283);g.fill();g.stroke()}
+ if(OBJ.txt&&OBJ.x!=null&&!OBJ.soft){let[x,y]=P(OBJ.x,OBJ.z);const dx=x-sz/2,dy=y-sz/2,m=Math.hypot(dx,dy),lim=sz/2-8;if(m>lim){x=sz/2+dx/m*lim;y=sz/2+dy/m*lim}g.fillStyle='#ffd166';g.strokeStyle='#000';g.lineWidth=2;g.beginPath();g.arc(x,y,5+blink,0,6.283);g.fill();g.stroke()}
  const a=PL.car?PL.car.ang:PL.ang;g.translate(sz/2,sz/2);g.rotate(-a);g.fillStyle='#fff';g.strokeStyle='#000';g.lineWidth=1.5;g.beginPath();g.moveTo(0,-7);g.lineTo(5,5);g.lineTo(0,2);g.lineTo(-5,5);g.closePath();g.fill();g.stroke();g.restore()}
 /* indirizzo: la via solo se ci sei sopra davvero, altrimenti il quartiere */
 let curSt='',stT=0;
@@ -102,7 +102,7 @@ function drawBigMap(){const roma=ppos()[1]>HP+8;$('#mapw .t').textContent=(roma?
  g.font=`${Math.max(8,s*2.6)}px Pixelify Sans, sans-serif`;for(const k in LM){const L=LM[k];if(!L.n)continue;const[x0,z0,x1]=L.r;g.lineWidth=2.5;g.strokeStyle='#000c';g.strokeText(L.n,(x0+x1+1)/2*s,(z0-1.2)*s);g.fillStyle=ICONS[k]?ICONS[k][1]:'#ffe8b0';g.fillText(L.n,(x0+x1+1)/2*s,(z0-1.2)*s)}
  {const q=PLACES.casatua;g.lineWidth=2.5;g.strokeStyle='#000c';g.strokeText('CASA TUA',(q.x+.5)*s,(q.z+2.6)*s);g.fillStyle='#7dffb0';g.fillText('CASA TUA',(q.x+.5)*s,(q.z+2.6)*s)}
  if(OBJ.txt&&OBJ.x!=null){g.fillStyle='#ffd166';g.strokeStyle='#000';g.lineWidth=2;g.beginPath();g.arc(OBJ.x*s,OBJ.z*s,s*2.2,0,6.283);g.fill();g.stroke()}
- for(const q of MARCHI){g.fillStyle=q.col;g.strokeStyle='#000';g.lineWidth=2;g.beginPath();g.arc(q.x*s,q.z*s,s*1.9,0,6.283);g.fill();g.stroke()}
+ for(const q of MARCHI.concat(impMarchio())){g.fillStyle=q.col;g.strokeStyle='#000';g.lineWidth=2;g.beginPath();g.arc(q.x*s,q.z*s,s*1.9,0,6.283);g.fill();g.stroke()}
  const[px,pz]=ppos();g.fillStyle='#fff';g.strokeStyle='#ff2d55';g.lineWidth=3;g.beginPath();g.arc(px*s,pz*s,s*2,0,6.283);g.fill();g.stroke()}
 /* ---------------- obiettivo: freccia 3D sopra il giocatore, colonna di luce sul posto, freccia sul bordo dello schermo ---------------- */
 const MPT=20; // metri per casella (Corso Umberto dalla stazione al mare: circa 40 caselle, 800 metri)
@@ -124,13 +124,13 @@ function guideTick(dt){const has=OBJ.txt&&OBJ.x!=null&&S&&S.ph!=='dead';const[px
  const dx=OBJ.x-px,dz=OBJ.z-pz,d=Math.hypot(dx,dz),t=performance.now()/1000;
  $('#objd').textContent=d>1.5?' · '+fmtM(d*MPT):'';
  // freccia che gira attorno al giocatore (davanti alla macchina), sempre puntata sull'obiettivo: non lo copre mai
- const A=GUIDE.arrow;A.visible=d>2.2;const inCar=!!PL.car,ux=dx/(d||1),uz=dz/(d||1),r=inCar?1.75:1.05;
+ const A=GUIDE.arrow;A.visible=d>2.2&&!OBJ.soft;const inCar=!!PL.car,ux=dx/(d||1),uz=dz/(d||1),r=inCar?1.75:1.05;
  A.position.set(px+ux*r,(inCar?1.35:0.95)+Math.sin(t*4)*0.07,pz+uz*r);A.rotation.y=Math.atan2(-dx,-dz);A.scale.setScalar(inCar?1.15:0.8);
- GUIDE.spot.visible=true;GUIDE.beam.visible=d>3.2&&!DLG;GUIDE.spot.position.set(OBJ.x,0,OBJ.z);GUIDE.beam.material.opacity=0.65+Math.sin(t*3)*0.2;GUIDE.ring.scale.setScalar(1+((t*0.8)%1)*0.6);GUIDE.ring.material.opacity=0.9*(1-((t*0.8)%1));
+ GUIDE.spot.visible=!OBJ.soft||d<60;GUIDE.beam.visible=d>3.2&&!DLG;GUIDE.spot.position.set(OBJ.x,0,OBJ.z);GUIDE.beam.material.opacity=0.65+Math.sin(t*3)*0.2;GUIDE.ring.scale.setScalar(1+((t*0.8)%1)*0.6);GUIDE.ring.material.opacity=0.9*(1-((t*0.8)%1));
  // fuori dallo schermo: freccia sul bordo, girata verso l'obiettivo, con la distanza
  _v3.set(OBJ.x,0.5,OBJ.z).project(cam);const W2=innerWidth/2,H2=innerHeight/2;let sx=_v3.x*W2,sy=-_v3.y*H2;const behind=_v3.z>1;
  const mx=W2-46,my=H2-(isTouch?70:58),off=behind||Math.abs(sx)>mx||Math.abs(sy)>my;
- if(!off){tgtEl.hidden=true;return}
+ if(!off||OBJ.soft){tgtEl.hidden=true;return}
  if(behind){sx=-sx;sy=-sy}const k=Math.min(mx/Math.max(1e-3,Math.abs(sx)),my/Math.max(1e-3,Math.abs(sy)),1e9);const ex=sx*Math.min(1,k),ey=sy*Math.min(1,k);
  tgtEl.hidden=false;tgtEl.style.transform=`translate(${(W2+ex).toFixed(0)}px,${(H2+ey).toFixed(0)}px)`;tgtArrow.style.transform=`rotate(${Math.atan2(ey,ex)*180/Math.PI+90}deg)`;tgtDist.textContent=fmtM(d*MPT)}
 /* ---------------- HUD ---------------- */
@@ -145,7 +145,7 @@ function hudTick(dt){streetTick(dt);{const e=$('#street');if(e._t>0){e._t-=dt;if
  const ev=$('#evt');ev.hidden=!S.festa;if(S.festa)setT('#evt','CAROSELLI · calore dimezzato');
  radioT-=dt;$('#radio').hidden=radioT<=0;bigT-=dt;if(bigT<0.6)$('#big').style.opacity=Math.max(0,bigT/0.6);
  const hn=$('#hint');hn.hidden=!hintTxt;if(hintTxt)setT('#hint',hintTxt);hintTxt=null;hintNow=labB||hintAct==='OK'||!PL.car&&nearestEnterable()?hintAct:'';etichette();labB='';hintAct='ENTER';PASSO.tick(Math.min(.1,(performance.now()-(PASSO.l||0))/1000));PASSO.l=performance.now();
- guideTick(dt);INSEGNE.tick();vitaTick(dt);
+ guideTick(dt);INSEGNE.tick();CARTIMP.tick();vitaTick(dt);
  miniT-=dt;if(miniT<=0){miniT=0.06;drawMini()}}
 let miniT=0;
 const GG=['DOM','LUN','MAR','MER','GIO','VEN','SAB'],MM=['GEN','FEB','MAR','APR','MAG','GIU','LUG','AGO','SET','OTT','NOV','DIC'];
@@ -196,10 +196,11 @@ addEventListener('keydown',e=>{if(e.key==='F8'){e.preventDefault();fpsCambia()}}
 async function menuGrafica(){for(let sel=0;;){const Q=['ultra','alta','media'],H=window.__hd,din=H.settings[1];
   const pr=choose((SCHEDA?'Scheda video: '+SCHEDA+'. ':'')+(INTEGR&&!isTouch?'È quella integrata: se il PC ne ha una più potente, usa la versione Windows. ':'')+'Ora: '+fpsV+' FPS.',['Qualità: '+HDX.q.toUpperCase(),'Risoluzione automatica: '+din.get().toUpperCase(),'Mostra gli FPS: '+(SET.fps?'SÌ':'NO'),'Indietro'],'GRAFICA');DLG.sel=sel;DLG.esc=true;DLG.escV=3;drawDlg();const c=await pr;
   if(c===0)HDX.setQuality(Q[(Q.indexOf(HDX.q)+1)%3],true);else if(c===1)din.set(din.get()==='No'?'Sì':'No');else if(c===2)fpsCambia();else return;sel=c;await new Promise(r=>setTimeout(r,60))}}
-async function pauseMenu(){if(DLG||CMD)return;const pr=choose('PAUSA · '+(S.ph==='libero'?'città libera, '+ANNI[S.atto||1]:['','Atto I','Atto II','Atto III'][S.atto||1]),['Riprendi','Comandi','Mappa','Grafica e FPS','Musica: '+(SET.music?'SÌ':'NO'),'Effetti sonori: '+(SET.sfx?'SÌ':'NO')].concat(isTouch?['Guida: '+GUIDE_TEL[guidaTel()]]:[],['Salva e torna al titolo']));DLG.esc=true;const c=await pr;
+async function pauseMenu(){if(DLG||CMD)return;const LS=lasciabile();const pr=choose('PAUSA · '+(S.ph==='libero'?'città libera, '+ANNI[S.atto||1]:['','Atto I','Atto II','Atto III'][S.atto||1]),['Riprendi','Comandi','Mappa','Grafica e FPS','Musica: '+(SET.music?'SÌ':'NO'),'Effetti sonori: '+(SET.sfx?'SÌ':'NO')].concat(isTouch?['Guida: '+GUIDE_TEL[guidaTel()]]:[],LS?['Lascia la missione']:[],['Salva e torna al titolo']));DLG.esc=true;const c=await pr;
+ if(LS&&c===(isTouch?7:6))return lasciaMissione();
  if(c===1){await showCmd();return pauseMenu()}
  if(c===3){await menuGrafica();return pauseMenu()}
- if(c===2){$('#mapw').hidden=false;drawBigMap()}else if(c===4){SET.music=!SET.music;saveSet();if(!SET.music)_setMusic(null);musLabel()}else if(c===5){SET.sfx=!SET.sfx;saveSet();applyVol()}else if(isTouch&&c===6){guidaCambia();return pauseMenu()}else if(c===(isTouch?7:6)){save();location.reload()}}
+ if(c===2){$('#mapw').hidden=false;drawBigMap()}else if(c===4){SET.music=!SET.music;saveSet();if(!SET.music)_setMusic(null);musLabel()}else if(c===5){SET.sfx=!SET.sfx;saveSet();applyVol()}else if(isTouch&&c===6){guidaCambia();return pauseMenu()}else if(c===(isTouch?7:6)+(LS?1:0)){save();location.reload()}}
 $('#mapw').addEventListener('pointerdown',e=>{e.stopPropagation();$('#mapw').hidden=true});
 /* ---------------- avvio ---------------- */
 function startWorld(){$('#side').hidden=false;document.body.classList.add('ingame');spawnParked();seedPicks();for(let i=0;i<(isTouch?12:18);i++)spawnTraffic(true)}
@@ -235,4 +236,4 @@ function frame(t){requestAnimationFrame(frame);fpsTick();const dt=Math.min(0.05,
  if(!S)return;camTick(dt);hudTick(dt);if(SET.music)musicTick();WORLD.draw(dt)}
 requestAnimationFrame(frame);
 WORLD.setToast(t=>toast(t));
-window.__pc={STEPS,scopa,setteMezzo,puntoBanco,roulette,get GIOCO(){return GIOCO},VZ,CORPO,crollo,filmPartita,amichevole,get FILM_PARTITA(){return filmPartita({avv:'Dinamo Spalato',p:2,a:1,g:[['P','Rebonetti'],['A','Petrić'],['P','Paganucci']]})},get LUL(){return LUL},get SVE(){return SVE},viziNotte,SET,wasted,FUM,vitaTick,VITA,fumetto,scegliVoce,sfx,makeCar,carDetail,setCarBrake,updateCarWheels,burnCar,addFlag,MODELS,paintMat,step:(n,dt)=>{for(let i=0;i<n;i++){if(DLG)break;gameTick(dt||0.05)}},get S(){return S},PL,VEH,PEDS,PICKS,PLACES,LM,M,go,STEPS,OBJ,addHeat,lvl,giveWeapon,newGame,T,G,WORLD,streetAt,quartiere,joy:JOY,fits,enter:enterCar,LANE,TRENO,sponda,fuoriVista,addTraffic,fuga,reachable,CAB,get GIRO(){return GIRO},get RAP(){return RAP},CABT,MARCHI,autista,guidaTel,LEV:levettaVolante,get DLG(){return DLG},get INTRO(){return INTRO},get INTRO_SHOTS(){return INTRO?INTRO.shots:INTRO_SHOTS},filmato,get FILM_CASSA(){return FILM_CASSA},get FILM_CORRIDOIO(){return FILM_CORRIDOIO},get FILM_VELLUTO(){return FILM_VELLUTO},get FILM_ROMA(){return FILM_ROMA},S4,get FILM_CORTILE(){return FILM_CORTILE},press:PRESS,freeSpot:freeSpotNear,riparti,busted,wasted,keys:KEYS,get FUGA(){return FUGA}};
+window.__pc={STEPS,IMP,impegno,dovImp,lasciaMissione,lasciabile,atto2Mondo,atto3Mondo,scopa,setteMezzo,puntoBanco,roulette,get GIOCO(){return GIOCO},VZ,CORPO,crollo,filmPartita,amichevole,get FILM_PARTITA(){return filmPartita({avv:'Dinamo Spalato',p:2,a:1,g:[['P','Rebonetti'],['A','Petrić'],['P','Paganucci']]})},get LUL(){return LUL},get SVE(){return SVE},viziNotte,SET,wasted,FUM,vitaTick,VITA,fumetto,scegliVoce,sfx,makeCar,carDetail,setCarBrake,updateCarWheels,burnCar,addFlag,MODELS,paintMat,step:(n,dt)=>{for(let i=0;i<n;i++){if(DLG)break;gameTick(dt||0.05)}},get S(){return S},PL,VEH,PEDS,PICKS,PLACES,LM,M,go,STEPS,OBJ,addHeat,lvl,giveWeapon,newGame,T,G,WORLD,streetAt,quartiere,joy:JOY,fits,enter:enterCar,LANE,TRENO,sponda,fuoriVista,addTraffic,fuga,reachable,CAB,get GIRO(){return GIRO},get RAP(){return RAP},CABT,MARCHI,autista,guidaTel,LEV:levettaVolante,get DLG(){return DLG},get INTRO(){return INTRO},get INTRO_SHOTS(){return INTRO?INTRO.shots:INTRO_SHOTS},filmato,get FILM_CASSA(){return FILM_CASSA},get FILM_CORRIDOIO(){return FILM_CORRIDOIO},get FILM_VELLUTO(){return FILM_VELLUTO},get FILM_ROMA(){return FILM_ROMA},S4,get FILM_CORTILE(){return FILM_CORTILE},press:PRESS,freeSpot:freeSpotNear,riparti,busted,wasted,keys:KEYS,get FUGA(){return FUGA}};

@@ -48,7 +48,7 @@ const INTRO_SHOTS=[
 let INTRO=null;
 /* posizione della telecamera di gioco, a piedi, sopra il giocatore */
 function camGioco(){const m=Math.min(innerWidth,innerHeight),h=17*(isTouch?(m<600?.8:m<900?.88:.94):1),[x,z]=INTRO.pl;return[[x,h,z+h*.2],[x,0,z]]}
-const introNascosti=v=>{for(const o of INSEGNE.L)o.g.visible=false;for(const p of PICKS)p.m.visible=p.r.visible=v;for(const p of PICKS)p.sp.visible=false;if(!v){GUIDE.spot.visible=false;if(GUIDE.arrow&&GUIDE.arrow.isObject3D)GUIDE.arrow.visible=false}};
+const introNascosti=v=>{CARTIMP.g.visible=false;for(const o of INSEGNE.L)o.g.visible=false;for(const p of PICKS)p.m.visible=p.r.visible=v;for(const p of PICKS)p.sp.visible=false;if(!v){GUIDE.spot.visible=false;if(GUIDE.arrow&&GUIDE.arrow.isObject3D)GUIDE.arrow.visible=false}};
 /* sposta il centro della città viva (traffico, passanti) dove guarda la telecamera */
 const introVia=I=>{for(const g of I.cast||[])scene.remove(g);if(I.cast&&I.cast.length)sirenUpdate(0,.1);I.cast=[];I.anima=null};
 function introScena(i){const I=INTRO,s=I.shots[i],qui=s.nome||s.arrivo;PL.x=qui?I.pl[0]:s.guarda[0];PL.z=qui?I.pl[1]:s.guarda[2];PL.p.g.visible=!!s.arrivo;PL.p.g.position.set(I.pl[0],0,I.pl[1]);I.i=i;I.t=0;introVia(I);S.clock=s.ora||I.ora;if(s.cast)I.anima=s.cast(I.cast);

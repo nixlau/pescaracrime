@@ -78,6 +78,20 @@ paint(33,71,38,76,'F');paint(32,71,32,76,'W');lm('comunita','CASA DEI COLLI',33,
 {const a=HP+12;paint(4,a+1,60,a+25,'K');road('VIA TIBURTINA',4,a+11,61,a+12);road(null,12,a+3,13,a+23);road(null,45,a+3,46,a+23);road('VIA DELL\'ACQUEDOTTO',12,a+22,46,a+23);road(null,12,a+3,46,a+4);
  paint(26,a+6,41,a+10,'P');lm('tiburtina','AUTORIMESSA TIBURTINA',35,a+6,40,a+7,1,0);
  for(let z=a+14;z<=a+20;z++)for(let x=4;x<=60;x++)if(G[z][x]==='K')G[z][x]='F';POI.tiburtina={n:'AUTORIMESSA TIBURTINA',x:32,z:a+9};POI.gra={n:'RACCORDO ANULARE',x:60,z:a+11};POI.caveau={n:'CAVEAU',x:37,z:a+8};POI.roma={n:'ROMA',x:22,z:a+10}}
+// ---- LUNGOFIUME: due corsie intere su tutte e due le rive. Il profilo dà la riga alta della carreggiata per ogni x; dove cambia, scende di mezza casella per volta
+// e la strada si allarga, così ci si passa senza salire sul marciapiede (il fiume non si stringe: si arretrano gli isolati)
+const LF={nord:[[73,140],[75,140],[79,142],[80,142],[84,144],[91,144],[97,147],[103,147],[105,148],[119,148]],
+ sud:[[73,149],[75,149],[79,151],[80,151],[84,153],[91,153],[97,156],[103,156],[105,157],[109,157],[115,160],[125,160]]};
+{const at=(P,x)=>{for(let i=1;i<P.length;i++)if(x<=P[i][0]){const[a,b]=P[i-1],[c,d]=P[i];return b+(d-b)*(x-a)/(c-a)}return P[P.length-1][1]};
+ // via i resti del vecchio tracciato
+ paint(73,142,74,142,'V');paint(97,146,97,146,'W');paint(105,150,118,151,'W');paint(105,151,110,151,'V');paint(116,152,118,152,'W');paint(95,154,96,154,'V');paint(113,158,115,159,'W');
+ const nuove=[];for(const P of[LF.nord,LF.sud])for(let x=P[0][0];x<P[P.length-1][0];x++){const a=at(P,Math.max(P[0][0],x-.45)),b=at(P,x+1.45);for(let z=Math.floor(Math.min(a,b)+1e-6);z<Math.ceil(Math.max(a,b)+2-1e-6);z++){if(G[z][x]!=='T'&&G[z][x]!=='X')G[z][x]='R';nuove.push([x,z])}}
+ for(const[x,z]of nuove)for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++)if(G[z+j][x+i]==='K')G[z+j][x+i]='W';
+ for(const r of ROADS)if(r[4]==='v'&&r[0]===117)r[3]=149;
+ // il Palazzo del Governo arretra di una casella dal fiume e dalla ferrovia
+ {const p=SPECIAL.find(s=>s.id==='provincia');p.r=[78,135,80,140]}
+ for(const s of SPECIAL)if(s.id!=='magazzino')for(const[x,z]of nuove)if(x>=s.r[0]&&x<=s.r[2]&&z>=s.r[1]&&z<=s.r[3])throw new Error('lungofiume dentro '+s.id+' '+x+','+z)}
+O.PORTO_BANCHINE=[[105,150,115,150],[116,152,124,152],[106,156,110,156],[112,157,113,157],[114,158,115,158],[116,159,124,159]].map(([a,b,c,d])=>[a-OX,b-OZ,c-OX,d-OZ]);
 // Questura (Caserma Fanti, Via Pesaro): a Portanuova, sulla riva sud
 {let best=null;for(let z=rz1+6;z<rz1+40&&!best;z++)for(let x=OX+10;x<OX+40;x++){let ok=true;for(let j=0;j<6&&ok;j++)for(let i=0;i<6;i++)if(G[z+j][x+i]!=='K')ok=false;
  if(ok&&!SPECIAL.some(s=>!(x+5<s.r[0]||x>s.r[2]||z+5<s.r[1]||z>s.r[3]))){best=[x,z];break}}if(best)lm('questura','QUESTURA',best[0],best[1],best[0]+5,best[1]+5,4,4)}

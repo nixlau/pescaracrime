@@ -54,9 +54,11 @@ const LUNGOFIUME_RIVE=new THREE.Group();LUNGOFIUME_RIVE.userData.lungofiume=1;
 {const met=new THREE.MeshLambertMaterial({color:0x6f7a82}),add=(geo,m,x,y,z)=>{const o=new THREE.Mesh(geo,m);o.position.set(x+OX,y,z+OZ);o.userData.lungofiume=1;LUNGOFIUME_RIVE.add(o);return o};
  const ringhiera=(xa,za,xb,zb)=>{const l=Math.hypot(xb-xa,zb-za),cx=(xa+xb)/2,cz=(za+zb)/2,ry=Math.atan2(xb-xa,zb-za);for(const[y,s]of[[.5,.05],[.28,.04]]){const o=add(new THREE.BoxGeometry(s,s,l),met,cx,y,cz);o.rotation.y=ry}
   const n=Math.max(1,Math.round(l/.5));for(let i=0;i<=n;i++)add(new THREE.BoxGeometry(.05,.5,.05),met,xa+(xb-xa)*i/n,.25,za+(zb-za)*i/n)};
- ringhiera(5,111.06,7,111.06);ringhiera(9,112.06,13.94,112.06);ringhiera(13.94,112.06,13.94,113.06);ringhiera(13.94,113.06,17,113.06);
- for(const[xa,za,xb,zb]of[[5,103.94,7,103.94],[9,104.94,14.06,104.94],[14.06,104.94,14.06,105.94],[14.06,105.94,17,105.94],[19,105.94,20.06,105.94],[20.06,105.94,20.06,107.94],[20.06,107.94,28.06,107.94],[28.06,107.94,28.06,108.94],[28.06,108.94,33.06,108.94],[33.06,108.94,33.06,110.94],[33.06,110.94,39,110.94]])ringhiera(xa,za,xb,zb);
- for(const[x,z]of[[5.6,111.18],[10.4,112.18],[12.9,112.18],[15.6,113.18],[6,103.82],[11,104.82],[15.6,105.72],[23.5,107.72],[30.5,108.72],[36,110.72]]){add(new THREE.BoxGeometry(.05,1.15,.05),met,x,.58,z);add(new THREE.SphereGeometry(.1,8,6),lampMat,x,1.17,z)}
+ // dal ponte della ferrovia al porto canale la ringhiera segue la riva della mappa: un tratto per ogni bordo fra terra e acqua
+ {const terra=(x,z)=>'WR'.includes(G[z][x])&&!BRIDGES.has(z*W+x),acqua=(x,z)=>G[z][x]==='V',E=.06,X0=OX+5,X1=OX+41;let luce=0;
+  const lampione=(x,z)=>{add(new THREE.BoxGeometry(.05,1.15,.05),met,x-OX,.58,z-OZ);add(new THREE.SphereGeometry(.1,8,6),lampMat,x-OX,1.17,z-OZ)};
+  for(let z=RZ0-1;z<=RZ1+12;z++)for(const s of[1,-1]){let a=-1;for(let x=X0;x<=X1;x++){const ok=x<X1&&terra(x,z)&&acqua(x,z+s);if(ok&&a<0)a=x;if(!ok&&a>=0){const e=(s>0?z+1-E:z+E);ringhiera(a-OX,e-OZ,x-OX,e-OZ);if(x-a>=2&&++luce)lampione((a+x)/2,e-s*.12);a=-1}}}
+  for(let x=X0;x<X1;x++)for(const s of[1,-1]){let a=-1;for(let z=RZ0-1;z<=RZ1+13;z++){const ok=z<=RZ1+12&&terra(x,z)&&acqua(x+s,z);if(ok&&a<0)a=z;if(!ok&&a>=0){const e=(s>0?x+1-E:x+E);ringhiera(e-OX,a-OZ,e-OX,z-OZ);a=-1}}}}
  // Pescara Crime: il lungofiume nuovo a ovest, stessa ringhiera in ghisa e stessi lampioni di quello di Dino Volante
  for(const[zw,zv,edge,lo]of[[RZ0-1,RZ0,RZ0-0.06,-0.12],[RZ1+1,RZ1,RZ1+1.06,0.12]]){let a=-1;
   for(let x=0;x<=OX;x++){const ok=x<OX&&G[zw][x]==='W'&&G[zv][x]==='V';if(ok&&a<0)a=x;

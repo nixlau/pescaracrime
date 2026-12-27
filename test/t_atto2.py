@@ -26,6 +26,7 @@ with sync_playwright() as p:
     vai=lambda pg,x,z:pg.evaluate(f"(()=>{{const P=__pc,v=P.PL.car,o=v||P.PL;o.x={x};o.z={z};if(v)v.vf=v.vl=0;P.S.hp=100}})()")
     pg=apri('Atto II · Inizio')
     pg.evaluate("(()=>{const s=__pc.M.sar;__pc.PL.x=s.x-1;__pc.PL.z=s.z})()");print(len(dial(pg)),"battute col Saraceno",st(pg))
+    pg.wait_for_timeout(400);print("dopo il Saraceno:",pg.evaluate("[__pc.S.ph,__pc.S.next].join(' ')"));pg.evaluate("__pc.IMP.n1.go()")
     pg.evaluate("(()=>{const s=__pc.M.get;__pc.PL.x=s.x-1;__pc.PL.z=s.z})()");pg.evaluate("__pc.step(2)");pg.wait_for_timeout(900);pg.screenshot(path="out/a2_gettone.png");print(len(dial(pg)),"con Gettone",st(pg))
     pg.evaluate("__pc.enter(__pc.M.ves)");pg.evaluate("__pc.step(3)")
     # in Vespa davvero: dal marciapiede alla fine della corte, guidando dritto a sud
@@ -34,7 +35,7 @@ with sync_playwright() as p:
     pg.evaluate("__pc.PL.car.vf=0;__pc.step(40)");pg.wait_for_timeout(700);pg.screenshot(path="out/a2_cesto.png");pg.evaluate("__pc.step(70)");print(st(pg))
     vai(pg,95.5,229.5);pg.evaluate("__pc.step(200)");print("col calore:",st(pg));pg.evaluate("__pc.S.heat=0;__pc.VEH.filter(v=>v.kind==='police').forEach(v=>v.x=-99)");vai(pg,"__pc.PLACES.stadio.x+.5","__pc.PLACES.stadio.z+.5");print(len(dial(pg)),"consegna",st(pg))
     vai(pg,21.5,159);pg.evaluate("__pc.step(3)");pg.wait_for_timeout(700);pg.screenshot(path="out/a2_fila.png");pg.evaluate("__pc.S.heat=0")
-    print(len(dial(pg)),"la fila");pg.wait_for_function("__pc.S.ph==='n4'",timeout=60000);pg.wait_for_timeout(1500);print(st(pg),pg.inner_text("#date"))
+    print(len(dial(pg)),"la fila");pg.wait_for_function("__pc.S.ph==='libero'&&__pc.S.next==='n4'",timeout=60000);pg.evaluate("__pc.IMP.n4.go()");pg.wait_for_function("__pc.S.ph==='n4'",timeout=60000);pg.wait_for_timeout(1500);print(st(pg),pg.inner_text("#date"))
     pg.evaluate("__pc.enter(__pc.M.aut);__pc.step(5)");vai(pg,"__pc.CAB.x","__pc.CAB.z+2.2");pg.evaluate("__pc.step(20)");pg.wait_for_timeout(800);pg.screenshot(path="out/a2_cabina.png");pg.evaluate("__pc.PL.car.vf=0;__pc.step(110)");print("telefonata:",pg.evaluate("__pc.S.flags.telefonata"),st(pg))
     vai(pg,"__pc.PLACES.ospedale.x+.5","__pc.PLACES.ospedale.z-1");print(dial(pg)[-1:],st(pg),"scheda finale:",not pg.evaluate("document.querySelector('#end').hidden"),pg.e);pg.close()
     pg=apri('Atto II · Cinque');pg.evaluate("__pc.enter(__pc.M.aut);__pc.step(3);__pc.M.t=.2;__pc.step(10)");pg.wait_for_timeout(2500);dial(pg);pg.wait_for_timeout(300);print("tempo scaduto, si riprova:",st(pg),pg.e);pg.close()

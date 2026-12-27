@@ -10,9 +10,8 @@ const aPiedi=()=>!PL.car;
 /* pulizia tra una missione e l'altra: via comparse e segni, le auto della missione diventano auto qualsiasi */
 function sgombra(auto){MARCHI.length=0;for(const k in M){const v=M[k];if(Array.isArray(v)){for(const p of v)if(p&&p.g&&VEH.includes(p))killVeh(p);else if(p&&p.sp&&PICKS.includes(p))takePick(p);else if(p&&p.p&&PEDS.includes(p)){if(p.dead)p.keep=false;else removePed(p)}}else if(v&&v.p&&PEDS.includes(v))removePed(v);else if(v&&v.g&&VEH.includes(v)){if(auto&&v!==PL.car)killVeh(v);else v.mission=false}delete M[k]}cabineVia()}
 /* quando va storta: si dice perché e si riparte da un punto preciso */
-async function rifaiQui(testo,ph,x,z){if(M.failing)return;M.failing=true;S.ph='wait';big('MISSIONE FALLITA');await new Promise(r=>setTimeout(r,1700));await choose(testo,['Riprova'],'MISSIONE FALLITA');if(PL.car)exitCarForce();sgombra(true);S.hp=Math.max(S.hp,80);S.heat=0;S.calmT=0;for(const v of[...VEH])if(v.kind==='police')killVeh(v);placeOnFoot(...freeSpotNear(x,z));go(ph)}
-function atto2Parte2(){return(async()=>{await loadCard('NOVE GIORNI DOPO','PESCARA · LUGLIO 1984','San Donato si è preso il cortile del Ferro di Cavallo. È entrato alle undici in punto, proprio mentre cambiava la guardia. Il Saraceno lo rivuole stanotte, e ti ha fatto chiamare.',5600,()=>{if(PL.car)exitCarForce();sgombra(true);S.heat=0;S.calmT=0;S.hp=100;S.day=Math.max(S.day||0,30);S.clock=22*60+20;placeOnFoot(...freeSpotNear(27.5,157.5))});go('n5')})()}
-async function atto2Riprendi(){const c=await choose('Il telefono del bar ha squillato tre volte in un\'ora. Cercano te, da Rancitelli.',['Vai a Rancitelli','Non ancora'],'BAR SPORT');if(c===0)atto2Parte2()}
+async function rifaiQui(testo,ph,x,z){if(M.failing)return;M.failing=true;S.ph='wait';big('MISSIONE FALLITA');await new Promise(r=>setTimeout(r,1700));const c=await choose(testo,LASCIA[ph]?['Riprova','Lascia perdere, per ora']:['Riprova'],'MISSIONE FALLITA');if(PL.car)exitCarForce();sgombra(true);S.hp=Math.max(S.hp,80);S.heat=0;S.calmT=0;for(const v of[...VEH])if(v.kind==='police')killVeh(v);placeOnFoot(...freeSpotNear(x,z));if(c)return impegno(LASCIA[ph]);go(ph)}
+function atto2Parte2(){return(async()=>{await loadCard('NOVE GIORNI DOPO','PESCARA · LUGLIO 1984','San Donato si è preso il cortile del Ferro di Cavallo. È entrato alle undici in punto, proprio mentre cambiava la guardia. Il Saraceno lo rivuole stanotte, e ti ha fatto chiamare.',5600,()=>{if(PL.car)exitCarForce();sgombra(true);S.heat=0;S.calmT=0;S.hp=100;giorno(30);S.clock=22*60+20;placeOnFoot(...freeSpotNear(27.5,157.5))});go('n5')})()}
 
 /* gli uomini del Ponte: ti seguono dove serve, sparano davvero e tengono impegnati i nemici. I tuoi colpi non li toccano */
 /* cerchio sotto i piedi: azzurro i tuoi, rosso i nemici */
@@ -105,10 +104,10 @@ STEPS.n5={setup(){const w=S.flags.n5vista?S.flags.n5w||0:0;M.f=!S.flags.n5vista?
     await say(['È Radio Libera, il programma delle dediche.','«...e questa, come ogni notte, è per gli amici di Via Tavo. Alle undici in punto. Da chi vi vuole bene.»'],'L\'AUTORADIO');
     await say(['Le undici. L\'ora in cui cambia la nostra guardia. È così che li avvisano: con una dedica alla radio.','Secondo me a parlare è Gettone. Sta in ospedale, ha bisogno di soldi e un telefono nel corridoio.'],'IL SARACENO');
     const c=await choose('Vuole sapere se sei d\'accordo.',['«Gettone dorme da nove giorni»','«Trovo io chi è stato»','Non dire niente'],'IL SARACENO');S.flags.difeso=c;
-    await say(c===0?'Allora portami il nome di quello vero. Comincia dalla radio.':c===1?'Hai fino a domani notte. Comincia dalla radio.':'Allora vai alla radio e fatti dire chi manda quella dedica. Voglio esserne sicuro.','IL SARACENO');
+    await say(c===0?'Allora portami il nome di quello vero. Comincia dalla radio.':c===1?'Allora muoviti con calma, che chi ha fretta si fa vedere. Comincia dalla radio.':'Allora vai alla radio e fatti dire chi manda quella dedica. Voglio esserne sicuro.','IL SARACENO');
     {const D=S.flags.n5morti||[];if(D.length)await say([D.length===1?D[0]+' è rimasto là sotto. Lo hanno coperto con un lenzuolo steso ad asciugare.':D.slice(0,-1).join(', ')+' e '+D[D.length-1]+' sono rimasti là sotto. Li hanno coperti con le lenzuola stese ad asciugare.',D.includes('Mimmo')?'Mimmo aveva ventun anni. Dalla madre ci vado io, e tu vieni con me.':'Alle famiglie ci penso io. Così si dice.'],'IL SARACENO')}
     const g=(S.civ||0)-M.civ0;S.flags.corteCivili=g;if(g>0)await say('E stanotte è morto uno che abitava qui e non c\'entrava niente. Alla moglie ci devo parlare io.','IL SARACENO');
-    S.lire+=3000000;big('+ L. 3.000.000');const q=freeSpotNear(31,157.5);sgombra(false);vicino('a112','#f2c230',q[0],q[1]);go('n6')})()}}};
+    S.lire+=3000000;big('+ L. 3.000.000');const q=freeSpotNear(31,157.5);sgombra(false);vicino('a112','#f2c230',q[0],q[1]);impegno('n6')})()}}};
 
 /* ---------------------------------------------------------------- N6 · La dedica: una voce al telefono, tre cabine */
 const CABT=[],CABD=[
@@ -155,7 +154,7 @@ STEPS.n7={setup(){const[x,z]=postoCab();sgombraPed();if(M.merc&&VEH.includes(M.m
     await say(['Si ferma davanti al Bar Totocalcio. Scende con una busta sotto il braccio.','Sulla porta c\'è Zi\' Rocco, che a San Donato non si alza in piedi per nessuno. Stasera s\'è alzato.'],'SAN DONATO');
     await say(['La Mercedes è rimasta aperta. Sul sedile c\'è un quaderno: di qua i turni di Via Tavo, con gli orari. Di là, tre pagine di debiti alla bisca del lungofiume.','In fondo, un\'altra calligrafia: «Comprato tutto noi. San Donato.»'],'IL QUADERNO');
     const c=await choose('Dodici anni di quaderni, e l\'ultimo è questo.',['Prendere il quaderno','Lasciarlo dov\'è'],'');S.flags.quaderno=c===0;await say(c===0?'Pesa come un quaderno di scuola.':'Un uomo così non ha bisogno che gli si rubi anche questo.','');
-    const p=[v.x,v.z];M.merc=null;v.mission=false;S.flags.n8vista=false;sgombra(false);go('n8')})()}}};
+    const p=[v.x,v.z];M.merc=null;v.mission=false;S.flags.n8vista=false;sgombra(false);impegno('n8');toast('Il Saraceno mangia sul molo nord, al trabocco. Vuole un nome.')})()}}};
 
 /* ---------------------------------------------------------------- N8 · Un nome: cosa si racconta al Saraceno, sul molo */
 const MOLO=[125.5,151.6];
@@ -166,8 +165,8 @@ STEPS.n8={setup(){sgombraPed();M.sar=saraceno(...MOLO);setMusic('ferro78');setOb
    if(c===0){await say(S.flags.quaderno?['Sfoglia. Legge le tre pagine, piano, fino in fondo. Poi chiude.','Dodici anni. Mi ha tenuto a battesimo la femmina.']:['Nando. Mi ha tenuto a battesimo la femmina.','Se me lo dici senza un pezzo di carta, me lo dici sulla tua faccia. Va bene. Ci metto la tua faccia.'],'IL SARACENO')}
    else if(c===1)await say(['Non l\'hai trovato. Tu, che hai trovato una Spider sotto un telo.','Allora per adesso il nome resta quello che avevo io. Un letto d\'ospedale non scappa.'],'IL SARACENO');
    else await say(['Non chiede niente. Si versa il vino e annuisce, come uno che aveva ragione da nove giorni.','Bravo. Quando esce ne parliamo. Se esce.'],'IL SARACENO');
-   await say(['Adesso San Donato. Al Bar Totocalcio tengono la cassa della settimana: venti milioni, in un borsone da calcio.','Li prendi stanotte. Quattro dei nostri ti aspettano all\'angolo del bar. Adesso ti spiego come si torna a casa.'],'IL SARACENO');await filmato(FILM_CASSA);
-   if(!(S.ammo.mitra>30)){giveWeapon('mitra',84);toast('Ricevuto: MITRA · 84 colpi')}M.sar.keep=false;delete M.sar;go('n9')})()}};
+   await say(['Adesso San Donato. Al Bar Totocalcio tengono la cassa della settimana: venti milioni, in un borsone da calcio.','Quando sei pronto vai là: quattro dei nostri ti aspettano vicino al bar. Adesso ti spiego come si torna a casa.'],'IL SARACENO');await filmato(FILM_CASSA);
+   if(!(S.ammo.mitra>30)){giveWeapon('mitra',84);toast('Ricevuto: MITRA · 84 colpi')}impegno('n9')})()}};
 
 /* ---------------------------------------------------------------- N9 · La cassa di San Donato e i ponti chiusi */
 const PONTI=[[82,144.4],[68,144.4]];

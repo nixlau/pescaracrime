@@ -59,3 +59,8 @@
 - [ ] Palazzi fatti su misura come il Sacro Cuore: Questura, Astoria, Casa Volante, Bar Sport, Ospedale, Autosilo, Falegnameria
 - [ ] Passare `src/` a moduli TypeScript, un file alla volta, tenendo il file unico come prodotto finale
 - [ ] A gioco finito: valutare un rifacimento in Godot. La grafica HD andrebbe rifatta da capo, la storia, la mappa e le missioni no
+
+## 27 dicembre 2026
+- Città libera tra una missione e l'altra: il lavoro dopo è un appuntamento (cerchio giallo, «Quando vuoi: ...») e parte solo se lo si sceglie. Le missioni si possono lasciare dalla pausa.
+- Lungofiume a due corsie intere su entrambe le rive.
+- Volti ai personaggi, persone sedute davvero nei filmati, nessuna auto sull'acqua.

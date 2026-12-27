@@ -86,6 +86,13 @@ La mappa è più alta della città: fino a `HP` è Pescara, sotto ci sono la pis
 Interni: piccoli set a mezz'aria (`SET3`), solo per la durata dell'inquadratura. Mai aggiungere luci vere: rallentano tutto.
 `trattorino` è `fuori:true`: non entra nella collezione né nel traffico.
 
+## Impegni: città libera tra le missioni
+`src/68b_impegni.js`. Le missioni non si concatenano: a fine lavoro si chiama `impegno(id)`, che lascia in città libera con `S.next=id`. Il lavoro parte solo a piedi sul cerchio giallo, dopo «Comincia». In alto si legge «Quando vuoi: ...», senza freccia (`OBJ.soft`). Ogni missione nuova che comincia dopo una pausa va in `IMP` (e in `LASCIA` se si può abbandonare dalla pausa). Restano attaccati solo i pezzi della stessa azione (colpo e fuga, tavoli e furgone, Roma e ritorno).
+`giorno(n)` e `nuovoGiorno(n)` spostano la data: mai toccare `S.day` a mano, o schedine e colpi notturni si sfasano. Prova: `test/t_impegni.py [id ...]`.
+
+## Lungofiume
+Il tracciato delle due rive sta in `LF` dentro `mappa.js`: due corsie intere, cambi di riga graduali. Le ringhiere seguono la riva da sole (`07_world_base.js`). Prova: `test/t_lungofiume.py`.
+
 ## Vizi, scelte e tavoli da gioco
 `src/68_vizi.js` (solo in città libera, stato in `S.vizi`): bar (Bar Corso, Astoria, Bar Sport) con alcol che si sente su passo, mira, sterzo e vista (`CORPO`); oltre 6 ci si sveglia altrove. La donna della stazione (Wanda nel 1982, poi Lulù): adulta, stacco a nero, mai esplicito. Via Tavo dal 1984: per scelta di Nicola le prime due volte la droga aiuta (`su`), dalla terza no (`giu`, `voglia`); si smette con tre notti a casa o tre giorni ai Colli. Mai nomi, dosi, preparazioni o scene d'uso. Ricevitoria di fronte allo stadio: schedina a 13 e scommessa sull'amichevole, risultati il giorno dopo o a fine partita. Amichevole allo stadio: solo racconto, nessun premio, giocatori inventati.
 `src/69_azzardo.js`: scopa e sette e mezzo con Peppone (il secondo si sblocca battendolo a scopa), punto e banco e roulette al Circolo. Vengono da Dino Volante. `GIOCO` riceve i tasti e la città resta ferma; ogni tavolo deve stare in 640x360. Il gioco non commenta mai le scelte.
@@ -93,6 +100,7 @@ Prove: `test/t_vizi.py`, `test/t_azzardo.py`, `test/t_film.py FILM_PARTITA`.
 
 ## Filmati di storia
 `filmato(inquadrature, musica)` in `src/74_intro.js` usa il motore della scena iniziale. Ogni inquadratura può avere `voce` e `chi` (sottotitolo), `ora`, `cast`, `fermo`. Quando una missione chiede qualcosa di importante, il perché si racconta così, non in due righe.
+Nei set a mezz'aria le pose non si animano: vanno date subito, con `siedi` per chi sta seduto. I volti sono nella `PATCH` di `hd_20_models.js`. Dopo ogni filmato nuovo: `test/t_filmsicuri.py` (nessuna auto o persona su acqua o palazzi).
 
 ## Atmosfera
 `src/66_vita.js`: suoni d'ambiente per zona (mare, città, cani, motorini, finestre; niente grilli, Nicola non li vuole), `VOCI` dei passanti secondo quartiere e situazione (partita, festa, rapina, pistola in mano, volanti) e `fumetto(chi, testo)`. I testi dei dialoghi devono dire chi, dove e cosa fare: niente frasi da indovinare.
