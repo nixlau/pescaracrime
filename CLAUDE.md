@@ -80,4 +80,4 @@ Scontri con alleati: `amico()` (cerchio azzurro, i colpi del giocatore non lo to
 `filmato(inquadrature, musica)` in `src/74_intro.js` usa il motore della scena iniziale. Ogni inquadratura può avere `voce` e `chi` (sottotitolo), `ora`, `cast`, `fermo`. Quando una missione chiede qualcosa di importante, il perché si racconta così, non in due righe.
 
 ## Atmosfera
-`src/66_vita.js`: suoni d'ambiente per zona (mare, grilli, città, cani, motorini, finestre), `VOCI` dei passanti secondo quartiere e situazione (partita, festa, rapina, pistola in mano, volanti) e `fumetto(chi, testo)`. I testi dei dialoghi devono dire chi, dove e cosa fare: niente frasi da indovinare.
+`src/66_vita.js`: suoni d'ambiente per zona (mare, città, cani, motorini, finestre; niente grilli, Nicola non li vuole), `VOCI` dei passanti secondo quartiere e situazione (partita, festa, rapina, pistola in mano, volanti) e `fumetto(chi, testo)`. I testi dei dialoghi devono dire chi, dove e cosa fare: niente frasi da indovinare.

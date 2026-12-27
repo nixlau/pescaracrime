@@ -7,7 +7,7 @@ const _fu=new THREE.Vector3();
 function fumTick(dt){for(let i=FUM.length-1;i>=0;i--){const f=FUM[i],c=f.chi;f.t-=dt;if(f.t<=0||c.dead||c.remove){f.el.remove();FUM.splice(i,1);continue}
   _fu.set(c.x,c.y==null?1.15:c.y,c.z).project(cam);const x=(_fu.x*.5+.5)*innerWidth,y=(-_fu.y*.5+.5)*innerHeight,ok=_fu.z<1&&x>40&&x<innerWidth-40&&y>46&&y<innerHeight-20;f.el.style.opacity=ok?Math.min(1,f.t*3):0;f.el.style.transform=`translate(-50%,-100%) translate(${x.toFixed(0)}px,${y.toFixed(0)}px)`}}
 /* ---------------- suoni ---------------- */
-const VITA={letti:null,t:2,cane:4,mare:0,verde:0,voce:7,sentite:[]};
+const VITA={letti:null,t:2,cane:4,mare:0,voce:7,sentite:[]};
 Object.assign(sfx,{
  cane:v=>{v=v||.5;const n=2+Math.floor(Math.random()*3);for(let i=0;i<n;i++){const t=i*(.26+Math.random()*.12),f=260+Math.random()*60;tone(f*1.5,.07,'sawtooth',.018*v,t);tone(f,.12,'sawtooth',.03*v,t+.03);noise(.1,900,1.2,.05*v,'bandpass',t+.01)}},
  fischio:v=>{v=v==null?1:v;[[1750,.16,0],[2350,.3,.2],[1750,.16,.72],[2350,.34,.92]].forEach(([f,d,t])=>{tone(f,d,'sine',.05*v,t);tone(f*1.012,d,'sine',.025*v,t)})},
@@ -16,8 +16,7 @@ Object.assign(sfx,{
  finestra:v=>{for(let i=0;i<7;i++){noise(.13,500+Math.random()*500,3,.03*(v||.6),'bandpass',i*.16+Math.random()*.05)}}});
 function letti(){if(VITA.letti||!AC||!NOISE)return;const L=(type,f,q)=>{const s=AC.createBufferSource(),b=AC.createBiquadFilter(),g=AC.createGain();s.buffer=NOISE;s.loop=true;s.playbackRate.value=.83+Math.random()*.3;b.type=type;b.frequency.value=f;b.Q.value=q;g.gain.value=0;s.connect(b);s.start(0,Math.random());return{b,g}},lfo=(hz,k,par)=>{const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=hz;g.gain.value=k;o.connect(g);g.connect(par);o.start()};
  const mare=L('lowpass',520,.4),am=AC.createGain();am.gain.value=.6;mare.b.connect(am);am.connect(mare.g);mare.g.connect(SFX);lfo(.11,.38,am.gain);
- const gr=L('bandpass',4350,22),ag=AC.createGain();ag.gain.value=.5;gr.b.connect(ag);ag.connect(gr.g);gr.g.connect(SFX);lfo(17,.5,ag.gain);lfo(.37,.3,ag.gain);
- const citta=L('lowpass',190,.5);citta.b.connect(citta.g);citta.g.connect(SFX);VITA.letti={mare:mare.g,grilli:gr.g,citta:citta.g}}
+ const citta=L('lowpass',190,.5);citta.b.connect(citta.g);citta.g.connect(SFX);VITA.letti={mare:mare.g,citta:citta.g}}
 /* ---------------- quello che dice la gente ---------------- */
 const VOCI={
  finale:['«Chi sta fuori stasera o è un ladro o è un vigile.»','«Corri, che comincia!»','«Mio cognato ha comprato il televisore a colori apposta.»','«Io non la guardo, porto sfortuna. Me la racconti dopo.»','«Se vincono mi faccio la fontana vestito.»'],
@@ -32,15 +31,15 @@ const VOCI={
  CENTRO:['«Il Corso di sabato non si cammina, si galleggia.»','«Hai visto che hanno messo in vetrina?»','«Sbrigati, che il treno passa e le sbarre non si alzano più.»'],
  ZANNI:['«Al bar mi hanno fatto pagare anche il bicchiere d\'acqua.»','«Senti che motore. Quella è truccata.»','«Domani apro presto. Se dormo.»'],
  'PORTA NUOVA':['«A Portanuova la gente si saluta ancora.»','«Hanno chiuso un\'altra bottega. Era lì da prima di mio padre.»'],
- PINETA:['«Il motorino l\'hai chiuso col lucchetto?»','«Senti i grilli. E senti quello che ci prova.»'],
+ PINETA:['«Il motorino l\'hai chiuso col lucchetto?»','«Senti che silenzio. E senti quello che ci prova.»'],
  COLLI:['«Da quassù la città pare pure bella.»','«Radio Libera l\'ho sentita stanotte. Il lento era per me, lo so.»'],
  sera:['«Che caldo. Pare di stare dentro una bocca.»','«Mia moglie dice che torno tardi. È vero.»','«La macchina l\'avevo parcheggiata qui. Proprio qui.»','«A quest\'ora c\'è aperto solo l\'ospedale.»','«Domenica pallotte cacio e ova, tutti da mamma.»','«Mi ha detto ci sentiamo. Con che, che non ho il telefono?»']};
 const VOCI84=['«Ma tu a che ora sei tornato, stanotte?» «Presto. Era presto.»','«Il prezzo del caffè è salito a quattrocento lire. Quattrocento!»','«Mio nipote gioca coi videogiochi al bar. Dice che è un lavoro.»'];
 function scegliVoce(){const q=(quartiere(...ppos())||'').toUpperCase(),v=[];if(curW().id!=='mani'&&!PL.car&&fireCD<=0)v.push(...VOCI.armato);if(lvl()>0)v.push(...VOCI.volanti);
  if(!v.length){if(S.festa)v.push(...VOCI.festa);else if(matchOn()||S.atto!==2&&!S.day&&S.clock<20*60)v.push(...VOCI.finale);else{for(const k in S.colpi||{})if(notte()-S.colpi[k]===1||S.colpi[k]===notte()&&dist2P(PLACES[k].x,PLACES[k].z)>30)v.push(...VOCI.rapina);for(const k in VOCI)if(q.includes(k))v.push(...VOCI[k],...VOCI[k]);v.push(...VOCI.sera);if(S.atto===2)v.push(...VOCI84)}}
  const L=v.filter(t=>!VITA.sentite.includes(t)),t=pick(L.length?L:v);VITA.sentite.push(t);if(VITA.sentite.length>26)VITA.sentite.shift();return t}
-function vitaTick(dt){fumTick(dt);if(!S||!AC&&!FUM.length&&VITA.voce>99)return;VITA.t-=dt;if(VITA.t<=0){VITA.t=.6;const[px,pz]=ppos(),X=Math.floor(px),Z=Math.floor(pz);let m=99,g=0,n=0;for(let z=-15;z<=15;z+=3)for(let x=-15;x<=15;x+=3){const t=T(X+x,Z+z);if(t==='S')m=Math.min(m,Math.hypot(x,z));if(t==='G'||t==='A'){g++}n++}VITA.mare=clamp(1-m/17,0,1);VITA.verde=clamp(g/n*2.2,0,1);
-  if(AC){letti();const L=VITA.letti,c=PL.car?.35:1,k=DLG?.6:1,t=AC.currentTime,h=S.clock/60%24,notte=h>20||h<6?1:.4;if(L){L.mare.gain.setTargetAtTime(.17*VITA.mare*c*k,t,.8);L.grilli.gain.setTargetAtTime((.02+.2*VITA.verde)*notte*c*k,t,.8);L.citta.gain.setTargetAtTime(.075*(1-VITA.mare*.6)*c,t,1)}}}
+function vitaTick(dt){fumTick(dt);if(!S||!AC&&!FUM.length&&VITA.voce>99)return;VITA.t-=dt;if(VITA.t<=0){VITA.t=.6;const[px,pz]=ppos(),X=Math.floor(px),Z=Math.floor(pz);let m=99;for(let z=-15;z<=15;z+=3)for(let x=-15;x<=15;x+=3){const t=T(X+x,Z+z);if(t==='S')m=Math.min(m,Math.hypot(x,z));}VITA.mare=clamp(1-m/17,0,1);
+  if(AC){letti();const L=VITA.letti,c=PL.car?.35:1,k=DLG?.6:1,t=AC.currentTime;if(L){L.mare.gain.setTargetAtTime(.17*VITA.mare*c*k,t,.8);L.citta.gain.setTargetAtTime(.075*(1-VITA.mare*.6)*c,t,1)}}}
  if(S.ph==='dead'||busy())return;const guerra=PEDS.some(p=>!p.dead&&p.alert&&hostileTo(p)&&dist2P(p.x,p.z)<13);
  if((VITA.cane-=dt)<=0){VITA.cane=9+Math.random()*16;const q=Math.random(),v=PL.car?.35:.7,Q=(quartiere(...ppos())||'').toUpperCase();if(guerra||q<.42)sfx.cane(v*(guerra?1:.7));else if(q<.62)sfx.motorino(v);else if(q<.82&&!/PINETA|COLLI/.test(Q))sfx.finestra(v);else sfx.tapparella(v*.6)}
  if((VITA.voce-=dt)<=0){VITA.voce=3;if(guerra||PL.car&&Math.abs(PL.car.vf)>5||S.ph==='wait'||RAP)return;const L=PEDS.filter(p=>p.team==='civ'&&!p.dead&&!(p.flee>0)&&dist2P(p.x,p.z)<7.5&&dist2P(p.x,p.z)>.9);if(!L.length)return;const p=pick(L);fumetto(p,scegliVoce());if(sidewalkOK(Math.floor(p.x),Math.floor(p.z)))p.wait=2.2;VITA.voce=9+Math.random()*9}}
