@@ -42,11 +42,11 @@
 - [x] La firma, il registro e la fuga in 3D sul lungomare all'alba
 
 ## Vita di città (richieste di Nicola, dicembre 2026)
-- [ ] Bar dove si beve, sbornia che si sente a piedi e alla guida
-- [ ] Peppone e la scopa; sette e mezzo al Circolo
-- [ ] Lulù di notte, stacco a nero
-- [ ] La droga come scelta personale: le prime due volte aiuta, poi no
-- [ ] Schedina e scommesse vicino allo stadio; un'amichevole estiva del Pescara, nomi inventati
+- [x] Bar dove si beve, sbornia che si sente a piedi e alla guida
+- [x] Peppone e la scopa; sette e mezzo al Circolo
+- [x] Lulù di notte, stacco a nero
+- [x] La droga come scelta personale: le prime due volte aiuta, poi no
+- [x] Schedina e scommesse vicino allo stadio; un'amichevole estiva del Pescara, nomi inventati
 
 ## Atto IV · Il Viadotto (1988)
 - [ ] Cambio della città: via i passaggi a livello, stazione nuova (il motore ha già gli eventi `dv-1988`)

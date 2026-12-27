@@ -96,6 +96,37 @@ body:not(.ingame) #mini,body:not(.ingame) #street{display:none}
 .go{margin-top:34px;font:18px Bungee,sans-serif;color:#fff;text-shadow:0 3px 0 #000;animation:go 1.1s ease-in-out infinite alternate}@keyframes go{from{opacity:1}to{opacity:.35}}
 .lamps{display:flex;gap:10px;justify-content:center;margin-top:34px}.lamps i{width:34px;height:6px;border-radius:1px;background:#f3efe6;animation:lamp .9s steps(1) infinite}.lamps i:nth-child(even){background:#b3121e;animation-delay:-.45s}@keyframes lamp{0%{opacity:1}50%{opacity:.18}}
 @media (max-height:460px){#title h1{font-size:clamp(34px,7.4vw,64px)}#title p{margin:4px auto}#title .small{margin:8px auto 0;font-size:12px}#title .btn{margin:5px 8px}}
+@media (max-height:460px){#dlg .ch.molti{grid-template-columns:repeat(3,1fr)!important;gap:7px}#dlg .ch.molti button{font-size:15px;padding:8px 10px;min-height:44px;margin:0;width:auto}}
+/* ---- tavoli da gioco ---- */
+#scopa[hidden]{display:none}#scopa{--cw:clamp(46px,14.5vh,88px);--ch:calc(var(--cw)*1.5);position:fixed;inset:0;z-index:58;background:radial-gradient(circle at 50% 40%,#1f5f3c,#0a2417);display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:4px;padding:calc(env(safe-area-inset-top) + 8px) 12px calc(env(safe-area-inset-bottom) + 10px);color:#fff}
+.row{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;min-height:var(--ch);align-items:center}
+#sOpp{min-height:calc(var(--ch)*.7)}
+#scopa.sm #sTable{display:none}#scopa.sm #sOpp{min-height:var(--ch)}
+.cd{width:var(--cw);height:var(--ch);border-radius:7px;box-shadow:0 3px 0 #0007;cursor:pointer;transition:transform .12s;flex:none}
+.cd svg{width:100%;height:100%;display:block}
+.cd.back{width:calc(var(--cw)*.7);height:calc(var(--ch)*.7);background:repeating-linear-gradient(45deg,#c33 0 6px,#a22 6px 12px);border:3px solid #fff;box-sizing:border-box}
+.cd.sel{transform:translateY(-10px);outline:4px solid #ff4f8b;outline-offset:1px}
+.cd.new{animation:cdIn .25s ease-out}@keyframes cdIn{from{transform:translateY(-30px) scale(.8);opacity:0}}
+#sInfo{font-size:15px;text-shadow:0 2px 0 #000;text-align:center;line-height:1.35}
+#sInfo b{color:#ffd166}
+#sBtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+#sBtns:empty{display:none}
+.sb{font:inherit;font-size:16px;padding:7px 14px;background:#f3efe6;color:#15171c;border:3px solid #15171c;border-radius:8px;box-shadow:0 3px 0 #0008;cursor:pointer}
+.sb.sel{background:#ff4f8b;color:#fff}
+.lab{font:12px 'Pixelify Sans',monospace;opacity:.85;margin-right:6px;align-self:center}
+#mg{position:fixed;inset:0;z-index:60;background:radial-gradient(#2b1b3a,#120c1c);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:12px;font-family:'Pixelify Sans',monospace;text-align:center}
+#mg[hidden]{display:none}#mgT{font:clamp(16px,3.2vw,28px) Bungee,sans-serif;color:#ffd166}#mgS{max-width:640px;font-size:14px;opacity:.85}
+#mgB{display:flex;flex-direction:column;align-items:center;gap:10px;width:min(640px,96vw)}
+.mgw{font:clamp(22px,5vw,44px) Bungee,sans-serif;min-height:1.3em}.mgw.pop{animation:pop .25s}.mgw.ok{color:#1fc7bf}.mgw.no{color:#ff4f8b}@keyframes pop{from{transform:scale(.6)}to{transform:scale(1)}}
+.mgbar{width:100%;height:10px;background:#0006;border-radius:5px;overflow:hidden}.mgbar i{display:block;height:100%;background:#1fc7bf}
+.mgo{display:flex;flex-direction:column;gap:6px;width:100%}.mgo div{background:#fff1;border:2px solid #fff3;border-radius:8px;padding:9px;font-size:18px;cursor:pointer}.mgo .sel{border-color:#ffd166;background:#ffd16633}
+.mgs{font-size:14px;opacity:.9}.mgarr{display:flex;gap:10px}.mgarr span{background:#fff2;border:2px solid #fff5;border-radius:10px;padding:10px 18px;font-size:22px;cursor:pointer;user-select:none;touch-action:none}
+.pbt{display:flex;gap:14px;width:100%;justify-content:center}.pbh{flex:1;background:#0b4a2e;border:3px solid #d9b77e;border-radius:12px;padding:8px;min-height:110px}.pbh b{font-family:Bungee,sans-serif;color:#ffd166}.pbh i{display:block;font:22px Bungee,sans-serif;color:#fff;font-style:normal}
+.pbc{display:flex;gap:6px;justify-content:center;min-height:56px;margin:6px 0}.pbc span{background:#fff;color:#111;border-radius:6px;padding:12px 8px;font:bold 18px Georgia,serif;min-width:34px;box-shadow:0 3px 0 #0006}.pbc span.red{color:#c0392b}
+.urlo{position:absolute;left:50%;top:42%;font:clamp(34px,9vw,92px) Bungee,sans-serif;color:#ffd166;text-shadow:0 5px 0 #b3121e,0 10px 0 #000;pointer-events:none;white-space:nowrap;animation:urlo 1.5s ease-out both}@keyframes urlo{0%{transform:translate(-50%,-50%) scale(.4);opacity:0}15%{transform:translate(-50%,-50%) scale(1.1);opacity:1}80%{transform:translate(-50%,-50%) scale(1);opacity:1}100%{transform:translate(-50%,-50%) scale(1);opacity:0}}
+.cd.presa{outline:4px solid #ffd166;outline-offset:1px}
+#rw{display:flex;align-items:center;justify-content:center;width:1.9em;height:1.9em;border-radius:50%;background:#f6f0dc;border:5px solid #c9a227;box-shadow:0 0 0 3px #3a2a12,0 6px 18px #0008;color:#111}
+@media (max-height:460px){#mg{gap:4px;padding:6px}#mgS{font-size:12px}#mgB{gap:5px}.mgo{gap:4px;flex-direction:row;flex-wrap:wrap;justify-content:center}.mgo div{padding:6px 12px;font-size:15px}.pbh{min-height:74px;padding:4px}.pbc{min-height:42px;margin:2px 0}.pbc span{padding:7px 6px;font-size:16px}.pbh i{font-size:18px}#scopa{gap:2px;padding:4px 10px}.row{gap:5px}#sInfo{font-size:13px;line-height:1.25}.sb{font-size:14px;padding:5px 11px}}
 /* ---- telefono: niente resta fuori dallo schermo ---- */
 #end{overflow-y:auto;touch-action:pan-y}#end .box{max-width:1000px;width:100%}#dlg{max-height:92vh;overflow-y:auto;touch-action:pan-y}#prove .L,.scr{touch-action:pan-y;overflow-y:auto}
 body.fine .hud,body.fine .tc{display:none!important}body.fine #end{background:radial-gradient(ellipse at 50% 30%,#141c2ce8 0%,#07090ff8 75%)}
@@ -177,6 +208,7 @@ body.cine #cine>i{transform:none}body.cine #cine{box-shadow:inset 0 0 22vh 4vh #
 </div></div>
 <div id="prove" hidden><h3>FREGHETE! · DOVE VUOI ANDARE?</h3><div class="L"></div><button class="btn x">INDIETRO</button></div>
 <div id="end" hidden></div>
+<div id="scopa" hidden><div class="row" id="sOpp"></div><div class="row" id="sTable"></div><div id="sInfo"></div><div id="sBtns"></div><div class="row" id="sHand"></div></div><div id="mg" hidden><div id="mgT"></div><div id="mgS"></div><div id="mgB"></div></div>
 <div id="card" class="out" hidden><div><h1></h1><h2></h2><p></p><div class="lamps"><i></i><i></i><i></i><i></i><i></i></div></div></div>
 <div id="rot"><div><svg width="90" height="90" viewBox="0 0 90 90"><rect x="26" y="6" width="38" height="78" rx="7" fill="#141a28" stroke="#4cc9f0" stroke-width="4"/><circle cx="45" cy="75" r="3" fill="#4cc9f0"/></svg><b>GIRA IL TELEFONO</b><p>Pescara Crime si gioca in orizzontale. Se lo schermo non gira, tocca qui o attiva la rotazione automatica.</p></div></div>
 <div id="splash"><div><h1>PESCARA CRIME</h1><h2>Dieci anni di notti, 1982–1991</h2><div class="go" id="spGo">UN ATTIMO…</div><div class="lamps" id="spL" hidden><i></i><i></i><i></i><i></i><i></i></div></div></div>

@@ -149,15 +149,13 @@ async function casaTua(){if(lvl()>0){if(policeNear(15))return say('Con le volant
   S.heat=0;S.calmT=0;for(const v of[...VEH])if(v.kind==='police')killVeh(v);await say(['Luce spenta, tapparella giù. Le sirene passano sotto e tirano dritto.'].concat(S.borsa>0?['Vuoti la borsa sul letto e conti due volte.']:[]),'CASA TUA')}
  if(S.borsa>0)incassa('La borsa finisce sotto il letto. Adesso è roba tua.');
  const c=await choose('Una stanza al terzo piano, il ventilatore, la finestra sul cortile. La padrona non fa domande.',['Dormire fino a stasera','Riposare un\'ora','Uscire'],'CASA TUA');if(c===2)return;
- await loadCard(c===0?'DORMI':'TI RIPOSI','CASA TUA · ZANNI',c===0?'Il ventilatore gira, le serrande sono giù. Quando apri gli occhi è di nuovo sera.':'Ti lavi la faccia, ti siedi sul letto, conti i soldi. Tornano sempre meno di quelli che ricordavi.',1800,()=>{S.hp=100;S.calmT=0;S.heat=0;if(c===0){S.festa=false;S.fineFesta=0;S.day=(S.day||0)+1;S.clock=20*60+30;for(const v of VEH)if(v.kind==='traffic'&&v.g.userData.flag)v.g.userData.flag.visible=false}else S.clock=Math.min(29*60,S.clock+60)});
+ await loadCard(c===0?'DORMI':'TI RIPOSI','CASA TUA · ZANNI',c===0?'Il ventilatore gira, le serrande sono giù. Quando apri gli occhi è di nuovo sera.':'Ti lavi la faccia, ti siedi sul letto, conti i soldi. Tornano sempre meno di quelli che ricordavi.',1800,()=>{S.hp=100;S.calmT=0;S.heat=0;if(c===0){S.festa=false;S.fineFesta=0;S.day=(S.day||0)+1;S.clock=20*60+30;viziNotte();for(const v of VEH)if(v.kind==='traffic'&&v.g.userData.flag)v.g.userData.flag.visible=false}else S.clock=Math.min(29*60,S.clock+60)});
  save();toast('Salute piena. Partita salvata.')}
 function shopsTick(dt){shopCD-=dt;if(busy()||shopCD>0||RAP)return;
  // a piedi
  if(!PL.car){
   if(S.ph==='libero'&&!GIRO&&nearPlace('casatua',1.3)){if(bussa(S.borsa>0?'Casa tua: posa la borsa':lvl()>0?'Casa tua: nasconditi':'Casa tua: dormi e salva')){shopCD=1;casaTua()}return}
-  if(S.ph==='libero'&&S.flags.atto1&&!(S.atto>=2)&&!GIRO&&nearPlace('bar_n',1.3)){if(bussa('Bar Sport: Atto II')){shopCD=1;barSport()}return}
-  if(S.ph==='libero'&&S.atto===2&&S.flags.atto2a&&!S.flags.atto2&&!GIRO&&nearPlace('bar_n',1.3)){if(bussa('Bar Sport: riprendi l\'Atto II')){shopCD=1;atto2Riprendi()}return}
-  if(S.ph==='libero'&&S.atto===2&&S.flags.atto2&&!GIRO&&nearPlace('bar_n',1.3)){if(bussa('Bar Sport: Atto III')){shopCD=1;barSport3()}return}
+  if(S.ph==='libero'&&S.flags.atto1&&!GIRO&&nearPlace('bar_n',1.3)){const a=S.atto||1;if(bussa('Bar Sport'+(a===1?': Atto II':a===2&&S.flags.atto2a&&!S.flags.atto2?': riprendi l\'Atto II':a===2&&S.flags.atto2?': Atto III':''))){shopCD=1;barSportMenu()}return}
   if(rapinaOfferta())return;
   if(nearPlace('zio',1.2)){if(bussa('Officina Lo Zio')){shopCD=1;zioMenu()}return}
   if(nearPlace('sarto',1.2)){if(bussa('Sarteria Blindata, giubbotto '+fmtL(800000))){shopCD=1;if(S.arm>=100)toast('Il giubbotto ce l\'hai già.');else if(S.lire<800000)toast('Non hai abbastanza lire.');else{S.lire-=800000;S.arm=100;sfx.jingle();toast('Il sarto ti prende le misure. Giubbotto antiproiettile.')}}return}

@@ -86,6 +86,11 @@ La mappa è più alta della città: fino a `HP` è Pescara, sotto ci sono la pis
 Interni: piccoli set a mezz'aria (`SET3`), solo per la durata dell'inquadratura. Mai aggiungere luci vere: rallentano tutto.
 `trattorino` è `fuori:true`: non entra nella collezione né nel traffico.
 
+## Vizi, scelte e tavoli da gioco
+`src/68_vizi.js` (solo in città libera, stato in `S.vizi`): bar (Bar Corso, Astoria, Bar Sport) con alcol che si sente su passo, mira, sterzo e vista (`CORPO`); oltre 6 ci si sveglia altrove. La donna della stazione (Wanda nel 1982, poi Lulù): adulta, stacco a nero, mai esplicito. Via Tavo dal 1984: per scelta di Nicola le prime due volte la droga aiuta (`su`), dalla terza no (`giu`, `voglia`); si smette con tre notti a casa o tre giorni ai Colli. Mai nomi, dosi, preparazioni o scene d'uso. Ricevitoria di fronte allo stadio: schedina a 13 e scommessa sull'amichevole, risultati il giorno dopo o a fine partita. Amichevole allo stadio: solo racconto, nessun premio, giocatori inventati.
+`src/69_azzardo.js`: scopa e sette e mezzo con Peppone (il secondo si sblocca battendolo a scopa), punto e banco e roulette al Circolo. Vengono da Dino Volante. `GIOCO` riceve i tasti e la città resta ferma; ogni tavolo deve stare in 640x360. Il gioco non commenta mai le scelte.
+Prove: `test/t_vizi.py`, `test/t_azzardo.py`, `test/t_film.py FILM_PARTITA`.
+
 ## Filmati di storia
 `filmato(inquadrature, musica)` in `src/74_intro.js` usa il motore della scena iniziale. Ogni inquadratura può avere `voce` e `chi` (sottotitolo), `ora`, `cast`, `fermo`. Quando una missione chiede qualcosa di importante, il perché si racconta così, non in due righe.
 

@@ -53,7 +53,7 @@ function pedHurt(p,dmg,byPlayer,dir){if(p.dead||p.amico&&byPlayer)return;p.hp-=d
   if(p.wep&&p.wep!=='mani'&&Math.random()<0.75)addPick('ammo',p.x+j()*0.5,p.z+j()*0.5,p.wep)}}
 /* giocatore ferito */
 let hurtK=0;
-function pHurt(dmg){if(!S||S.ph==='dead'||PL.god)return;if(S.arm>0){const a=Math.min(S.arm,dmg*0.6);S.arm-=a;dmg-=a}S.hp-=dmg;hurtK=Math.min(1,hurtK+dmg/40);
+function pHurt(dmg){if(!S||S.ph==='dead'||PL.god)return;dmg*=CORPO.scudo();if(S.arm>0){const a=Math.min(S.arm,dmg*0.6);S.arm-=a;dmg-=a}S.hp-=dmg;hurtK=Math.min(1,hurtK+dmg/40);
  for(let i=0;i<4;i++)sp3(PL.x,0.55,PL.z,rnd(-1,1),0.8,rnd(-1,1),0.5,0.03,0.03,0.12,0.5,1);if(S.hp<=0){S.hp=0;wasted()}}
 /* ---------------- sparare ---------------- */
 let fireCD=0;
@@ -76,7 +76,7 @@ function playerFire(){const w=curW();if(fireCD>0)return;if(w.id!=='mani'&&!(S.am
   if(best){const d=[best.x-ox,best.z-oz],m=Math.hypot(...d)||1;pedHurt(best,w.dmg,true,[d[0]/m,d[1]/m]);best.x+=d[0]/m*0.25;best.z+=d[1]/m*0.25;if(best.team==='civ'&&lvl()<1&&policeNear(12))addHeat(1)}return}
  S.ammo[w.id]--;if(S.ammo[w.id]<=0){S.ammo[w.id]=0;setTimeout(()=>{if(S&&!(S.ammo[w.id]>0)){S.wep=0;toast('Munizioni finite: '+w.n)}},250)}
  // dal finestrino: si mira di lato verso il bersaglio più vicino
- let t=aimTarget(ox,oz,ang,w.range,inCar?Math.PI:0.6,inCar),a=ang;if(t)a=Math.atan2(-(t.x-ox),-(t.z-oz));
+ let t=aimTarget(ox,oz,ang,w.range,inCar?Math.PI:0.6,inCar),a=ang;if(t)a=Math.atan2(-(t.x-ox),-(t.z-oz));a+=CORPO.mira();
  if(!inCar){PL.ang=a;PL.p.aim=0.4}
  sfx.gun(w.id);flash.position.set(ox-Math.sin(a)*0.5,0.8,oz-Math.cos(a)*0.5);flashK=1;
  for(let i=0;i<w.pellets;i++){const aa=a+(Math.random()-.5)*2*w.spread,dx=-Math.sin(aa),dz=-Math.cos(aa),sx=ox+dx*(inCar?0.6:0.35),sz=oz+dz*(inCar?0.6:0.35);
@@ -167,7 +167,7 @@ function seedPicks(){const spots=[],RE=reachable();for(let z=2;z<H-2;z++)for(let
  const sh=spots.sort(()=>Math.random()-0.5);let n=0;const kinds=['hp','hp','arm','ammo','ammo','wep','hp','arm','ammo','cash'];
  for(const[x,z]of sh){if(n>=26)break;if(PICKS.some(p=>Math.abs(p.x-x)<12&&Math.abs(p.z-z)<12))continue;const k=kinds[n%kinds.length];addPick(k,x+.5,z+.5,k==='wep'?pick(['mitra','pist','pist']):k==='ammo'?pick(['pist','pist','mitra']):k==='cash'?500000:0,{respawn:true,life:Infinity});n++}}
 /* ---------------- movimento a piedi ---------------- */
-function playerFoot(dt,mx,mz,run){PL.hitCD=(PL.hitCD||0)-dt;PL.run=run&&(mx||mz);const m=Math.hypot(mx,mz);const spd=(run?4.4:2.5)*Math.min(1,m);
+function playerFoot(dt,mx,mz,run){PL.hitCD=(PL.hitCD||0)-dt;PL.run=run&&(mx||mz);const m=Math.hypot(mx,mz);const spd=(run?4.4:2.5)*Math.min(1,m)*CORPO.passo();
  if(m>0.08){const ux=mx/m,uz=mz/m,nx=PL.x+ux*spd*dt,nz=PL.z+uz*spd*dt;if(canStand(nx,PL.z,0.2))PL.x=nx;if(canStand(PL.x,nz,0.2))PL.z=nz;if(!(PL.p.aim>0.3))PL.ang+=wrapA(Math.atan2(-ux,-uz)-PL.ang)*Math.min(1,14*dt)}
  // spinto via dalle auto in corsa
  const v=vehAt(PL.x,PL.z,0.15);if(v){const sp=v.kind==='traffic'?v.spd:Math.abs(v.vf||0);if(sp>3.5&&!PL.god&&!(PL.hitCD>0)){PL.hitCD=0.8;pHurt(Math.min(45,sp*2.2));const[vx,vz]=vWorld(v),mm=Math.hypot(vx,vz)||1;const ax=PL.x+vx/mm*0.8,az=PL.z+vz/mm*0.8;if(canStand(ax,az,0.2,true)){PL.x=ax;PL.z=az}sfx.hit();if(v.kind==='traffic')v.angry=2}

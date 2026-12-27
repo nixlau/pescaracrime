@@ -64,6 +64,7 @@ function carControl(v,dt){let gas=0,steer=0,agile=1,presa=1;const hand=held('RUN
   // muso contro un ostacolo: con la levetta l'auto fa da sola una breve retromarcia girando verso dove punti
   if(backT>0){backT-=dt;gas=-0.8;steer=-clamp(da*2.6,-1,1)}else if(gas>0&&Math.abs(v.vf)<0.7){noseT+=dt;if(noseT>0.7&&!VEH.some(o=>o!==v&&Math.hypot(o.x-v.x,o.z-v.z)<(o.s.l+v.s.l)/2+0.3)){noseT=0;backT=0.55}}else noseT=0}
  else{gas=(held('U')?1:0)-(held('D')?1:0);steer=(held('L')?1:0)-(held('R')?1:0)}
+ if(Math.abs(v.vf)>1.5)steer=clamp(steer+CORPO.sterzo(),-1,1); // quello che hai bevuto
  rescueCar(v,gas,dt);spingi(v,gas,dt);aggira(v,gas,steer,dt);const was=v.vf;stepCar(v,{gas,steer,hand,agile,presa},dt);v.acc=(v.vf-was)/dt;v.gas=gas;
  v.frena=(gas<0&&v.vf>0.5)||hand;v.volante=steer;
  if(hand&&Math.abs(v.vl)>3&&Math.random()<dt*30)sp3(v.x+rnd(-.4,.4),0.1,v.z+rnd(-.4,.4),0,0.3,0,0.7,0.7,0.7,0.35,0.8,0);
@@ -78,7 +79,7 @@ const MINI=(()=>{const c=canvas(W,H),g=c.getContext('2d'),img=g.createImageData(
  for(let z=0;z<H;z++)for(let x=0;x<W;x++){const c0=cc[G[z][x]]||[80,80,80],i=(z*W+x)*4;img.data[i]=c0[0];img.data[i+1]=c0[1];img.data[i+2]=c0[2];img.data[i+3]=255}g.putImageData(img,0,0);
  {g.strokeStyle='#e8a33d';g.lineWidth=1.4;g.lineJoin='round';g.beginPath();WORLD.ASSE.forEach(([x,z],i)=>g[i?'lineTo':'moveTo'](x+.5,z+.5));g.stroke()} // il viadotto dell'Asse Attrezzato
  for(const k in LM){const[x0,z0,x1,z1]=LM[k].r;g.fillStyle=k==='questura'?'#3d7bd9':k==='ospedale'?'#e05555':'#c9a227';g.fillRect(x0,z0,x1-x0+1,z1-z0+1)}return c})();
-const ICONS={casatua:['C','#7dffb0'],bar_n:['B','#ffd166'],autosilo:['A','#4cc9f0'],zio:['$','#ff4f8b'],sarto:['G','#9b5de5'],ospedale:['+','#ef476f'],questura:['Q','#3d7bd9'],vernice_n:['V','#06d6a0'],vernice_s:['V','#06d6a0'],bar_sd:['S','#1f7a4d'],bisca:['♠','#ffd98a'],aeroporto:['✈','#bfe0ff'],comunita:['♥','#9fd08a'],casa:['D','#ffd166'],poste:['P','#ffd23f'],banca:['£','#ffd23f']};
+const ICONS={casatua:['C','#7dffb0'],bar_n:['B','#ffd166'],autosilo:['A','#4cc9f0'],zio:['$','#ff4f8b'],sarto:['G','#9b5de5'],ospedale:['+','#ef476f'],questura:['Q','#3d7bd9'],vernice_n:['V','#06d6a0'],vernice_s:['V','#06d6a0'],bar_sd:['S','#1f7a4d'],ricev:['X','#ffd23f'],stadio:['⚽','#ffffff'],bar:['b','#ffb35c'],astoria:['b','#ffb35c'],bisca:['♠','#ffd98a'],aeroporto:['✈','#bfe0ff'],comunita:['♥','#9fd08a'],casa:['D','#ffd166'],poste:['P','#ffd23f'],banca:['£','#ffd23f']};
 const miniC=$('#mini'),miniG=miniC.getContext('2d');
 function drawMini(){const R=isTouch?20:26,sz=miniC.width,sc=sz/(R*2),[px,pz]=ppos();const g=miniG;g.save();g.clearRect(0,0,sz,sz);g.beginPath();g.arc(sz/2,sz/2,sz/2,0,6.283);g.clip();g.fillStyle='#0b1320';g.fillRect(0,0,sz,sz);
  g.imageSmoothingEnabled=false;g.drawImage(MINI,px-R,pz-R,R*2,R*2,0,0,sz,sz);const P=(x,z)=>[(x-px+R)*sc,(z-pz+R)*sc];
@@ -96,7 +97,7 @@ function streetTick(dt){stT-=dt;if(stT>0)return;stT=0.3;const[px,pz]=ppos();cons
  if(t!==curSt){curSt=t;const e=$('#street');e.textContent=t;e.style.opacity=1;e._t=n?3.2:2.2}}
 const ZONES=[['ZANNI',40,22],['COLLI',22,96],['FONTE ROMANA',55,100],['PIAZZA SALOTTO',90,91],['CENTRO',98,102],['PORTA NUOVA',96,185],['RANCITELLI',22,200],['SAN DONATO',50,214],['ASSE ATTREZZATO',30,RZ1+5],['PINETA',100,222],['LUNGOMARE',121,60],['AEROPORTO',36,229],['VIA TIBURTINA',24,HP+22.6]];
 /* la mappa grande mostra Pescara, oppure solo il pezzo di Roma se ci sei dentro */
-function drawBigMap(){const roma=ppos()[1]>HP+8,Z0=roma?HP+11:0,ZH=roma?H-HP-12:HP,XW=roma?64:W,c=$('#mapc'),s=Math.max(2,Math.floor(Math.min(innerWidth*0.94/XW,innerHeight*0.86/ZH)*2)/2);c.width=XW*s;c.height=ZH*s;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.translate(0,-Z0*s);g.drawImage(MINI,0,0,W*s,H*s);
+function drawBigMap(){const roma=ppos()[1]>HP+8;$('#mapw .t').textContent=(roma?'ROMA · ':'PESCARA · ')+ANNI[S.atto||1];const Z0=roma?HP+11:0,ZH=roma?H-HP-12:HP,XW=roma?64:W,c=$('#mapc'),s=Math.max(2,Math.floor(Math.min(innerWidth*0.94/XW,innerHeight*0.86/ZH)*2)/2);c.width=XW*s;c.height=ZH*s;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.translate(0,-Z0*s);g.drawImage(MINI,0,0,W*s,H*s);
  g.font=`bold ${Math.max(9,s*4.2)}px Bungee, sans-serif`;g.textAlign='center';g.textBaseline='middle';for(const[n,x,z]of ZONES){g.lineWidth=3;g.strokeStyle='#000c';g.strokeText(n,x*s,z*s);g.fillStyle='#fff';g.fillText(n,x*s,z*s)}
  g.font=`${Math.max(8,s*2.6)}px Pixelify Sans, sans-serif`;for(const k in LM){const L=LM[k];if(!L.n)continue;const[x0,z0,x1]=L.r;g.lineWidth=2.5;g.strokeStyle='#000c';g.strokeText(L.n,(x0+x1+1)/2*s,(z0-1.2)*s);g.fillStyle=ICONS[k]?ICONS[k][1]:'#ffe8b0';g.fillText(L.n,(x0+x1+1)/2*s,(z0-1.2)*s)}
  {const q=PLACES.casatua;g.lineWidth=2.5;g.strokeStyle='#000c';g.strokeText('CASA TUA',(q.x+.5)*s,(q.z+2.6)*s);g.fillStyle='#7dffb0';g.fillText('CASA TUA',(q.x+.5)*s,(q.z+2.6)*s)}
@@ -157,7 +158,7 @@ function gameTick(dt){
  if(FR.has('MENU')){pauseMenu();return}
  if(S.ph==='dead'){vehiclesTick(dt);combatTick(dt);PART.tick(dt);return}
  // mondo
- clockTick(dt);if(RAP)rapinaTick(dt);heatTick(dt);missionTick(dt);barettoTick(dt);
+ clockTick(dt);if(RAP)rapinaTick(dt);heatTick(dt);missionTick(dt);barettoTick(dt);viziTick(dt);
  if(RAP){vehiclesTick(dt);combatTick(dt);PART.tick(dt);engineUpdate(null,0,0,false);return}
  if(PRESSED('WEP'))nextWeapon();
  if(PRESSED('HORN')){if(PL.car){if(PL.car.g.userData.sir.length){PL.car.sirOn=!PL.car.sirOn;toast(PL.car.sirOn?'Sirena accesa: il traffico si scansa':'Sirena spenta')}else sfx.horn(1);for(const v of VEH)if(v.kind==='traffic'&&dist2P(v.x,v.z)<7&&!(v.angry>0))v.ghost=1;
@@ -165,7 +166,7 @@ function gameTick(dt){
   if(PL.car&&S.festa)for(const v of VEH)if(v.kind==='traffic'&&!(v.varco>0.5)){const dx=v.x-PL.car.x,dz=v.z-PL.car.z,av=-Math.sin(PL.car.ang)*dx-Math.cos(PL.car.ang)*dz,la=Math.abs(Math.cos(PL.car.ang)*dx-Math.sin(PL.car.ang)*dz);if(av>-1&&av<11&&la<3){v.varco=3.2;if(Math.random()<0.35)setTimeout(()=>sfx.carosello&&sfx.carosello(),150+Math.random()*500)}}}}
  if(PRESSED('ENTER')){if(PL.car)exitCar();else{const v=nearestEnterable();if(v)enterCar(v)}}
  if((held('FIRE')||FR.has('FIREP'))&&!M.noFuoco)playerFire();
- if(!PL.car){let mx=0,mz=0;if(JOY.on){mx=JOY.x;mz=JOY.y}else{mx=(held('R')?1:0)-(held('L')?1:0);mz=(held('D')?1:0)-(held('U')?1:0)}playerFoot(dt,mx,mz,held('RUN')&&!PL.heavy);
+ if(!PL.car){let mx=0,mz=0;if(JOY.on){mx=JOY.x;mz=JOY.y}else{mx=(held('R')?1:0)-(held('L')?1:0);mz=(held('D')?1:0)-(held('U')?1:0)}[mx,mz]=CORPO.cammina(mx,mz);playerFoot(dt,mx,mz,held('RUN')&&!PL.heavy);
   const v=nearestEnterable();if(v&&!hintTxt)setHint(isTouch?(v.mine?'Sali: ':'Ruba: ')+spec(v.id).n:'E · ruba '+spec(v.id).n)}
  vehiclesTick(dt);combatTick(dt);PART.tick(dt);
  const v=PL.car;engineUpdate(v?v.s:null,v?Math.abs(v.vf):0,v?Math.abs(v.gas||0):0,!!v&&SET.sfx);
@@ -228,10 +229,10 @@ const tall=matchMedia('(orientation:portrait)'),upright=()=>isTouch&&tall.matche
 tall.addEventListener('change',()=>{if(!isTouch||!AC)return;if(tall.matches)AC.suspend();else if(!document.hidden)AC.resume()});
 function frame(t){requestAnimationFrame(frame);fpsTick();const dt=Math.min(0.05,(t-last)/1000);last=t;if(upright()){PRESS.length=0;return}
  if(!$('#title').hidden){titleT+=dt;const F=WORLD.FOLLOW;F.title=true;F.shakeX=F.shakeZ=0;F.x=OX+30+Math.sin(titleT*0.05)*12;F.z=OZ+70-(titleT*0.5)%50;WORLD.update(null);WORLD.draw(dt);return}
- if(CARD)return;if(INTRO){introTick(dt);return}if(CMD){cmdInput();return}
+ if(CARD)return;if(INTRO){introTick(dt);return}if(CMD){cmdInput();return}if(GIOCO){giocoInput();return}
  if(FUGA){if(DLG)dlgInput();else if(PRESS.includes('MENU')){PRESS.length=0;pauseFuga()}else{PRESS.length=0;etichette();FUGA.frame(dt)}return}
  if(DLG){dlgInput();}else if(S&&$('#end').hidden&&$('#mapw').hidden)gameTick(dt);else if(S&&!$('#mapw').hidden){const p=PRESS.splice(0);if(p.includes('MAP')||p.includes('MENU')||p.includes('OK'))$('#mapw').hidden=true}else PRESS.length=0;
  if(!S)return;camTick(dt);hudTick(dt);if(SET.music)musicTick();WORLD.draw(dt)}
 requestAnimationFrame(frame);
 WORLD.setToast(t=>toast(t));
-window.__pc={STEPS,SET,wasted,FUM,vitaTick,VITA,fumetto,scegliVoce,sfx,makeCar,carDetail,setCarBrake,updateCarWheels,burnCar,addFlag,MODELS,paintMat,step:(n,dt)=>{for(let i=0;i<n;i++){if(DLG)break;gameTick(dt||0.05)}},get S(){return S},PL,VEH,PEDS,PICKS,PLACES,LM,M,go,STEPS,OBJ,addHeat,lvl,giveWeapon,newGame,T,G,WORLD,streetAt,quartiere,joy:JOY,fits,enter:enterCar,LANE,TRENO,sponda,fuoriVista,addTraffic,fuga,reachable,CAB,get GIRO(){return GIRO},get RAP(){return RAP},CABT,MARCHI,autista,guidaTel,LEV:levettaVolante,get DLG(){return DLG},get INTRO(){return INTRO},get INTRO_SHOTS(){return INTRO?INTRO.shots:INTRO_SHOTS},filmato,get FILM_CASSA(){return FILM_CASSA},get FILM_CORRIDOIO(){return FILM_CORRIDOIO},get FILM_VELLUTO(){return FILM_VELLUTO},get FILM_ROMA(){return FILM_ROMA},S4,get FILM_CORTILE(){return FILM_CORTILE},press:PRESS,freeSpot:freeSpotNear,riparti,busted,wasted,keys:KEYS,get FUGA(){return FUGA}};
+window.__pc={STEPS,scopa,setteMezzo,puntoBanco,roulette,get GIOCO(){return GIOCO},VZ,CORPO,crollo,filmPartita,amichevole,get FILM_PARTITA(){return filmPartita({avv:'Dinamo Spalato',p:2,a:1,g:[['P','Rebonetti'],['A','Petrić'],['P','Paganucci']]})},get LUL(){return LUL},get SVE(){return SVE},viziNotte,SET,wasted,FUM,vitaTick,VITA,fumetto,scegliVoce,sfx,makeCar,carDetail,setCarBrake,updateCarWheels,burnCar,addFlag,MODELS,paintMat,step:(n,dt)=>{for(let i=0;i<n;i++){if(DLG)break;gameTick(dt||0.05)}},get S(){return S},PL,VEH,PEDS,PICKS,PLACES,LM,M,go,STEPS,OBJ,addHeat,lvl,giveWeapon,newGame,T,G,WORLD,streetAt,quartiere,joy:JOY,fits,enter:enterCar,LANE,TRENO,sponda,fuoriVista,addTraffic,fuga,reachable,CAB,get GIRO(){return GIRO},get RAP(){return RAP},CABT,MARCHI,autista,guidaTel,LEV:levettaVolante,get DLG(){return DLG},get INTRO(){return INTRO},get INTRO_SHOTS(){return INTRO?INTRO.shots:INTRO_SHOTS},filmato,get FILM_CASSA(){return FILM_CASSA},get FILM_CORRIDOIO(){return FILM_CORRIDOIO},get FILM_VELLUTO(){return FILM_VELLUTO},get FILM_ROMA(){return FILM_ROMA},S4,get FILM_CORTILE(){return FILM_CORTILE},press:PRESS,freeSpot:freeSpotNear,riparti,busted,wasted,keys:KEYS,get FUGA(){return FUGA}};

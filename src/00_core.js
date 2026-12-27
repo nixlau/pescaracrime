@@ -39,7 +39,7 @@ let DLG=null;
 const busy=()=>!!DLG||!$('#mapw').hidden||!$('#end').hidden||!$('#title').hidden;
 function say(lines,who){if(!Array.isArray(lines))lines=[lines];return new Promise(res=>{DLG={kind:'say',lines,i:0,who:who||'',res};drawDlg()})}
 function choose(q,opts,who){return new Promise(res=>{DLG={kind:'choose',q,opts,sel:0,who:who||'',res};drawDlg()})}
-function drawDlg(){const d=$('#dlg');document.body.classList.toggle('talk',!!DLG);if(!DLG){d.hidden=true;return}d.hidden=false;d.querySelector('.who').textContent=DLG.who;const ch=d.querySelector('.ch');ch.innerHTML='';
+function drawDlg(){const d=$('#dlg');document.body.classList.toggle('talk',!!DLG);if(!DLG){d.hidden=true;return}d.hidden=false;d.querySelector('.who').textContent=DLG.who;const ch=d.querySelector('.ch');ch.innerHTML='';ch.classList.toggle('molti',DLG.kind==='choose'&&DLG.opts.length>6);
  if(DLG.kind==='say'){d.querySelector('.txt').textContent=DLG.lines[DLG.i];d.querySelector('.more').textContent=isTouch?'TOCCA PER CONTINUARE ▶':'▶';d.querySelector('.more').hidden=false}
  else{d.querySelector('.txt').textContent=DLG.q;d.querySelector('.more').hidden=true;DLG.opts.forEach((o,i)=>{const b=document.createElement('button');b.textContent=o;if(i===DLG.sel)b.className='sel';
   b.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();endDlg(i)});ch.appendChild(b)})}}
