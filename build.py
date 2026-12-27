@@ -19,6 +19,11 @@ PATCH = {
   # niente boschi sugli argini, anche se la mappa cambia
   ("if(G[z][x]==='G'&&rnd()<0.6)TREES.add(z*W+x);", "if(G[z][x]==='G'&&rnd()<0.6){let riva=false;for(let b=-2;b<=2&&!riva;b++)for(let a=-2;a<=2;a++)if(T(x+a,z+b)==='V'){riva=true;break}if(!riva)TREES.add(z*W+x)}"),
  ],
+ 'atto3/base_terreno.js': [
+  # strade larghe quattro: doppia linea continua in mezzo e tratteggio a metà di ogni carreggiata. Le altre: tratteggio al centro
+  ("else{const xx=(x0+1)*TS;for(let z=z0;z<=z1;z++){if(T(x0-1,z)==='R'||T(x1+1,z)==='R'||T(x0,z)!=='R')continue;g.fillRect(xx-1,z*TS+4,2,14)}}}", "else{const xx=(x0+x1+1)/2*TS,larga=x1-x0>=3;for(let z=z0;z<=z1;z++){if(T(x0-1,z)==='R'||T(x1+1,z)==='R'||T(x0,z)!=='R')continue;if(larga){g.fillRect(xx-3,z*TS,2,TS);g.fillRect(xx+1,z*TS,2,TS);for(const q of[-TS,TS])g.fillRect(xx+q-1,z*TS+4,2,TS*.58)}else g.fillRect(xx-1,z*TS+4,2,14)}}}"), # la mappa ora è più alta (Milano e Londra): il suolo resta nitido come prima dove la scheda regge texture oltre 4096
+  ("const TS=Math.min(24,Math.floor(4096/Math.max(W,H)));", "const TS=Math.min(24,renderer.capabilities.maxTextureSize>=8192?15:Math.floor(4096/Math.max(W,H)));"),
+ ],
  'atto3/hd_20_models.js': [
   # facce: occhi, sopracciglia e bocca fusi nel corpo (nessun disegno in più). Prima i primi piani dei filmati erano senza volto
   ("    brim: (() => {", "    occhio: (() => { const g = noUV(new T.SphereGeometry(0.021, 8, 6)); g.scale(1, 0.82, 0.55); return g; })(),\n    pupilla: noUV(new T.SphereGeometry(0.0105, 6, 5)), ciglio: noUV(new T.BoxGeometry(0.046, 0.009, 0.012)), bocca: noUV(new T.BoxGeometry(0.05, 0.009, 0.012)), baffo: noUV(new T.BoxGeometry(0.074, 0.018, 0.02)), orecchio: noUV(new T.SphereGeometry(0.024, 7, 5)), crocchia: noUV(new T.SphereGeometry(0.062, 10, 8)),\n    brim: (() => {"),
@@ -37,9 +42,11 @@ PATCH = {
    "    s.arms[0].rotation.x = -sw * 0.9; s.arms[1].rotation.x = sw * 0.9;\n"
    "    if (s.aim > 0) { s.arms[1].rotation.x = 1.5; s.arms[1].rotation.z = 0.05; s.aim -= dt; } else if (s.gun.visible) { s.arms[1].rotation.x = 0.3 + sw * 0.3; s.arms[1].rotation.z = 0.08; }\n"),
  ],
- 'atto3/hd_30_palazzi.js': [   # uffici pubblici e banca: a pianterreno finestre con le grate, niente vetrine né balconi
+ 'atto3/hd_30_palazzi.js': [ 
+  ("new THREE.Color(w).convertSRGBToLinear());\n  const gbs", "new THREE.Color(w).convertSRGBToLinear()).concat(['#8c4a38', '#7a3f33', '#6a5247', '#a39b8c'].map(c => new THREE.Color(c).convertSRGBToLinear())); // gli ultimi quattro: i mattoni di Londra\n  const gbs"),
+   # uffici pubblici e banca: a pianterreno finestre con le grate, niente vetrine né balconi
   ("if (seg < 0.55) row = f === 0 && street(ot) ? 6 : 7;", "if (b.id === 'poste' || b.id === 'banca' || b.id === 'questura' || b.id === 'ospedale') row = f === 0 ? 6 : 0;\n        if (seg < 0.55) row = f === 0 && street(ot) ? 6 : 7;"),
-  ("hd.demZone = ACT === 3 ? { x0: -9, x1: 3.0, z0: 35.9, z1: 42.1 } : null;", "hd.demZone = null; // 1982: nessuna demolizione davanti alla stazione nuova"),
+  ("hd.demZone = ACT === 3 ? { x0: -9, x1: 3.0, z0: 35.9, z1: 42.1 } : null;", "hd.demZone = { x0: 72.7, x1: 80.45, z0: 83.6, z1: 94.4 }; // 1988: qui sorge la stazione nuova, questi pezzi si nascondono (src/08c_atto4.js)"),
  ],
  'atto3/hd_31_suolo.js': [   # il fiume passa SOTTO i ponti (niente schiuma a "bordo piscina") ed esce dalla mappa a ovest
   ("for (let i = 0; i < W * H; i++) { const t = G[Math.floor(i / W)][i % W]; dist[i] = isWater(t) ? 99 : 0; }",
@@ -118,9 +125,9 @@ def mod(p):
 WORLD = ['src/05_world_head.js', 'atto3/base_build.js', 'src/06_world_three.js', 'atto3/hd_10_core.js', 'atto3/hd_20_models.js',
          'atto3/base_terreno.js', 'src/07_world_base.js',
          'atto3/hd_30_palazzi.js', 'atto3/hd_31_suolo.js', 'atto3/hd_32_natura.js', 'atto3/hd_33_luci.js', 'atto3/hd_34_luoghi.js',
-         'atto3/hd_36_pescara.js', 'atto3/hd_37_anni80.js', 'src/08_world_extra.js', 'src/08b_atto3.js', 'src/09_world_render.js', 'atto3/hd_40_resa.js', 'src/09z_world_tail.js']
+         'atto3/hd_36_pescara.js', 'atto3/hd_37_anni80.js', 'src/08_world_extra.js', 'src/08b_atto3.js', 'src/08c_atto4.js', 'src/09_world_render.js', 'atto3/hd_40_resa.js', 'src/09z_world_tail.js']
 GAME = ['src/00_core.js', 'src/01_audio.js', 'src/02_tracce.js'] + WORLD + ['src/10_bridge.js', 'src/20_cars.js', 'src/30_people.js', 'src/40_world.js', 'src/45_traffico.js', 'src/46_treno.js', 'src/48_rampa.js',
-         'src/50_combat.js', 'src/55_fuga.js', 'src/65_insegne.js', 'src/60_missions.js', 'src/62_baretto.js', 'src/63_atto2.js', 'src/63b_atto2.js', 'src/64_rapine.js', 'src/66_vita.js', 'src/67_atto3.js', 'src/67a_aeroporto.js', 'src/68_vizi.js', 'src/68b_impegni.js', 'src/69_azzardo.js', 'src/70_ui.js', 'src/72_tocco.js', 'src/74_intro.js', 'src/74b_film3.js', 'src/75_freghete.js']
+         'src/50_combat.js', 'src/55_fuga.js', 'src/65_insegne.js', 'src/60_missions.js', 'src/62_baretto.js', 'src/63_atto2.js', 'src/63b_atto2.js', 'src/64_rapine.js', 'src/66_vita.js', 'src/67_atto3.js', 'src/67a_aeroporto.js', 'src/47_piloti.js', 'src/67b_atto4.js', 'src/68_vizi.js', 'src/68b_impegni.js', 'src/69_azzardo.js', 'src/70_ui.js', 'src/72_tocco.js', 'src/74_intro.js', 'src/74b_film3.js', 'src/74c_film4.js', 'src/75_freghete.js']
 if len(sys.argv) > 1 and sys.argv[1] == '--world': GAME = ['src/00_core.js'] + WORLD + ['src/zz_preview.js']
 
 fonts = []

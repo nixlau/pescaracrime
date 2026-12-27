@@ -61,7 +61,7 @@ const ST=(()=>{const name=new Array(W*H).fill(null),area=new Array(W*H).fill(nul
  return{name,area}})();
 /* quartiere: dalla Bibbia (Zanni, Colli, Fonte Romana, Asse, Rancitelli, San Donato) e, nella mappa di atto3, centro, Portanuova, lungomare, porto, pineta */
 const RIVZ=new Int16Array(W).fill(RZ1);for(let x=0;x<W;x++)for(let z=OZ;z<H;z++)if(G[z][x]==='V'){RIVZ[x]=z;break}
-function quartiere(x,z){x=Math.floor(x);z=Math.floor(z);if(z>=HP+8)return'ROMA · TIBURTINO';if(z>=HP-14&&x<OX)return'AEROPORTO';
+function quartiere(x,z){x=Math.floor(x);z=Math.floor(z);if(z>=HP+44)return x<60?'MILANO · PORTA VENEZIA':'LONDRA · SOHO';if(z>=HP+8)return'ROMA · TIBURTINO';if(z>=HP-14&&x<OX)return'AEROPORTO';
  if(x<OX||z<OZ){if(z<OZ&&x>=OX)return x>=OX+44?'LUNGOMARE NORD':'ZANNI';if(z<40)return'ZANNI';if(z<RZ0)return x<46?'COLLI':'FONTE ROMANA';if(z<=RZ1+3)return'ASSE ATTREZZATO';return x<38?'RANCITELLI':'SAN DONATO'}
  const rz=RIVZ[Math.min(W-1,Math.max(0,x))];let sea=W;for(let xx=x;xx<W;xx++)if(G[z][xx]==='Y'){sea=xx;break}
  if(Math.abs(z-rz)<=4&&x>=OX+38)return'PORTO CANALE';if(sea-x<=3)return z>rz?'LUNGOMARE SUD':'LUNGOMARE';

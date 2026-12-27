@@ -70,7 +70,7 @@ async function lulu(){const v=VZ(),N=nomeL(),L=STORIEL[(S.atto||1)<2?1:2];if(lvl
 /* ---------------- Via Tavo: le prime due volte aiuta. Poi no. Niente nomi, niente dosi, niente scene ---------------- */
 let SVE=null;const PREZZI=[0,0,100000,200000,300000];
 function sveltoTick(){const qui=(S.atto||1)>=2&&notteF()&&nearXZ(23,160.6,26);if(SVE&&(!PEDS.includes(SVE)||!qui)){if(PEDS.includes(SVE))removePed(SVE);SVE=null}if(!qui)return;if(!SVE){const[x,z]=freeSpotNear(23.4,160.4);SVE=spawnPed('gett',x,z,{keep:true,look:{shirt:'#dcdcdc',pants:'#26344f',hair:'#c9b26b'},guardX:x,guardZ:z})}
- if(!PL.car&&dist2P(SVE.x,SVE.z)<1.6&&bussa('Uno col giubbino bianco')){shopCD=1;return svelto()}}
+ if(!PL.car&&!impegnoVince()&&dist2P(SVE.x,SVE.z)<1.6&&bussa('Uno col giubbino bianco')){shopCD=1;return svelto()}}
 async function svelto(){const v=VZ(),p=PREZZI[Math.min(v.dr,4)],N='LO SVELTO';if(lvl()>0)return say('«Con le sirene addosso? Sparisci.»',N);
  const c=await choose(v.dr===0?'«Lavori per il Saraceno e non l\'hai mai provata? La prima te la regalo. È come vedere bene.»':v.dr===1?'«Hai visto? Che ti avevo detto. Pure questa, offro io.»':v.dr===2?'«Adesso però sono centomila. Mica campo d\'aria.»':'Non dice niente. Ti aspettava. «'+fmtL(p)+'.»',[v.dr<2?'Accettare':'Pagare '+fmtL(p),v.dr<3?'«No.»':'Andare via, adesso'],N);
  if(c===1){if(v.dr>=3){v.voglia=1;return say('Fai dieci passi. Poi altri dieci. A ogni passo ti chiama per nome, e tu il nome non gliel\'hai mai detto.','VIA TAVO')}return say(v.dr?'«Torni. Tornano tutti.»':'«Bravo. Dicono tutti no. La prima volta.»',N)}

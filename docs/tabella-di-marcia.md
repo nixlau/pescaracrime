@@ -49,8 +49,10 @@
 - [x] Schedina e scommesse vicino allo stadio; un'amichevole estiva del Pescara, nomi inventati
 
 ## Atto IV · Il Viadotto (1988)
-- [ ] Cambio della città: via i passaggi a livello, stazione nuova (il motore ha già gli eventi `dv-1988`)
-- [ ] Milano e Londra, si parte dall'aeroporto
+- [x] Cambio della città: cantiere, poi viadotto aperto, stazione nuova, via i passaggi a livello, treni in alto
+- [x] Milano (galleria, tram, nebbia) e Londra (Soho, guida a sinistra, pioggia)
+- [x] Sette missioni, cinque filmati, fuga in 3D sul viadotto
+- [x] Gara clandestina sul lungomare, poi rigiocabile ogni sera con la posta
 
 ## Atto V · L'Ultimo Semaforo (1991)
 - [ ] Assedio sui ponti, tre finali, la cabina di Via Tavo
@@ -61,6 +63,7 @@
 - [ ] A gioco finito: valutare un rifacimento in Godot. La grafica HD andrebbe rifatta da capo, la storia, la mappa e le missioni no
 
 ## 27 dicembre 2026
+- Giorno e notte in città libera, orari di banca, Poste e Circolo; aeroporto con aerei e voli; velocità vere; clacson diversi per auto; ponte del parco largo e salto del fiume.
 - Città libera tra una missione e l'altra: il lavoro dopo è un appuntamento (cerchio giallo, «Quando vuoi: ...») e parte solo se lo si sceglie. Le missioni si possono lasciare dalla pausa.
 - Lungofiume a due corsie intere su entrambe le rive.
 - Volti ai personaggi, persone sedute davvero nei filmati, nessuna auto sull'acqua.

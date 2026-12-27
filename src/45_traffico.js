@@ -7,7 +7,8 @@ const LANE=(()=>{const N=W*H,inR=(x,z)=>inb(x,z)&&roadOK(x,z);
  for(let z=0;z<H;z++)for(let x=0;x<W;x++)if(roadOK(x,z)){hr[z*W+x]=run(x,z,1)+run(x,z,3)+1;vr[z*W+x]=run(x,z,0)+run(x,z,2)+1}
  const isJ=(x,z)=>inb(x,z)&&hr[z*W+x]>=5&&vr[z*W+x]>=5;
  const laneOK=(x,z,d)=>{if(!inR(x,z))return false;if(isJ(x,z))return true;const k=z*W+x,vert=d%2===0;if((vert?vr:hr)[k]<5)return false;
-  const r=DIRS[(d+1)%4],l=DIRS[(d+3)%4];if(inR(x+r[0],z+r[1]))return false;if(!inR(x+l[0],z+l[1]))return vert?d===((x&1)?0:2):d===((z&1)?1:3);return true};
+  const uk=x>=66&&z>=HP+44,r=DIRS[(d+(uk?3:1))%4],l=DIRS[(d+(uk?1:3))%4]; // a Londra la corsia giusta è l'altra
+if(inR(x+r[0],z+r[1]))return false;if(!inR(x+l[0],z+l[1]))return vert?d===((x&1)?0:2):d===((z&1)?1:3);return true};
  const turnOK=(mx,mz,nd)=>{const[a,c]=DIRS[nd];if(!isJ(mx,mz)||!laneOK(mx+a,mz+c,nd)&&inb(mx+a,mz+c))return false;for(let k=1;k<7;k++){const x=mx+a*k,z=mz+c*k;if(!inb(x,z))return k>1;if(!roadOK(x,z))return false;if(!isJ(x,z))return laneOK(x,z,nd)}return false};
  const key=(x,z,d)=>(z*W+x)*4+d,ok=new Uint8Array(N*4);
  // seguiti possibili di un nodo: [curva?, x, z, direzione]; null = si esce dalla mappa
@@ -48,7 +49,7 @@ function blockedAt(self,ax,az,inJ){const[px,pz]=ppos();if(!PL.car&&Math.hypot(px
 /* incroci: entra chi non taglia la strada a chi è già dentro */
 function joinJ(v,j,d,straight){let L=JOCC.get(j);if(!L)JOCC.set(j,L=[]);for(let i=L.length-1;i>=0;i--){const o=L[i].v;if(o.kind!=='traffic'||o.J!==j||o.gone)L.splice(i,1)}
  for(const o of L)if(o.v!==v&&!(o.d===d||straight&&o.straight&&(o.d+2)%4===d))return false;if(!L.some(o=>o.v===v))L.push({v,d,straight});v.J=j;return true}
-function addTraffic(k,forceId){const d=k%4,c=k>>2,x=c%W,z=(c/W)|0,v=newVeh('traffic',forceId||pickW(TRAFFIC_W),null,x+.5,z+.5,Math.atan2(-DIRS[d][0],-DIRS[d][1]),{spd:2,base:3.8+Math.random()*2.2,path:[],q:0,end:[x,z,d],lat:0,latT:0,ex:0,ez:0,lx:x+.5,lz:z+.5,J:0});if(S&&S.festa)addFlag(v.g);return v}
+function addTraffic(k,forceId){const d=k%4,c=k>>2,x=c%W,z=(c/W)|0,v=newVeh('traffic',forceId||(x>=66&&z>=HP+44?pick(['taxi','taxi','taxi','golfgti','mercedes','bmw320']):pickW(TRAFFIC_W)),null,x+.5,z+.5,Math.atan2(-DIRS[d][0],-DIRS[d][1]),{spd:2,base:3.8+Math.random()*2.2,path:[],q:0,end:[x,z,d],lat:0,latT:0,ex:0,ez:0,lx:x+.5,lz:z+.5,J:0});if(S&&S.festa)addFlag(v.g);return v}
 function spawnTraffic(near,forceId){for(let t=0;t<60;t++){const k=pick(LANE.nodes),d=k%4,c=k>>2,x=c%W,z=(c/W)|0,e=dist2P(x+.5,z+.5);if(near?(e>30||e<4):(e<19||e>34))continue;if(VEH.some(v=>Math.abs(v.x-x-.5)<2.6&&Math.abs(v.z-z-.5)<2.6))continue;
  return addTraffic(k,forceId)}return null}
 function dropDriver(v){v.kind='parked';v.incid=true;v.J=0;v.vf=v.vl=0;v.pvx*=0.5;v.pvz*=0.5;const p=spawnCiv(v.x+Math.cos(v.ang)*-0.9,v.z+Math.sin(v.ang)*0.9);if(p)p.flee=5}

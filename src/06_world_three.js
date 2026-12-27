@@ -1,11 +1,13 @@
 /* ---------- lotti per quartiere: Zanni basso e grigio (officine e capannoni), Colli con le villette,
    Rancitelli e San Donato con le case popolari più alte ---------- */
-const zoneOf=(x,z)=>x>=OX&&z>=OZ?'centro':(z<OZ||(x<OX&&z<40))?'zanni':(x<OX&&z<RZ0)?(x<46?'colli':'ovest'):'peri';
+const zoneOf=(x,z)=>z>=HP+44?(x<60?'milano':'londra'):x>=OX&&z>=OZ?'centro':(z<OZ||(x<OX&&z<40))?'zanni':(x<OX&&z<RZ0)?(x<46?'colli':'ovest'):'peri';
 {const zr=(()=>{let s=1982;return()=>{s=(s*16807)%2147483647;return s/2147483647}})();
  for(const b of BUILD){if(b.id)continue;const zn=zoneOf((b.x0+b.x1+1)/2,(b.z0+b.z1+1)/2);
   if(zn==='zanni'){b.fl=zr()<0.7?1:2;b.col=zr()<0.6?3:zr()<0.5?2:0}
   else if(zn==='colli'){b.fl=zr()<0.6?1:2;b.col=[0,1,2,4][Math.floor(zr()*4)]}
   else if(zn==='ovest'){b.fl=2+Math.floor(zr()*3)}
+  else if(zn==='milano'){b.fl=3+Math.floor(zr()*3);b.col=[0,1,2,5][Math.floor(zr()*4)]}
+  else if(zn==='londra'){b.fl=2+Math.floor(zr()*2);b.col=6+Math.floor(zr()*4)}
   else if(zn==='peri'){b.fl=3+Math.floor(zr()*4);b.col=[2,3,3,5,0][Math.floor(zr()*5)]}}}
 
 /* ================= THREE ================= */

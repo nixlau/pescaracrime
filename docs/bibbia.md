@@ -109,6 +109,7 @@ Per non appesantire la mappa principale con città intere, ogni trasferta fuori 
 2. **Atto II · "Il Ferro di Cavallo" (1984, Rancitelli):** ingresso nella batteria di Via Tavo, sparatorie nella corte interna a U, taglio in Vespa PX 125.
 3. **Atto III · "Soldi di Velluto" (1986, Centro, Ospedale & Roma):** recupero all'Ospedale Santo Spirito a ovest della stazione, riciclaggio alla bisca e prima trasferta sull'Asse Attrezzato verso Roma.
 4. **Atto IV · "Il Viadotto" (1988, La Spaccatura):** scatta il cambio urbanistico (`aggiorna1988()`), spariscono i passaggi a livello a raso e si aprono i colpi a Milano e Londra.
+   * *Fatto:* sette missioni (il getto, la gara, Tonino, tre bugie, Milano, Londra, la finale). Il Saraceno è quello che telefonava alla Finanza: ogni società aveva il nome di un altro. Restano per l'Atto V: chi ha la cartella (`nastro`), che fine ha fatto lui (`sar88`), se Tonino è stato coperto (`tonino88`), dove sono gli ottanta milioni (`londra`).
 5. **Atto V · "L'Ultimo Semaforo" (1991, Resa dei Conti):** assedio sui ponti del Pescara in *Codice Rosso* con 3 finali basati sul Rispetto di quartiere (*Re della Costa*, *Patto di Sangue*, *Fuga dal Molo*).
 
 ---

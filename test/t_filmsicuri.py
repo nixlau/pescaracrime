@@ -1,4 +1,5 @@
 """Controllo di tutti i filmati: nessuna auto o persona sull'acqua, dentro un palazzo o a cavallo di una ringhiera. Segue ogni comparsa per tutta l'inquadratura."""
+import json
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 JS="""nome=>{const P=__pc,W=P.WORLD,F=P[nome],out=[];const T=(x,z)=>W.T(Math.floor(x),Math.floor(z));
@@ -12,6 +13,10 @@ with sync_playwright() as p:
     pg.goto(Path("out/pescara-crime.html").resolve().as_uri()+"#senzafilm");pg.click("#splash");pg.wait_for_function("window.__pc",timeout=90000);pg.wait_for_timeout(1200);pg.fill("#codice","freghete");pg.click("#codOk");pg.evaluate("[...document.querySelectorAll('#prove .it')].find(e=>/10 milioni/.test(e.textContent)).click()");pg.wait_for_function("__pc.S&&__pc.S.ph==='libero'&&document.querySelector('#card').hidden",timeout=90000)
     R=[]
     for f in ('INTRO_SHOTS','FILM_CORTILE','FILM_CASSA','FILM_CORRIDOIO','FILM_VELLUTO','FILM_ROMA'):R+=pg.evaluate(JS,f)
+    for f in ('FILM_VIADOTTO','FILM_TRENO','FILM_MILANO','FILM_LONDRA','FILM_FINE4'):
+        pg.evaluate("v=>{const P=__pc;if(!P.S)return;Object.assign(P.S.flags,{gett86:'comunita',tonino88:'coperto',viad88:v});P.atto4Mondo()}",f!='FILM_VIADOTTO');R+=pg.evaluate(JS,f)
     # l'auto che finisce nel canale nella scena iniziale ci deve finire
-    B=[r for r in R if not r.startswith('INTRO_SHOTS 4|auto|acqua')]
+    # il cantiere del 1988 sta dove nel 1982 c'erano due palazzi (x 73-79, z 84-93)
+    lotto=lambda r:r.startswith(('FILM_VIADOTTO','FILM_TRENO')) and 'palazzo' in r and (lambda q:73<=q[1]<80 and 84<=q[2]<94)(json.loads(r[r.index('['):]))
+    B=[r for r in R if not r.startswith('INTRO_SHOTS 4|auto|acqua') and not lotto(r)]
     print('fuori posto:',len(B));[print(' ',r) for r in B];print(e);b.close()

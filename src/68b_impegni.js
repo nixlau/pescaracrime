@@ -20,21 +20,29 @@ const IMP={
  v3:{t:'Quattro tavoli',k:'bisca',g:7,o:'Circolo Lungofiume, il Saraceno ha fretta',d:'La moquette è rossa, la licenza è per il biliardo e il Saraceno guarda l\'orologio.',go:()=>passaV3()},
  v4:{t:'La valigia',k:'aeroporto',g:21,o:'aeroporto, da Milano arriva una valigia',d:'C\'è un solo volo, e il nastro dei bagagli è rotto.',go:()=>passaV4()},
  v5:{t:'Roma',k:'bisca',g:45,o:'Circolo Lungofiume, si parte per Roma',d:'L\'Alfetta ha il pieno. Stasera gioca l\'Italia, e a Roma c\'è una porta da aprire.',go:()=>passaV5()},
- v7:{t:'Tonino',k:'bar_n',g:49,o:'Bar Sport, ha richiamato la madre di Tonino',d:'Il barista ha scritto l\'ora su un tovagliolo. «Ha detto solo: se passa, glielo dica.»',go:()=>passaV7()}};
+ v7:{t:'Tonino',k:'bar_n',g:49,o:'Bar Sport, ha richiamato la madre di Tonino',d:'Il barista ha scritto l\'ora su un tovagliolo. «Ha detto solo: se passa, glielo dica.»',go:()=>passaV7()},
+ a4:{t:'Atto IV · Il Viadotto',k:'bar_n',o:'Bar Sport, il Saraceno ha comprato un cantiere (Atto IV, gennaio 1988)',d:'Una busta con dentro un casco giallo. Passano due anni, e non si torna indietro.',go:()=>atto4Inizio()},
+ w1:{t:'Il getto',k:'staznuova',p:()=>[80.4,95.6],o:'cantiere della stazione nuova, manca una betoniera',d:'Il capocantiere guarda il buco, poi l\'orologio.',go:()=>go('w1')},
+ w2:{t:'La gara',k:'gara',g:1,o:'dove finisce il lungomare, Zi\' Rocco ti sfida',d:'Sei macchine coi fari accesi e nessuno che guarda il mare. Si corre stasera.',sera:1,go:()=>{giorno(Math.max(1,S.day||0));go('w2')}},
+ w3:{t:'Tonino',k:'bar_n',p:()=>com4()?[80.4,95.6]:[DOOR('bar_n').x+.5,DOOR('bar_n').z+.5],g:2,get o(){return com4()?'cantiere della stazione, Tonino ha finito il turno':'Bar Sport, Gettone ti cerca'},get d(){return com4()?'Si toglie il casco e se lo rimette. Non sa dove metterlo.':'Sta sul marciapiede di fronte. Dentro non ci vuole entrare.'},sera:1,go:()=>{giorno(Math.max(2,S.day||0));go('w3')}},
+ w4:{t:'Tre bugie',k:'bar_n',g:4,o:'Bar Sport, qualcuno telefona alla Finanza: è ora di sapere chi',d:'Tre persone, tre posti diversi. Basta aspettare le due di notte.',sera:1,go:()=>{giorno(Math.max(4,S.day||0));go('w4')}},
+ w5:{t:'Milano',k:'bisca',g:47,o:'Circolo Lungofiume, c\'è un biglietto per Milano',d:'Un notaio, una cassaforte, l\'ultimo volo della sera.',go:()=>stacco4('LA NEBBIA','MILANO · SABATO 12 MARZO 1988','L\'aereo ha girato quaranta minuti sopra Linate. Poi si è fidato.',4600,47,25*60+10,26,HP+58.4,'w5')},
+ w6:{t:'Londra',k:'bisca',g:150,o:'Circolo Lungofiume, c\'è un biglietto per Londra',d:'«L\'ultimo viaggio», dice. Lo dice due volte.',go:()=>stacco4('LA PIOGGIA','LONDRA · GIOVEDÌ 23 GIUGNO 1988','Qui è estate. Lo dice il calendario dell\'aeroporto, e nessuno gli crede.',4600,150,22*60+5,104,HP+59.5,'w6')},
+ w7:{t:'La finale',k:'bar_n',g:152,o:'Bar Sport, oggi c\'è la finale degli Europei',d:'Hanno messo il televisore sul marciapiede. La sedia accanto al Saraceno è libera.',go:()=>{giorno(152);S.clock=15*60+20;go('w7')}}};
 /* da quale appuntamento si ricomincia se si lascia una missione a metà. Chi non c'è (inseguimenti, passaggi legati a quello di prima) non si lascia */
-const LASCIA={m1:'m1',m1b:'m1',m2:'m2',m2b:'m2',m2c:'m2',m2d:'m2',n1:'n1',n2:'n2',n3:'n2',n3b:'n2',n4:'n4',n5:'n5',n6:'n6',n7:'n6',n8:'n8',n9:'n9',v1:'v1',v2:'v2',v3:'v3',v3b:'v3',v4:'v4',v5:'v5',v7:'v7'};
+const LASCIA={m1:'m1',m1b:'m1',m2:'m2',m2b:'m2',m2c:'m2',m2d:'m2',n1:'n1',n2:'n2',n3:'n2',n3b:'n2',n4:'n4',n5:'n5',n6:'n6',n7:'n6',n8:'n8',n9:'n9',v1:'v1',v2:'v2',v3:'v3',v3b:'v3',v4:'v4',v5:'v5',v7:'v7',w1:'w1',w2:'w2',w3:'w3',w4:'w4',w5:'w5',w6:'w6',w7:'w7'};
 const lasciabile=()=>S&&!M.inF&&!(S.ph==='n1'&&!S.flags.n1)&&LASCIA[S.ph];
 const dovImp=A=>A.p?A.p():[PLACES[A.k].x+.5,PLACES[A.k].z+.5];
 const RESTI=[];// chi era in scena resta dov'è finché non ti allontani o cominci un altro lavoro
 let impMuto=null;
-function impegno(id,niente){const A=IMP[id];MARCHI.length=0;cabineVia();lasciaTav();via4();PL.heavy=false;M.noFuoco=null;
+function impegno(id,niente){const A=IMP[id];MARCHI.length=0;cabineVia();lasciaTav();via4();garaChiudi();TRAM.via();for(const p of M.ron||[])rondaVia(p);PL.heavy=false;M.noFuoco=null;
  for(const k in M)for(const v of Array.isArray(M[k])?M[k]:[M[k]]){if(!v||typeof v!=='object')continue;if(v.isObject3D){scene.remove(v);continue}if(v.p&&PEDS.includes(v)){v.keep=false;v.hostile=v.team!=='civ'&&v.hostile&&dist2P(v.x,v.z)<30;RESTI.push(v)}else if(v.sp&&PICKS.includes(v))takePick(v);else if(v.g&&VEH.includes(v)){v.mission=false;if((v.bloc||v.id==='trattorino')&&v!==PL.car)killVeh(v)}}
  for(const k in M)delete M[k];
  if(id!=='m3b')S.loot=0;S.next=id;impMuto=null;go('libero',true);{const[x,z]=ppos();if(z>HP+8){if(PL.car)exitCarForce();placeOnFoot(...freeSpotNear(...dovImp(IMP.v3)))}}
  if(niente)return;setTimeout(()=>{if(S&&S.ph==='libero'&&S.next===id)big('CITTÀ LIBERA')},400);
  toast(S.flags.libSpieg?'Il lavoro ti aspetta. Vacci quando vuoi.':'La città è tua. Il prossimo lavoro comincia solo se vai al cerchio giallo e dici di sì.');S.flags.libSpieg=true;save()}
 /* salvataggi di prima, o fine di un atto: si capisce da soli qual è il prossimo appuntamento */
-function prossimo(){const a=S.atto||1,F=S.flags;return a===1?F.atto1?'a2':null:a===2?F.atto2?'a3':F.atto2a?F.nome?'n9':F.n6vista?'n6':'n5':null:F.atto3?null:F.a3ph&&LASCIA[F.a3ph]||null}
+function prossimo(){const a=S.atto||1,F=S.flags;return a===1?F.atto1?'a2':null:a===2?F.atto2?'a3':F.atto2a?F.nome?'n9':F.n6vista?'n6':'n5':null:a===4?F.atto4?null:F.a4ph&&LASCIA[F.a4ph]||(F.viad88?'w5':null):F.atto3?'a4':F.a3ph&&LASCIA[F.a3ph]||null}
 /* sul posto: vero se il cerchio giallo ha la precedenza su bar, circolo e pronto soccorso che stanno lì accanto */
 function impegnoTick(){if(S.ph!=='libero'||!S.next||!IMP[S.next]||busy()||RAP||GIRO)return false;const A=IMP[S.next],[x,z]=dovImp(A),d=dist2P(x,z);
  if(impMuto===S.next){if(d>4.5)impMuto=null;return false}

@@ -6,7 +6,10 @@ C=[('con appuntamento',{'atto':2,'ph':'libero','next':'n8','flags':{'atto1':True
 ('vecchio, metà Atto II',{'atto':2,'ph':'libero','flags':{'atto1':True,'n1':True,'atto2a':True}},'n5'),
 ('vecchio, fine Atto I',{'atto':1,'ph':'libero','flags':{'atto1':True}},'a2'),
 ('vecchio, fine Atto II',{'atto':2,'ph':'libero','flags':{'atto1':True,'atto2a':True,'atto2':True}},'a3'),
-('fine Atto III',{'atto':3,'ph':'libero','flags':{'atto1':True,'atto2a':True,'atto2':True,'atto3':True}},None),
+('fine Atto III',{'atto':3,'ph':'libero','flags':{'atto1':True,'atto2a':True,'atto2':True,'atto3':True}},'a4'),
+('Atto IV, dentro Milano',{'atto':4,'ph':'w5','day':47,'clock':1510,'flags':{'atto1':True,'atto2a':True,'atto2':True,'atto3':True,'gett86':'via','viad88':True,'a4ph':'w5','w5vista':True}},None),
+('Atto IV, città libera',{'atto':4,'ph':'libero','next':'w4','day':3,'clock':700,'flags':{'atto1':True,'atto2a':True,'atto2':True,'atto3':True,'gett86':'via','a4ph':'w3','gara':'persa'}},'w4'),
+('fine Atto IV',{'atto':4,'ph':'libero','day':152,'clock':700,'flags':{'atto1':True,'atto2a':True,'atto2':True,'atto3':True,'viad88':True,'atto4':True,'gara':'vinta'}},None),
 ('vecchio, dentro una missione',{'atto':3,'ph':'v3','flags':{'atto1':True,'atto2a':True,'atto2':True,'a3ph':'v3','v3vista':True}},None)]
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path="/usr/bin/google-chrome",args=["--use-gl=swiftshader","--enable-unsafe-swiftshader","--ignore-gpu-blocklist"])

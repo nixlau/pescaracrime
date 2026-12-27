@@ -28,9 +28,12 @@ MODELS.spider={id:'spider',n:'Alfa Romeo Spider',cls:'sportiva',body:'roadster',
 
 const spec=id=>MODELS[id]||MODELS.fiat127;
 let YEAR=1982; // l'Atto II lo porta al 1984, il III al 1986: entrano i modelli nuovi
-const ANNI=[0,1982,1984,1986];// anno di ogni atto
+const ANNI=[0,1982,1984,1986,1988];// anno di ogni atto
 /* fuori catalogo: non si colleziona e non gira nel traffico (il trattorino dell'aeroporto) */
 MODELS.trattorino={id:'trattorino',n:'Trattorino dei bagagli',cls:'furgone',body:'tug',minYear:9999,fuori:true,w:.74,l:1.24,h:.5,roofH:0,wheelR:.13,vmax:11.8,acc:12,brake:22,turn:4,grip:12.5,mass:.9,hp:200,driveBy:false,narrowAccess:false,siren:null,colors:['#e9b824'],eng:{wave:'triangle',base:30,harm:60,mult:5.2,cut:330,vol:.045,gears:3},rear:'van',ramDmg:.5,cost:null};
+/* la betoniera di gennaio 1988 e il taxi nero di Londra: anche loro fuori catalogo */
+MODELS.betoniera={id:'betoniera',n:'Betoniera, otto metri cubi',cls:'furgone',body:'mixer',minYear:9999,fuori:true,w:1.12,l:2.7,h:1.2,roofH:0,wheelR:.18,vmax:13.2,acc:9.4,brake:17,turn:2.2,grip:9.5,mass:3.2,hp:420,driveBy:false,narrowAccess:false,siren:null,colors:['#e9b824'],eng:{wave:'sawtooth',base:24,harm:48,mult:4.2,cut:270,vol:.055,gears:4},rear:'van',ramDmg:2.6,cost:null};
+MODELS.taxi=Object.assign({},MODELS.mercedes,{id:'taxi',n:'Taxi di Londra',minYear:9999,fuori:true,taxi:true,colors:['#101114','#101114','#1a1420'],vmax:19.6,turn:3.4,hp:190,l:2.0,w:.98,h:.72,cost:null});
 const noUV=g=>{if(g.attributes.uv)g.deleteAttribute('uv');return g};
 const mtx=(x,y,z,rx,ry,rz,sx,sy,sz)=>new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(rx||0,ry||0,rz||0)),new THREE.Vector3(sx||1,sy||sx||1,sz||sx||1));
 function pod(w,l,r,h,bev,seg){const bv=Math.min(bev||0.02,h*0.45,w*0.3),ww=w-2*bv,ll=l-2*bv,rr=Math.min(r,ww/2-0.001,ll/2-0.001),s=new THREE.Shape();
@@ -77,6 +80,11 @@ function buildGeo(id){let G=geoCache.get(id);if(G)return G;
   wheels(w*.42,[-d*.3,d*.3],.14);paint.push(B(w*.86,.24,d*.52,0,wr+.17,-d*.2));paint.push(B(w*.96,.1,d*.96,0,wr+.06,0));paint.push(B(w*.7,.05,d*.2,0,wr+.31,-d*.26));
   dk(B(w*.62,.09,.26,0,wr+.17,d*.2),'#1b1b1b');dk(B(w*.62,.26,.06,0,wr+.3,d*.33),'#1b1b1b');dk(B(.03,.2,.03,0,wr+.34,-d*.02,-.5),'#222');chrome.push([noUV(new THREE.TorusGeometry(.1,.014,5,14)),mtx(0,wr+.43,d*.02,1.1,0,0)]);
   for(const sx of[-1,1])dk(B(w*.3,.02,.05,sx*w*.24,wr+.12,d*.485),sx<0?'#111':'#e9b824');lampF(-w*.28,wr+.2,-d*.47,.05);lampF(w*.28,wr+.2,-d*.47,.05);lampR(-w*.34,wr+.09,d*.49,.08,.05);lampR(w*.34,wr+.09,d*.49,.08,.05);coda(wr+.09,d*.485,wr*.8);
+ }else if(b==='mixer'){ // betoniera: cabina, telaio, tamburo inclinato a fasce, scivolo
+  wheels(w*.43,[-d*.36,d*.22,d*.38],.15);dk(B(w*.7,.12,d*.96,0,wr+.06,0),'#2b2e31');{const g=smooth(pod(w*.96,d*.24,.08,.66,.04,3));g.translate(0,wr+.06,-d*.37);paint.push([g,null])}
+  glass.push(B(w*.82,.24,.03,0,wr+.5,-d*.49));for(const sx of[-1,1]){glass.push(B(.02,.22,d*.13,sx*w*.482,wr+.5,-d*.38));head.push(B(.14,.08,.03,sx*w*.32,wr+.2,-d*.492));lampR(sx*w*.34,wr+.08,d*.485,.1,.06);dk(B(.05,.05,d*.6,sx*w*.44,wr+.16,d*.14),'#3a3f44')}
+  {const T=(r0,r1,h,y,z,c)=>dk([noUV(new THREE.CylinderGeometry(r0,r1,h,18)),mtx(0,y,z,Math.PI/2+.17,0,0)],c),y=wr+.62;T(.44,.3,.34,y-.1,-d*.17,'#d9d6cc');T(.47,.44,.26,y-.04,-d*.05,'#c8372d');T(.47,.47,.36,y+.02,d*.09,'#e8e4d8');T(.4,.47,.26,y+.08,d*.23,'#c8372d');T(.2,.4,.4,y+.14,d*.38,'#d9d6cc')}
+  dk(B(w*.5,.5,.06,0,wr+.36,-d*.24),'#3a3f44');dk(B(.3,.05,.4,0,wr+.42,d*.5,.55),'#8d9398');dk(B(w*.6,.36,.06,0,wr+.3,d*.42),'#3a3f44');coda(wr+.02,d*.485,wr*.8);
  }else if(b==='van'||b==='armored'||b==='ambulance'){
   const hv=s.h;
   wheels(w*0.44,[-d*0.31,d*0.3],0.13*w);
@@ -181,6 +189,7 @@ function makeCar(id,colr){const s=spec(id),G0=buildGeo(id),g=new THREE.Group(),b
    for(const[c,xx,ph]of[['#ff2d55',-0.17,0],['#29b6f6',0.17,1]]){const mt=new THREE.MeshStandardMaterial({color:col(c),emissive:col(c),emissiveIntensity:0});const x=new THREE.Mesh(new THREE.BoxGeometry(0.22,0.1,0.13),mt);x.position.set(xx*s.w,top+0.06,zz);body.add(x);sir.push({mt,ph})}}}
  const TXT={pantera:['POLIZIA','#ffffff'],gazzella:['CARABINIERI','#ffffff'],ambulanza:['AMBULANZA','#c81e1e'],portavalori:['VALORI','#f5b50b']}[id];
  if(TXT){const mt=decalMat(TXT[0],TXT[1]),hy=s.body==='police'?lift+s.h*0.3:lift+s.h*0.55;for(const sx of[-1,1]){const p=new THREE.Mesh(new THREE.PlaneGeometry(s.l*0.62,s.l*0.19),mt);p.position.set(sx*(s.w*0.5+0.006),hy,0.04*s.l);p.rotation.y=sx*Math.PI/2;body.add(p)}}
+ if(s.taxi){const q=new THREE.Mesh(new THREE.BoxGeometry(.3,.09,.1),new THREE.MeshStandardMaterial({color:col('#f1b63a'),emissive:col('#f1a02a'),emissiveIntensity:1.1}));q.position.set(0,lift+s.h*.52+s.roofH*.66+.05,-.12);body.add(q)}
  let rider=null;if(s.body==='moto'){rider=makePerson({shirt:'#3b2f2a',pants:'#24324a',helmet:true});rider.g.position.set(0,wr+0.05,s.l*0.05);rider.g.scale.setScalar(0.92);rider.sit=true;body.add(rider.g);rider.g.visible=false}
  g.userData={id,col:colr,ms,sir,beam,rider,body,wheels:null,plate:null,near:null,spin:0,sterzo:0,stop:false,stopT:0};carDetail(g,true);return g}
 /* dettaglio: vicino ha ruote vere che girano, targa e vernice con trasparente; lontano le ruote sono fuse nel resto e non costano nessun disegno in più */
@@ -202,7 +211,7 @@ function addFlag(g){const u=g.userData;if(u.flag)return;const f=new THREE.Group(
  const s=spec(u.id);f.position.set(s.w*0.38,s.h*0.6,s.l*0.18);u.body.add(f);u.flag=fl}
 
 /* velocità massime vere, in km/h: le leggono il tachimetro in città e gli inseguimenti in 3D. In città vmax resta in caselle al secondo */
-const KMH={fiat500:95,fiat127:140,a112:160,golfgti:182,giulia:175,alfetta:185,fiat131:160,bmw320:182,mercedes:200,alfa75:205,ferrari308:250,countach:290,deltahf:215,fiat238:105,portavalori:120,pantera:190,gazzella:195,ambulanza:130,vespa:97,spider:190,trattorino:30};
+const KMH={fiat500:95,fiat127:140,a112:160,golfgti:182,giulia:175,alfetta:185,fiat131:160,bmw320:182,mercedes:200,alfa75:205,ferrari308:250,countach:290,deltahf:215,fiat238:105,portavalori:120,pantera:190,gazzella:195,ambulanza:130,vespa:97,betoniera:85,taxi:125,spider:190,trattorino:30};
 const kmhDi=id=>KMH[id]||Math.round((MODELS[id]||{vmax:18}).vmax*9);
 /* motori turbo: la spinta in più arriva con un attimo di ritardo */
 const TURBO=new Set(['deltahf','alfa75']);

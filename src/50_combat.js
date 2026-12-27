@@ -129,7 +129,7 @@ function pedsTick(dt){const[px,pz]=ppos();
  for(let i=PEDS.length-1;i>=0;i--){const p=PEDS[i];
   if(p.dead){p.deadT+=dt;if(p.pool)p.pool.scale.setScalar(Math.min(1,0.1+p.deadT*0.5));if((p.deadT>25&&dist2P(p.x,p.z)>12)||p.deadT>90)removePed(p);continue}
   if(p.remove||(!p.keep&&dist2P(p.x,p.z)>(p.team==='civ'?34:60))){removePed(p);continue}
-  if(p.team==='civ')civAI(p,dt);else fighterAI(p,dt);
+  if(p.team==='civ')civAI(p,dt);else if(!p.ronda)fighterAI(p,dt);
   // investito
   const car=PL.car;if(car){const sp=Math.hypot(...vWorld(car));if(p.team==='civ'&&sp>1.6)scansa(p,car,sp,dt);if(sp>3&&vehAt(p.x,p.z,-0.06)===car){INVEST=true;const[vx,vz]=vWorld(car),m=Math.hypot(vx,vz)||1;pedHurt(p,sp*(p.team==='civ'?3.6:7),true,[vx/m,vz/m]);INVEST=false;p.x+=vx/m*0.6;p.z+=vz/m*0.6;sfx.hit();vDamage(car,1,true);if(p.team==='civ')incidente(sp>9)}}
   for(const v of VEH){if(v===car||v.kind!=='police'&&v.kind!=='traffic')continue;const sp=v.kind==='traffic'?v.spd:Math.abs(v.vf);if(sp>5&&vehAt(p.x,p.z,0.1)===v&&p.team!=='cop')pedHurt(p,sp*5,false)}

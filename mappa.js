@@ -12,7 +12,7 @@ rep(",['MARINA DI PESCARA',56,122.5,'h']",'');
 const ctx={S:null,Math,JSON,console,Set,Map};vm.createContext(ctx);
 vm.runInContext(seg+';this.OUT={MAPD,G,SPECIAL,POI,STREETS,ROADS,BRIDGES:[...BRIDGES],W,H,ASSE_VIADOTTO,PORTO_BANCHINE,PORTO_BARCHE,POMPONI_PARCHEGGIO};',ctx);
 const O=ctx.OUT,G0=O.G,W0=O.W,H0=O.H;
-const OX=64,OZ=38,HP=H0+OZ,EX=40,W=W0+OX,H=HP+EX; // HP: dove finisce Pescara. Sotto, separate dal bosco, la pista dell'aeroporto e la zona di Roma (Atto III)
+const OX=64,OZ=38,HP=H0+OZ,EX=76,W=W0+OX,H=HP+EX; // HP: dove finisce Pescara. Sotto, separate dal bosco, la zona di Roma (Atto III), poi Milano e Londra (Atto IV)
 const G=Array.from({length:H},()=>Array(W).fill('K'));
 for(let z=0;z<H0;z++)for(let x=0;x<W0;x++)G[z+OZ][x+OX]=G0[z][x];
 // nord: strade, binario, spiaggia e mare continuano dalla prima riga
@@ -30,7 +30,7 @@ const BR=new Set(O.BRIDGES.map(k=>{const x=k%W0,z=Math.floor(k/W0);return(z+OZ)*
 const road=(n,x0,z0,x1,z1)=>{for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++){if(z<0||x<0||z>=H||x>=W)continue;const t=G[z][x];G[z][x]=(t==='T'||t==='X')?'X':(t==='S'||t==='B')?t:'R'}
  const o=x1-x0>z1-z0?'h':'v';ROADS.push([x0,z0,x1,z1,o]);if(n)STREETS.push([n,o==='h'?(x0+x1+1)/2:(x0+x1+1)/2,o==='h'?(z0+z1+1)/2:(z0+z1+1)/2,o])};
 // campagna ai bordi (verde con alberi)
-paint(0,0,OX-1,2,'G');for(let z=0;z<HP;z++)for(let x=0;x<=2;x++)if(G[z][x]!=='V')G[z][x]='G';paint(0,HP-14,OX-1,H-1,'G');for(let z=HP;z<H;z++)for(let x=OX;x<W;x++){const c=G0[H0-1][x-OX];G[z][x]='SBT'.includes(c)?c:z<HP+2?'G':'F'}
+paint(0,0,OX-1,2,'G');for(let z=0;z<HP;z++)for(let x=0;x<=2;x++)if(G[z][x]!=='V')G[z][x]='G';paint(0,HP-14,OX-1,H-1,'G');for(let z=HP;z<H;z++)for(let x=OX;x<W;x++){const c=G0[H0-1][x-OX];G[z][x]='SBT'.includes(c)&&z<HP+(c==='T'?10:24)?c:z<HP+2?'G':'F'}
 // ---- ZANNI (nord): officine, autosilo, strade a griglia ----
 road(null,8,12,W0+OX-12,13);road(null,8,26,W0+OX-12,27);
 road(null,28,3,29,rz0-1);road(null,47,3,48,rz0-1);road(null,12,40,13,rz0-1);
@@ -46,6 +46,8 @@ road(null,20,rz1+4,21,HP-15);road(null,36,rz1+4,37,HP-15);road(null,52,rz1+4,53,
 for(const x of[12,28,47]){if(x!==28)road(null,x,rz0,x+1,rz1+1);for(let z=rz0;z<=rz1;z++){BR.add(z*W+x);BR.add(z*W+x+1)}}
 // il ponte del parco è largo come il viale (quattro corsie). Accanto, la rincorsa per saltare il fiume: via le due casette in mezzo, atterraggio sulla strada di fronte (src/48_rampa.js)
 road(null,28,rz0,31,rz1+1);for(let z=rz0;z<=rz1;z++)for(const x of[30,31])BR.add(z*W+x);
+// il viale del parco è fatto di due strade accostate: per la segnaletica è una sola, larga quattro, ponte compreso
+const VIALE=R=>R.map(r=>r[0]===28&&r[1]===3?[28,3,29,39,'v']:r).filter(r=>!(r[0]===30&&r[2]===31&&r[4]==='v')&&!(r[0]===28&&r[2]===31)).concat([[28,40,31,147,'v']]);
 const rincorsa=()=>{paint(35,116,38,rz0-2,'F');paint(36,116,37,rz0-1,'P')};rincorsa();
 // ---- luoghi ----
 const SPECIAL=O.SPECIAL.map(s=>({id:s.id,n:s.n,r:[s.r[0]+OX,s.r[1]+OZ,s.r[2]+OX,s.r[3]+OZ],fl:s.fl,col:s.col}));
@@ -81,6 +83,18 @@ paint(33,71,38,76,'F');paint(32,71,32,76,'W');lm('comunita','CASA DEI COLLI',33,
 {const a=HP+12;paint(4,a+1,60,a+25,'K');road('VIA TIBURTINA',4,a+11,61,a+12);road(null,12,a+3,13,a+23);road(null,45,a+3,46,a+23);road('VIA DELL\'ACQUEDOTTO',12,a+22,46,a+23);road(null,12,a+3,46,a+4);
  paint(26,a+6,41,a+10,'P');lm('tiburtina','AUTORIMESSA TIBURTINA',35,a+6,40,a+7,1,0);
  for(let z=a+14;z<=a+20;z++)for(let x=4;x<=60;x++)if(G[z][x]==='K')G[z][x]='F';POI.tiburtina={n:'AUTORIMESSA TIBURTINA',x:32,z:a+9};POI.gra={n:'RACCORDO ANULARE',x:60,z:a+11};POI.caveau={n:'CAVEAU',x:37,z:a+8};POI.roma={n:'ROMA',x:22,z:a+10}}
+// ---- Atto IV (1988) ----
+// i due palazzi da buttare giù per la stazione nuova: accanto ai binari, a sud del piazzale. Li fa sparire src/08c_atto4.js
+paint(73,84,79,93,'K');SPECIAL.push({id:'dem_a',n:'',r:[73,84,79,88],fl:2,col:4},{id:'dem_b',n:'',r:[73,89,79,93],fl:3,col:0});
+POI.staznuova={n:'PESCARA CENTRALE',x:77,z:88};POI.gara={n:'LUNGOMARE NORD',x:116,z:126};POI.rampa={n:'RAMPA DEL CANTIERE',x:78,z:92};
+// Milano, Porta Venezia: un corso, una galleria coperta a croce, lo studio del notaio, la strada per Linate
+{const a=HP+47;paint(4,a+1,46,a+26,'K');road('CORSO VENEZIA',4,a+10,46,a+11);road(null,10,a+3,11,a+24);road(null,39,a+3,40,a+24);road('VIA SENATO',10,a+23,40,a+24);road(null,10,a+3,40,a+4);
+ paint(24,a+12,27,a+22,'P');paint(12,a+16,38,a+18,'P');paint(23,a+15,28,a+19,'P');paint(30,a+20,37,a+22,'P');
+ POI.notaio={n:'STUDIO DEL NOTAIO',x:16,z:a+18};POI.linate={n:'LINATE',x:5,z:a+10};POI.milano={n:'MILANO',x:25,z:a+13}}
+// Londra, Soho: due strade, un vicolo e un cortile. Qui il traffico tiene la sinistra (src/45_traffico.js)
+{const a=HP+47;paint(74,a+1,116,a+26,'K');road('OLD COMPTON STREET',74,a+10,116,a+11);road(null,80,a+3,81,a+24);road(null,109,a+3,110,a+24);road('ROMILLY STREET',80,a+23,110,a+24);road('CARLISLE STREET',80,a+3,110,a+4);
+ paint(94,a+12,95,a+16,'P');paint(90,a+17,98,a+19,'P');
+ POI.airone={n:'THE BLUE HERON',x:94,z:a+19};POI.heathrow={n:'HEATHROW',x:75,z:a+10};POI.londra={n:'LONDRA',x:104,z:a+12}}
 // ---- LUNGOFIUME: due corsie intere su tutte e due le rive. Il profilo dà la riga alta della carreggiata per ogni x; dove cambia, scende di mezza casella per volta
 // e la strada si allarga, così ci si passa senza salire sul marciapiede (il fiume non si stringe: si arretrano gli isolati)
 const LF={nord:[[73,140],[75,140],[79,142],[80,142],[84,144],[91,144],[97,147],[103,147],[105,148],[119,148]],
@@ -111,7 +125,7 @@ for(let z=42;z<rz0-3;z+=6)for(let x=5;x<44;x+=6){const w=2+hsh(x,z)%2,d=2+hsh(z,
 // riva nord dell'ovest: lungofiume camminabile (marciapiede con ringhiera), dietro un prato senza alberi
 for(let x=0;x<OX;x++){if(G[rz0-1][x]!=='R')G[rz0-1][x]='W';if(G[rz0-2][x]==='G')G[rz0-2][x]='F'}
 // marciapiedi intorno agli isolati nuovi (come fa atto3)
-{const isRd=t=>t==='R'||t==='P'||t==='X';const sw=[];for(let z=0;z<H;z++)for(let x=0;x<W;x++){if(G[z][x]!=='K')continue;if(x>=OX&&z>=OZ)continue;if(inSP(x,z))continue;
+{const isRd=t=>t==='R'||t==='P'||t==='X';const sw=[];for(let z=0;z<H;z++)for(let x=0;x<W;x++){if(G[z][x]!=='K')continue;if(x>=OX&&z>=OZ&&z<HP)continue;if(inSP(x,z))continue;
  let n=false;for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){const t=G[z+dz]&&G[z+dz][x+dx];if(t&&isRd(t))n=true}if(n)sw.push([x,z])}for(const[x,z]of sw)G[z][x]='W'}
 // i luoghi della storia di Dino diventano palazzi qualsiasi (tranne casa sua e la falegnameria, che servono alla rapina)
 const DROP=new Set(['shop','lina','ciampoli','diblasio','locanda','officina','magazzino']);
@@ -126,7 +140,7 @@ for(const s of SP){if(POI[s.id]||!s.n)continue;const[x0,z0,x1,z1]=s.r,cx=(x0+x1+
  if(best)POI[s.id]={n:s.n,x:best[0],z:best[1]}}
 const shift=a=>a.map(([x,z,...r])=>[x+OX,z+OZ,...r]);
 const out={W,H,HP,OX,OZ,riverRows:[rz0,rz1],map:G.map(r=>r.join('')),mx:O.MAPD.mx.map(v=>v+OX),mz:O.MAPD.mz.map(v=>v+OZ),
- special:SP,poi:POI,streets:STREETS,roads:ROADS,bridges:[...BR].map(k=>[k%W,Math.floor(k/W)]),
+ special:SP,poi:POI,streets:STREETS,roads:VIALE(ROADS),bridges:[...BR].map(k=>[k%W,Math.floor(k/W)]),
  asse:[[O.POI.asse.x+OX,O.POI.asse.z+OZ],[97,156],[92,154],[85,153],[80,151],[74,150],[69,148.8],[63,146.8],[56,145.6],[-18,145.6]],banchine:O.PORTO_BANCHINE.map(([a,b,c,d])=>[a+OX,b+OZ,c+OX,d+OZ]),barche:shift(O.PORTO_BARCHE),
  pomponi:[O.POMPONI_PARCHEGGIO[0]+OX,O.POMPONI_PARCHEGGIO[1]+OZ,O.POMPONI_PARCHEGGIO[2]+OX,O.POMPONI_PARCHEGGIO[3]+OZ]};
 fs.writeFileSync(__dirname+'/src/mapdata.json',JSON.stringify(out));

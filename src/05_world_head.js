@@ -23,6 +23,7 @@ const ROADS=MD.roads,BRIDGES=new Set(MD.bridges.map(([x,z])=>z*W+x));
 const RAILX=MX(6);
 const CROSS=[];for(let z=0;z<H;z++)if(G[z][RAILX]==='X'){const l=CROSS[CROSS.length-1];if(l&&l[1]===z-1)l[1]=z;else CROSS.push([z,z])}
 const T=(x,z)=>(z>=0&&z<H&&x>=0&&x<W)?G[z][x]:'O';
+const PAL_DEM=[[73,84,79,88],[73,89,79,93]]; // i due palazzi demoliti per la stazione nuova (1988)
 const SPECIAL=MD.special,POI=MD.poi,STREETS=MD.streets;
 const ASSE_VIADOTTO=MD.asse,PORTO_BANCHINE=MD.banchine,PORTO_BARCHE=MD.barche,MARINA_PONTILI=[],MARINA_BARCHE=[],POMPONI_PARCHEGGIO=MD.pomponi;
 const RZ0=MD.riverRows[0],RZ1=MD.riverRows[1];
