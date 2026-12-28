@@ -38,7 +38,7 @@ STEPS.v2={setup(){a3('v2');M.f=0;M.g=9;M.gi=0;M.st=0;M.vt=0;const q=DOOR('ospeda
   if(v!==a){setObj('Torna in macchina: Gettone è lì',a.x,a.z);return}
   if(a.hp<M.hp-3){M.hp=a.hp;toast('«Piano. Sto bene, però piano.»')}if((M.g-=dt)<=0){M.g=15;toast(GV2[M.gi++%GV2.length])}
   if(M.f===1){setObj('Portalo a vedere il mare, sul lungomare',...MARE86);if(!nearXZ(...MARE86,3.4)||Math.abs(v.vf)>1)return;if((M.st+=dt)<2.2){setHint('Fermati un momento');return}M.t=true;(async()=>{
-    await say(['Tiene il finestrino giù e non parla per un po\'.','Da qui pare che non è successo niente. A nessuno.','Vabbè. Andiamo, prima che ci penso.'],'GETTONE');M.f=3;M.t=false;M.g=12;S.clock=Math.max(S.clock,18*60+30)})();return}
+    await say(['Tiene il finestrino giù e non parla per un po\'.','Da qui pare che non è successo niente. A nessuno.','E tu? Che volevi fare, da grande?','Ci pensi. Non ti viene niente. «Pure io», dice, e ride.','Vabbè. Andiamo, prima che ci penso.'],'GETTONE');M.f=3;M.t=false;M.g=12;S.clock=Math.max(S.clock,18*60+30)})();return}
   if(M.f===3){objAt('comunita','Casa dei Colli: lo stanno aspettando');if(!M.ch&&(M.vt+=dt)>14){M.ch=true;M.t=true;(async()=>{const c=await choose('«Girami un attimo per Via Tavo. Due minuti. Devo solo vedere chi c\'è.»',['«No.»','«Due minuti.»'],'GETTONE');S.flags.viaTavo=c===1;if(c===0)await say('Giusto. Giusto, giusto. Guida.','GETTONE');M.f=c===1?2:3;M.t=false})();return}
    if(!nearPlace('comunita',3.6)||Math.abs(v.vf)>1.2)return;M.t=true;S.ph='wait';(async()=>{
     M.aldo=spawnPed('gett',DOOR('comunita').x+.5,DOOR('comunita').z+.5,{keep:true,look:{shirt:'#7a6a4a',pants:'#3d4a38',hair:'#d8d8d8'}});M.aldo.ang=Math.PI/2;

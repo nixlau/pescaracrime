@@ -39,7 +39,7 @@ async function rialzati(ph){const[t,x,z]=SCONTRI[ph];if(ph==='n5')S.flags.koA2=(
  await choose(ph==='n5'&&S.flags.koA2>=2?t+' Stavolta il Saraceno manda altri due uomini, e a te un giubbotto nuovo.':t,['Riprova da qui'],'A TERRA');sgombra(true);S.hp=100;S.arm=ph==='n5'&&S.flags.koA2>=2?100:Math.max(S.arm,50);S.heat=0;S.calmT=0;for(const v of[...VEH])if(v.kind==='police')killVeh(v);for(const p of[...PEDS])if(p.team==='cop')removePed(p);placeOnFoot(...freeSpotNear(x,z));go(ph)}
 
 /* il cortile vive: i tuoi si chiamano per nome, i vicini gridano dai balconi, chi sta di guardia fischia */
-const NOMI=['Mimmo','Peppe','Zampetta','il Sordo','Nunzio','lo Svizzero','Tarcisio','il Geometra','Rocchino','Sandro'];
+const NOMI=['Mimmo','Peppe','Zampetta','il Sordo','Remo','lo Svizzero','Lelio','il Barbiere','Ginetto','Vittorio'];
 const BALC=()=>({x:Math.random()<.5?17.3:25.7,y:2.2+Math.random()*2.2,z:163.5+Math.random()*7});
 const GRIDA={dentro:['«Piano. Guarda i balconi.»','«Io a destra, tu a sinistra.»'],spara:['«Dietro! Uno dietro!»','«Coprimi!»','«Sta\' basso, scemo!»'],giu:['«Uno in meno!»','«Questo non torna.»','«E due!»'],morto:['«Hanno preso NOME! NOME!»','«NOME! Rispondi! ...Bastardi.»','«NOME è andato. Non ti fermare, spara!»'],scale:['«Le scale! Escono dalle scale!»','«Dietro, dietro! Dal portone in fondo!»'],
  male:['«Stai perdendo sangue! Dietro di noi!»','«Vieni qua, ti copro io!»'],

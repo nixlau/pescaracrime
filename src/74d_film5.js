@@ -1,5 +1,5 @@
 /* ===================== FILMATI DELL'ATTO V: i ponti, la stanza, le tre strade, i tre finali ===================== */
-function scPorto5(C){const L=[cAuto(C,'pantera','#1d4ed8',100.5,157.6,-Math.PI/2),cAuto(C,'gazzella','#101e36',98,158.6,-Math.PI/2)];return(t,dt)=>{for(const g of L){for(const z of g.userData.sir)z.mt.emissiveIntensity=Math.sin(t*13+z.ph*Math.PI)>0?3.2:.1}}}
+function scPorto5(C){const L=[cAuto(C,'pantera','#1d4ed8',100.5,157.6,-Math.PI/2),cAuto(C,'gazzella','#101e36',99.9,158.7,-Math.PI/2)];return(t,dt)=>{for(const g of L){for(const z of g.userData.sir)z.mt.emissiveIntensity=Math.sin(t*13+z.ph*Math.PI)>0?3.2:.1}}}
 const FILM_PONTI5=[
  {da:[30.6,1.7,127.4],a:[30.2,1.2,130.4],guarda:[30,.75,137],verso:[30,.6,137],dur:4.8,ora:1321,cast:()=>{BLOCCO.su(true);return()=>BLOCCO.tick()},voce:'Le dieci. Il ponte del parco è chiuso. Quello di Fonte Romana pure.'},
  {da:[77,5.2,141],a:[78,6,141.4],guarda:[88,0,150],verso:[93,0,152],dur:5,ora:1322,cast:()=>{BLOCCO.su(false);return()=>{}},voce:'Li chiudono uno dopo l\'altro, da ovest verso il mare. Tu stai dalla parte di Rancitelli.'},
@@ -11,7 +11,7 @@ function setStanza(C){const b=pezzi(C);b(5.4,.04,4.6,0,1.94,0,'#1a1a20','soffitt
 function scStanza(C){setStanza(C);attore(C,TU5,.5,-.35,.85,-1.3);return()=>{}}
 const FILM_CASA5=[{da:[38,31.35,244.2],a:[37.6,31.2,243.4],guarda:[36.6,30.75,240.9],verso:[36.7,30.7,240.8],dur:5.6,ora:1080,tempo:null,cast:scStanza,chi:'CASA TUA',voce:'Il quadernetto nero sta nel cassetto da tre anni. Da qui le sirene si sentono piano.'}];
 for(const s of FILM_CASA5)s.fermo=s.vuota=true;
-function scBar5(C){[['#dfe9f7',14.9,33.7],['#dfe9f7',15.7,33.4],['#dfe9f7',17.7,33.6]].forEach(([c,x,z])=>cUomo(C,{shirt:c,pants:'#2b3a55',sleeve:c},x,z,16,38));return()=>{}}
+function scBar5(C){[['#dfe9f7',14.9,34.3],['#dfe9f7',15.7,34.1],['#dfe9f7',16.9,34.9]].forEach(([c,x,z])=>cUomo(C,{shirt:c,pants:'#2b3a55',sleeve:c},x,z,16,38));return()=>{}}
 function scMar5(C){const q=PLACES.questura;cUomo(C,MARESC,q.x+.7,q.z+.45,q.x+4,q.z-.6);return()=>{}}
 function scMolo5(C,parte){const b=gozzo();b.rotation.order='YXZ';scene.add(b);C.push(b);const y=HDX.LIVELLO+.02,E=makePerson(LOOKE),T5=makePerson(TU5);for(const[q,z]of[[E,1],[T5,.05]]){q.sit=true;q.g.position.set(0,.2,z);q.g.scale.setScalar(.92);q.g.rotation.y=q===E?0:Math.PI*.0;b.add(q.g);for(const l of q.st.legs)l.rotation.x=1.45;q.st.arms[0].rotation.x=q.st.arms[1].rotation.x=.7}
  return t=>{const x=parte?126+t*(parte===2?2.6:1.5):125.6;b.position.set(x,y+Math.sin(t*2.2)*.035,154.2);b.rotation.set(Math.sin(t*1.7)*.02,-Math.PI/2,Math.sin(t*2.1)*.03);if(!parte)T5.g.visible=false}}

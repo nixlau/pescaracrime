@@ -15,10 +15,10 @@ with sync_playwright() as p:
     for f in ('INTRO_SHOTS','FILM_CORTILE','FILM_CASSA','FILM_CORRIDOIO','FILM_VELLUTO','FILM_ROMA'):R+=pg.evaluate(JS,f)
     for f in ('FILM_VIADOTTO','FILM_TRENO','FILM_MILANO','FILM_LONDRA','FILM_CARTELLA','FILM_PARTENZA','FILM_TAXI','FILM_FINE4'):
         pg.evaluate("v=>{const P=__pc;if(!P.S)return;Object.assign(P.S.flags,{gett86:'comunita',tonino88:'coperto',viad88:v});P.atto4Mondo()}",f!='FILM_VIADOTTO');R+=pg.evaluate(JS,f)
-    for f in ('FILM_PONTI5','FILM_CASA5','FILM_STRADE','FILM_RE','FILM_PATTO','FILM_MOLO','FILM_CINZIA'):
+    for f in ('FILM_PONTI5','FILM_CASA5','FILM_STRADE','FILM_RE','FILM_PATTO','FILM_MOLO','FILM_SEMAFORO','FILM_CINZIA'):
         pg.evaluate("()=>{const P=__pc;Object.assign(P.S.flags,{gett86:'comunita',tonino88:'coperto',viad88:true,cab5:'gettone'});P.atto5Mondo()}");R+=pg.evaluate(JS,f)
     # l'auto che finisce nel canale nella scena iniziale ci deve finire
     # il cantiere del 1988 sta dove nel 1982 c'erano due palazzi (x 73-79, z 84-93)
     lotto=lambda r:r.startswith(('FILM_VIADOTTO','FILM_TRENO')) and 'palazzo' in r and (lambda q:73<=q[1]<80 and 84<=q[2]<94)(json.loads(r[r.index('['):]))
-    B=[r for r in R if not r.startswith('INTRO_SHOTS 4|auto|acqua') and not lotto(r)]
+    B=[r for r in R if not r.startswith('INTRO_SHOTS 5|auto|acqua') and not lotto(r)]
     print('fuori posto:',len(B));[print(' ',r) for r in B];print(e);b.close()

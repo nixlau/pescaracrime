@@ -11,12 +11,13 @@ with sync_playwright() as p:
         pg.goto(Path("out/pescara-crime.html").resolve().as_uri());(pg.tap if tel else pg.click)("#splash");pg.wait_for_function("window.__pc",timeout=90000);pg.wait_for_function("!document.querySelector('#splash')",timeout=60000);(pg.tap if tel else pg.click)("#bNew");pg.wait_for_function("!!__pc.INTRO",timeout=90000);return pg
     if parte!='salto':
      pg=apri();visti=set()
-     for i in range(9):
-         for q in {2:(.2,.36,.68),3:(.3,.62),4:(.3,.47,.75)}.get(i,(.15,.8)) if i<8 else (.02,.5):
+     N=pg.evaluate('__pc.INTRO_SHOTS.length')
+     for i in range(N):
+         for q in {3:(.2,.36,.68),4:(.3,.62),5:(.3,.47,.75)}.get(i,(.15,.8)) if i<N-1 else (.02,.5):
              # si salta avanti nel tempo: qui un fotogramma può costare mezzo secondo
              pg.evaluate(f"(()=>{{const I=__pc.INTRO;if(I.i<{i})I.t=1e3}})()");pg.wait_for_function(f"__pc.INTRO&&__pc.INTRO.i==={i}",timeout=60000);pg.evaluate(f"(()=>{{const I=__pc.INTRO,d=__pc.INTRO_SHOTS[{i}].dur*{q};for(let t=I.t;I.anima&&t<d;t+=.05)I.anima(t,.05);I.t=d}})()");pg.wait_for_timeout(1300);pg.screenshot(path=f"out/i{i}_{int(q*100)}.png")
          visti.add(pg.inner_text("#introCard b"))
-     print("cartelli:",visti);pg.evaluate("__pc.INTRO.t=__pc.INTRO_SHOTS[8].dur*.985");pg.wait_for_function("!__pc.INTRO",timeout=60000);pg.wait_for_timeout(1500);pg.screenshot(path="out/i7a.png");print("fine naturale:",pg.evaluate(STATO),"Saraceno fuori dal muro:",pg.evaluate("'.WRXP'.includes(__pc.T(Math.floor(__pc.M.sar.x),Math.floor(__pc.M.sar.z)))"),pg.e);pg.context.close()
+     print("cartelli:",visti);pg.evaluate("__pc.INTRO.t=__pc.INTRO.shots[__pc.INTRO.i].dur*.985");pg.wait_for_function("!__pc.INTRO",timeout=60000);pg.wait_for_timeout(1500);pg.screenshot(path="out/i7a.png");print("fine naturale:",pg.evaluate(STATO),"Saraceno fuori dal muro:",pg.evaluate("'.WRXP'.includes(__pc.T(Math.floor(__pc.M.sar.x),Math.floor(__pc.M.sar.z)))"),pg.e);pg.context.close()
     for modo in [] if parte=='film' else ['Space','Enter','Escape','tocco']:
         pg=apri(modo=='tocco');pg.wait_for_timeout(2500)
         if modo=='tocco':pg.screenshot(path="out/i_tel.png");pg.touchscreen.tap(400,200)

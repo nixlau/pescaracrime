@@ -117,6 +117,7 @@ STEPS.m3b={setup(){objAt('bar_n','Torna al Bar Sport per la spartizione');setMus
   if(c===0){S.lire+=9000000;await say('Bravo. Chi sa contare campa cento anni.','IL SARACENO')}
   else if(c===1){S.lire+=12000000;S.flags.saraceno=-1;await say(['...','Va bene. Stasera va bene. Però me lo segno.'],'IL SARACENO')}
   else{S.lire+=2000000;S.flags.saraceno=2;await say('Questo sì che è parlare. Il Ponte non se lo scorda.','IL SARACENO')}
+  const v=await choose('E coi soldi, che ci fai?',['«Una macchina mia»','«Me ne vado da qui»','«Non lo so»'],'IL SARACENO');S.flags.voglia=['macchina','via','boh'][v];await say(['Una. Poi vedi che ne vuoi due.','Lo dicono tutti. Poi il giorno dopo mi chiedono a che ora si comincia.','Uno che non lo sa lavora bene.'][v],'IL SARACENO');
   await say('Da una tasca tira fuori un quadernetto nero, con l\'elastico. Scrive una riga. Non te la fa leggere.','');
   S.loot=0;S.flags.atto1=true;clearMission();go('libero',true);endCard()})()}};
 /* ---------------- città libera: ordini dell'Autosilo, negozi ---------------- */

@@ -50,7 +50,7 @@ let INTRO=null;
 function camGioco(){const m=Math.min(innerWidth,innerHeight),h=17*(isTouch?(m<600?.8:m<900?.88:.94):1),[x,z]=INTRO.pl;return[[x,h,z+h*.2],[x,0,z]]}
 const introNascosti=v=>{CARTIMP.g.visible=false;PERSONE.via();for(const o of INSEGNE.L)o.g.visible=false;for(const p of PICKS)p.m.visible=p.r.visible=v;for(const p of PICKS)p.sp.visible=false;if(!v){GUIDE.spot.visible=false;if(GUIDE.arrow&&GUIDE.arrow.isObject3D)GUIDE.arrow.visible=false}};
 /* sposta il centro della città viva (traffico, passanti) dove guarda la telecamera */
-const introVia=I=>{for(const g of I.cast||[])scene.remove(g);if(I.cast&&I.cast.length)sirenUpdate(0,.1);I.cast=[];I.anima=null};
+const introVia=I=>{for(const g of I.cast||[])scene.remove(g);if(I.cast&&I.cast.length)sirenUpdate(0,.1);I.cast=[];I.anima=null;GOCCE.via()};
 function introScena(i){const I=INTRO,s=I.shots[i],qui=s.nome||s.arrivo;PL.x=qui?I.pl[0]:s.guarda[0];PL.z=qui?I.pl[1]:s.guarda[2];PL.p.g.visible=!!s.arrivo;PL.p.g.position.set(I.pl[0],0,I.pl[1]);I.i=i;I.t=0;introVia(I);if('tempo'in s)HDX.meteo(s.tempo);S.clock=s.ora||I.ora;if(s.cast)I.anima=s.cast(I.cast);
  const F=WORLD.FOLLOW;F.title=!s.arrivo;F.shakeX=F.shakeZ=0;F.x=PL.x;F.z=PL.z}
 function introCam(s,k){const e=k*k*(3-2*k),L=(p,q)=>p.map((v,n)=>v+(q[n]-v)*e);if(!s.arrivo)return[L(s.da,s.a),L(s.guarda,s.verso)];const[G,O]=camGioco();return[L(s.da,G),L(s.guarda,O)]}

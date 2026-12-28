@@ -158,3 +158,9 @@ Prove: `test/t_atto5.py [x1 x2 x3 xr xp xm]`, `test/t_barsport.py [file] [volte]
 ## Boom! Sala Giochi
 `src/69b_sala.js`, lungomare sud (`PLACES.sala`), dalle 10 alle 3. Due macchine nostre: MARE MOSSO (`mareMosso`, flipper da spiaggia, fisica a 10 passi per fotogramma; i primi 9 secondi la palla torna) e ABUSIVO (`abusivo`, palazzi a pezzi, il piano completo è condonato). Mai nomi, tavoli o grafica di giochi veri. `SALA.apri(gioco)` ha tasti, tocco e uscita: una macchina nuova si aggiunge lì. Record in `S.vizi.sala`.
 Cinzia (28 anni): `S.flags.cinzia` 1 conosciuta, 2 insieme, 3 finita. Dopo 48 minuti di gioco (`cinT`, `minuti()`) passa sul cabriolet di Dino Volante; se sei in missione o inseguito `cinziaPronta` aspetta. Mai esplicito, solo stacco a nero. Prova: `test/t_sala.py`.
+
+## Inquadrature aggiunte e scelte che pesano
+`src/74e_aggiunte.js`: inquadrature che si sommano ai filmati (scelta di Nicola: aggiungere, mai sostituire). Prologo: città dall'alto con la voce dei televisori, fari sott'acqua (`gocce`), cavallo fermo mentre passa la Pantera. Cortile: dall'alto, PALO, CESTA, CAMBIO GUARDIA, mute. Cartella azzurra: carte e fruscio, poi tre luoghi con un nome (`nomiCartella`, Mimmo può essere morto). `filmSemaforo` parte quando ci si ferma al rosso: niente musica, solo ronzio e relè; il cruscotto si vede se sei in macchina.
+`S.flags.voglia` (macchina, via, boh): la domanda del Saraceno alla spartizione, torna nel quadernetto e al semaforo.
+Nell'Atto V le scelte non chiudono i finali ma cambiano la fatica: `rimasti5()` alleati al bar, `caccia5()` inseguitori verso la Questura, `blocchi5()` posti di blocco. Zi' Rocco non muore da nemico qualunque: scena sul gradino, `S.flags.rocco91`. Dopo Londra il Saraceno non fa più il maestro: niente sedia, niente battute tra amici.
+I nomi degli alleati del 1984 (`NOMI`) e del 1991 (`NOMI5`) non si devono ripetere: i primi possono essere morti.
