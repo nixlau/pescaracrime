@@ -28,6 +28,7 @@ function viziTick(dt){if(!S)return;CORPO.t+=dt;const v=VZ();vista();
  if(v.alc>=6)return crollo();
  luluTick();marisaTick();eribertoTick();sveltoTick();if(PL.car||impegnoVince())return;
  for(const k of['bar','astoria'])if(nearPlace(k,1.4)&&bussa(k==='bar'?'Bar Corso':'Bar Astoria')){shopCD=1;return barMenu(k,k==='bar'?[['Carte con Peppone',peppone]]:null)}
+ if(nearPlace('sala',1.5)&&bussa('Boom! Sala Giochi')){shopCD=1;return salaMenu().then(()=>{shopCD=1.5})}
  if(nearPlace('bisca',1.3)&&bussa('Circolo Lungofiume')){shopCD=1;return circolo()}
  if(nearPlace('ricev',1.4)&&bussa('Ricevitoria: schedina e scommesse')){shopCD=1;return ricevitoria()}
  if(nearPlace('stadio',1.6)&&bussa('Stadio Adriatico: l\'amichevole')){shopCD=1;return stadioMenu()}

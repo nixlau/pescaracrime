@@ -34,6 +34,7 @@ const LM={};for(const s of WORLD.SPECIAL)LM[s.id]={id:s.id,n:s.n,r:s.r,h:s.fl*WO
 const PLACES={};for(const k in WORLD.POI){const p=WORLD.POI[k];if(p)PLACES[k]={n:p.n,x:p.x,z:p.z}}
 PLACES.casatua={n:'CASA TUA',x:36,z:33};// la stanza in affitto, a Zanni, a due passi dal Bar Sport
 PLACES.garage={n:'GARAGE ZANNI',x:86,z:25};// dall'Atto III (65b_garage.js)
+PLACES.sala={n:'BOOM! SALA GIOCHI',x:122,z:203};// lungomare sud (69b_sala.js)
 PLACES.ricev={n:'RICEVITORIA',x:90,z:230};// schedina e scommesse, di fronte allo stadio
 const DOORS=Object.keys(PLACES);
 /* ---------- nomi delle vie: solo sul tratto di strada dove stanno davvero ---------- */

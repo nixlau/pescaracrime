@@ -3,7 +3,7 @@
    e nella scopa si sceglie cosa prendere quando ci sono più prese, con la primiera contata per davvero.
    GIOCO è chi riceve i tasti mentre il tavolo è aperto: la città resta ferma. */
 let GIOCO=null;const pila=[];const mano_=f=>{pila.push(f);GIOCO=pila[pila.length-1]},giu_=()=>{pila.pop();GIOCO=pila[pila.length-1]||(tavoloAperto()?()=>{}:null)};
-const tavoloAperto=()=>!$('#scopa').hidden||!$('#mg').hidden;
+const tavoloAperto=()=>!$('#scopa').hidden||!$('#mg').hidden||!$('#sala').hidden;
 function giocoInput(){while(PRESS.length&&GIOCO){const p=PRESS.shift(),k={OK:'A',ENTER:'A',FIREP:'A',FIRE:'A',MENU:'B'}[p]||p;GIOCO(k)}}
 const urlo=t=>{const d=document.createElement('div');d.className='urlo';d.textContent=t;$('#scopa').appendChild(d);setTimeout(()=>d.remove(),1500)};
 const attendi=ms=>new Promise(r=>setTimeout(r,ms));

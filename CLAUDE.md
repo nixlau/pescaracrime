@@ -150,3 +150,11 @@ Prova: `test/t_garage.py`.
 
 ## Comandi prima del via
 `src/47d_tasti.js`: nella gara, nelle fughe in 3D e nei calessi, quattro secondi di tasti in trasparenza (`TASTI.su('gara'|'fuga'|'calesse')`), poi 3, 2, 1. Una corsa nuova deve passare di lì.
+
+## Atto V
+`src/67c_atto5.js`, filmati in `src/74d_film5.js`. Una notte sola, 7-8 agosto 1991. Fasi: `x1` la cabina (chi chiama lo decide `chi5()`: gettone se `tonino88` coperto, nessuno se `gett86` via, altrimenti la madre; resta in `S.flags.cab5`), `x2` cinque ponti che si chiudono (`PONTI5`, tempo in `x2`, 15 secondi in più a ogni tentativo), `x3` il semaforo rosso (`SEM5`) e la scelta `S.flags.strada`, poi `xr` Bar Sport a ondate (`ONDE5`, `koXr` la ammorbidisce), `xp` Questura inseguiti dai propri, `xm` lungomare e gozzo di Eriberto. `fine5(k)` segna `S.flags.finali`; dopo ogni finale si può tornare al semaforo (`torna5`). In `NOTTE5` niente traffico né passanti. Tre finali per tre telefonate: nove chiusure.
+Prove: `test/t_atto5.py [x1 x2 x3 xr xp xm]`, `test/t_barsport.py [file] [volte]`, `test/t_film.py FILM_RE gettone|madre|nessuno`.
+
+## Boom! Sala Giochi
+`src/69b_sala.js`, lungomare sud (`PLACES.sala`), dalle 10 alle 3. Due macchine nostre: MARE MOSSO (`mareMosso`, flipper da spiaggia, fisica a 10 passi per fotogramma; i primi 9 secondi la palla torna) e ABUSIVO (`abusivo`, palazzi a pezzi, il piano completo è condonato). Mai nomi, tavoli o grafica di giochi veri. `SALA.apri(gioco)` ha tasti, tocco e uscita: una macchina nuova si aggiunge lì. Record in `S.vizi.sala`.
+Cinzia (28 anni): `S.flags.cinzia` 1 conosciuta, 2 insieme, 3 finita. Dopo 48 minuti di gioco (`cinT`, `minuti()`) passa sul cabriolet di Dino Volante; se sei in missione o inseguito `cinziaPronta` aspetta. Mai esplicito, solo stacco a nero. Prova: `test/t_sala.py`.

@@ -30,7 +30,7 @@ MODELS.spider={id:'spider',n:'Alfa Romeo Spider',cls:'sportiva',body:'roadster',
 MODELS.v7sport={id:'v7sport',n:'Moto Guzzi V7 Sport',cls:'moto',body:'moto',epoca:true,minYear:9999,fuori:true,w:.42,l:1.3,h:.6,roofH:0,wheelR:.165,vmax:24,acc:27,brake:30,turn:4.3,grip:14.5,mass:.34,hp:95,driveBy:true,narrowAccess:true,siren:null,colors:['#a4c639'],eng:{wave:'sawtooth',base:36,harm:54,mult:6.8,cut:620,vol:.046,gears:5},rear:'moto',ramDmg:.35,cost:null};
 const spec=id=>MODELS[id]||MODELS.fiat127;
 let YEAR=1982; // l'Atto II lo porta al 1984, il III al 1986: entrano i modelli nuovi
-const ANNI=[0,1982,1984,1986,1988];// anno di ogni atto
+const ANNI=[0,1982,1984,1986,1988,1991];// anno di ogni atto
 /* fuori catalogo: non si colleziona e non gira nel traffico (il trattorino dell'aeroporto) */
 MODELS.trattorino={id:'trattorino',n:'Trattorino dei bagagli',cls:'furgone',body:'tug',minYear:9999,fuori:true,w:.74,l:1.24,h:.5,roofH:0,wheelR:.13,vmax:11.8,acc:12,brake:22,turn:4,grip:12.5,mass:.9,hp:200,driveBy:false,narrowAccess:false,siren:null,colors:['#e9b824'],eng:{wave:'triangle',base:30,harm:60,mult:5.2,cut:330,vol:.045,gears:3},rear:'van',ramDmg:.5,cost:null};
 /* la betoniera di gennaio 1988 e il taxi nero di Londra: anche loro fuori catalogo */

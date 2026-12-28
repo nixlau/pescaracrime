@@ -183,7 +183,7 @@ function respawn(k,msg,prev){if(GARA.on||M.G)garaChiudi();if(RAP||S.borsa>0){con
  toast(msg+' (−'+fmtL(fee)+')');
  if(COLPO[prev]){fallita(prev==='m2fuga'?(k==='questura'?'Ti hanno preso con la cassaforte nel bagagliaio. Torna a Dino Volante, con tante scuse.':'Ti hanno ricucito al Santo Spirito. La cassaforte era nell\'Alfetta, e l\'Alfetta non c\'è più.'):(k==='questura'?'Preso prima ancora di aprire la cassaforte.':'Ti hanno ricucito al Santo Spirito. Il colpo è saltato.'),prev);return}
  // la missione riparte dall'ultimo punto sicuro
- const back={intro:'intro',m1:'m1',m1b:'m1',m2:'m2',m2b:'m2',m2c:'m2',m2d:'m2',m2fuga:'m2',m3:'m3',m3b:'m3b',libero:'libero',finale:'libero'}[prev]||A2BACK[prev]||A3BACK[prev]||'libero';
+ const back={intro:'intro',m1:'m1',m1b:'m1',m2:'m2',m2b:'m2',m2c:'m2',m2d:'m2',m2fuga:'m2',m3:'m3',m3b:'m3b',libero:'libero',finale:'libero'}[prev]||A2BACK[prev]||A3BACK[prev]||A5BACK[prev]||'libero';
  if(back==='m3'){S.loot=S.loot||30000000}
  const keep=back==='m3'||back==='m3b';if(!keep||back==='m3'){for(const k2 in M){const v=M[k2];if(v&&v.g&&VEH.includes(v)&&v!==PL.car)killVeh(v);if(Array.isArray(v))for(const p of v)if(p&&p.p)removePed(p)}if(M.vin)removePed(M.vin);if(M.sar)removePed(M.sar);if(M.safe)takePick(M.safe);for(const k2 in M)delete M[k2]}
  if(back==='m3'){M.alf=parkMission('alfetta','#1e293b',k,10);toast('Qualcuno della banda ti ha riportato l\'Alfetta.')}

@@ -64,7 +64,9 @@
 - [x] Corsa dei calessi sull'Asse Attrezzato, annunciata nell'Atto I
 
 ## Atto V · L'Ultimo Semaforo (1991)
-- [ ] Assedio sui ponti, tre finali, la cabina di Via Tavo
+- [x] Assedio sui ponti, tre finali, la cabina di Via Tavo
+- [x] Boom! Sala Giochi sul lungomare sud, con due macchine nostre e la storia di Cinzia
+- [ ] Prova di Nicola: tempi dei ponti e durezza del Bar Sport
 
 ## Tecnica
 - [ ] Palazzi fatti su misura come il Sacro Cuore: Questura, Astoria, Casa Volante, Bar Sport, Ospedale, Autosilo, Falegnameria

@@ -18,7 +18,7 @@ function atto2Parte2(){return(async()=>{await loadCard('NOVE GIORNI DOPO','PESCA
 const segnoG=new THREE.RingGeometry(.36,.5,28).rotateX(-Math.PI/2),segnoM={a:new THREE.MeshBasicMaterial({color:0x39c6ff,transparent:true,opacity:.95,depthWrite:false,toneMapped:false}),n:new THREE.MeshBasicMaterial({color:0xff3344,transparent:true,opacity:.95,depthWrite:false,toneMapped:false})};
 function segno(p,k){const r=new THREE.Mesh(segnoG,segnoM[k]);r.position.y=.05;r.renderOrder=3;p.p.g.add(r);p.onDeath=()=>{r.visible=false};return p}
 /* solo nella difesa del cortile: dalla seconda volta che cadi diventa più facile, finché non la superi */
-const cadute=()=>S.ph==='n5'?S.flags.koA2||0:S.ph==='n9'?S.flags.koA9||0:0,facile=()=>cadute()>=2;
+const cadute=()=>S.ph==='n5'?S.flags.koA2||0:S.ph==='n9'?S.flags.koA9||0:S.ph==='xr'?S.flags.koXr||0:0,facile=()=>cadute()>=2;
 const amico=(x,z,gx,gz)=>{const p=spawnPed('gang',x,z,{keep:true,look:PONTE,wep:'pist',hostile:false,amico:true,hp:200,guardX:gx==null?x:gx,guardZ:gz==null?z:gz});return segno(p,'a')};
 function alleati(dt){const k=facile()?1.6:1;for(const a of M.ami||[]){if(a.dead)continue;const gx=a.guardX-a.x,gz=a.guardZ-a.z;if(Math.hypot(gx,gz)>.6)stepPed(a,gx,gz,2.9,dt);
   a.sp=(a.sp==null?.4+Math.random():a.sp)-dt;if(a.sp>0)continue;let b=null,bd=13;for(const p of M.nem||[]){if(p.dead)continue;const d=Math.hypot(p.x-a.x,p.z-a.z);if(d<bd&&losClear(a.x,a.z,p.x,p.z)){bd=d;b=p}}a.sp=b?.85+Math.random()*.6:.25;if(!b)continue;
@@ -35,7 +35,7 @@ const nemA2=(x,z,o)=>segno(spawnPed('sd',x,z,Object.assign({keep:true,guardX:x,g
 const fiato=n=>{S.hp=Math.min(100,S.hp+(n||50));S.ammo.pist=Math.max(S.ammo.pist||0,60);S.own.pist=true;for(const p of[...PICKS])if(p.a2)takePick(p);M.cura=[addPick('hp',17.6,171.3,0,{life:Infinity,a2:1}),addPick('arm',25.4,171.3,0,{life:Infinity,a2:1})]};
 /* a terra durante uno scontro dell'Atto II: niente ospedale e niente conto, si riparte da lì */
 const SCONTRI={n5:['Ti hanno steso nel cortile. I tuoi ti hanno tirato fuori per la giacca.',21.5,161.5],n9:['Ti hanno steso davanti al Bar Totocalcio. I tuoi ti hanno caricato in macchina.',38.5,191.5]};
-async function rialzati(ph){const[t,x,z]=SCONTRI[ph];if(ph==='n5')S.flags.koA2=(S.flags.koA2||0)+1;if(ph==='n9')S.flags.koA9=(S.flags.koA9||0)+1;scene.remove(PL.p.g);PL.p=makePerson({shirt:'#c98a2e',pants:'#26344f',hair:'#141414',skin:'#d9a57c'});scene.add(PL.p.g);if(PL.car)exitCarForce();PL.car=null;S.ph='wait';S.loot=0;placeOnFoot(x,z);
+async function rialzati(ph){const[t,x,z]=SCONTRI[ph];if(ph==='n5')S.flags.koA2=(S.flags.koA2||0)+1;if(ph==='n9')S.flags.koA9=(S.flags.koA9||0)+1;if(ph==='xr')S.flags.koXr=(S.flags.koXr||0)+1;scene.remove(PL.p.g);PL.p=makePerson({shirt:'#c98a2e',pants:'#26344f',hair:'#141414',skin:'#d9a57c'});scene.add(PL.p.g);if(PL.car)exitCarForce();PL.car=null;S.ph='wait';S.loot=0;placeOnFoot(x,z);
  await choose(ph==='n5'&&S.flags.koA2>=2?t+' Stavolta il Saraceno manda altri due uomini, e a te un giubbotto nuovo.':t,['Riprova da qui'],'A TERRA');sgombra(true);S.hp=100;S.arm=ph==='n5'&&S.flags.koA2>=2?100:Math.max(S.arm,50);S.heat=0;S.calmT=0;for(const v of[...VEH])if(v.kind==='police')killVeh(v);for(const p of[...PEDS])if(p.team==='cop')removePed(p);placeOnFoot(...freeSpotNear(x,z));go(ph)}
 
 /* il cortile vive: i tuoi si chiamano per nome, i vicini gridano dai balconi, chi sta di guardia fischia */

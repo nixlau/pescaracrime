@@ -1,6 +1,6 @@
 # Pescara Crime
 
-Gioco d'azione 3D visto dall'alto, ambientato a Pescara. Tre atti giocabili: **Italia Campione** (1982), **Il Ferro di Cavallo** (1984), **Soldi di Velluto** (1986).
+Gioco d'azione 3D visto dall'alto, ambientato a Pescara. Cinque atti: **Italia Campione** (1982), **Il Ferro di Cavallo** (1984), **Soldi di Velluto** (1986), **Il Viadotto** (1988), **L'Ultimo Semaforo** (1991).
 
 **Per giocare:** nella pagina [Releases](https://github.com/nixlau/pescaracrime/releases/latest) ci sono la versione Windows (da installare o portatile) e quella Android. In alternativa scarica `index.html` e aprilo nel browser: è un file solo e funziona senza internet. Sul telefono si gioca in orizzontale.
 

@@ -28,21 +28,25 @@ const IMP={
  w4:{t:'Tre bugie',k:'bar_n',g:4,o:'Bar Sport, qualcuno telefona alla Finanza: è ora di sapere chi',d:'Tre persone, tre posti diversi. Basta aspettare le due di notte.',sera:1,go:()=>{giorno(Math.max(4,S.day||0));go('w4')}},
  w5:{t:'Milano',k:'bisca',g:47,o:'Circolo Lungofiume, c\'è un biglietto per Milano',d:'Un notaio, una cassaforte, l\'ultimo volo della sera.',go:()=>stacco4('LA NEBBIA','MILANO · SABATO 12 MARZO 1988','L\'aereo ha girato quaranta minuti sopra Linate. Poi si è fidato.',4600,47,25*60+10,26,HP+58.4,'w5')},
  w6:{t:'Londra',k:'bisca',g:150,o:'Circolo Lungofiume, c\'è un biglietto per Londra',d:'«L\'ultimo viaggio», dice. Lo dice due volte.',go:async()=>{await filmato(FILM_PARTENZA,'londraNoir');return stacco4('LA PIOGGIA','LONDRA · GIOVEDÌ 23 GIUGNO 1988','Qui è estate. Lo dice il calendario dell\'aeroporto, e nessuno gli crede.',4600,150,22*60+5,104,HP+59.5,'w6')}},
+ a5:{t:'Atto V · L\'Ultimo Semaforo',k:'bar_n',o:'Bar Sport, in Via Tavo squilla una cabina (Atto V, agosto 1991)',d:'«C\'è una cabina che squilla da stamattina. Dicono che è per te.» Passano tre anni, e non si torna indietro.',go:()=>atto5Inizio()},
+ x1:{t:'La cabina',k:'ferro_w',p:()=>[26.5,158.6],o:'Via Tavo, la cabina squilla ancora',d:'Nessuno risponde. Guardano tutti te.',sera:1,go:()=>go('x1')},
+ x2:{t:'Codice rosso',k:'ferro_w',p:()=>[26.5,158.6],o:'Via Tavo, stanotte chiudono i ponti',d:'Alle dieci comincia. Una volta partito non ci si ferma.',sera:1,go:()=>go('x2')},
+ x3:{t:'L\'ultimo semaforo',k:'casatua',o:'casa tua: torna alla notte dell\'ultimo semaforo',d:'Il giallo lampeggia ancora. Le strade sono sempre tre.',go:()=>torna5()},
  w7:{t:'La finale',k:'bar_n',g:152,o:'Bar Sport, oggi c\'è la finale degli Europei',d:'Hanno messo il televisore sul marciapiede. La sedia accanto al Saraceno è libera.',go:()=>{giorno(152);S.clock=15*60+20;go('w7')}}};
 /* da quale appuntamento si ricomincia se si lascia una missione a metà. Chi non c'è (inseguimenti, passaggi legati a quello di prima) non si lascia */
-const LASCIA={m1:'m1',m1b:'m1',m2:'m2',m2b:'m2',m2c:'m2',m2d:'m2',n1:'n1',n2:'n2',n3:'n2',n3b:'n2',n4:'n4',n5:'n5',n6:'n6',n7:'n6',n8:'n8',n9:'n9',v1:'v1',v2:'v2',v3:'v3',v3b:'v3',v4:'v4',v5:'v5',v7:'v7',w1:'w1',w2:'w2',w3:'w3',w4:'w4',w5:'w5',w6:'w6',w7:'w7'};
+const LASCIA={m1:'m1',m1b:'m1',m2:'m2',m2b:'m2',m2c:'m2',m2d:'m2',n1:'n1',n2:'n2',n3:'n2',n3b:'n2',n4:'n4',n5:'n5',n6:'n6',n7:'n6',n8:'n8',n9:'n9',v1:'v1',v2:'v2',v3:'v3',v3b:'v3',v4:'v4',v5:'v5',v7:'v7',w1:'w1',w2:'w2',w3:'w3',w4:'w4',w5:'w5',w6:'w6',w7:'w7',x1:'x1',x2:'x2',x3:'x3',xr:'x3',xp:'x3',xm:'x3'};
 const lasciabile=()=>S&&!M.inF&&!(S.ph==='n1'&&!S.flags.n1)&&LASCIA[S.ph];
 const dovImp=A=>A.p?A.p():[PLACES[A.k].x+.5,PLACES[A.k].z+.5];
 const RESTI=[];// chi era in scena resta dov'è finché non ti allontani o cominci un altro lavoro
 let impMuto=null;
-function impegno(id,niente){const A=IMP[id];MARCHI.length=0;cabineVia();lasciaTav();via4();garaChiudi();TRAM.via();for(const p of M.ron||[])rondaVia(p);PL.heavy=false;M.noFuoco=null;
+function impegno(id,niente){const A=IMP[id];MARCHI.length=0;cabineVia();lasciaTav();via4();garaChiudi();ponti5Via();BLK5.via();SEM5.stato=null;TRAM.via();for(const p of M.ron||[])rondaVia(p);PL.heavy=false;M.noFuoco=null;
  for(const k in M)for(const v of Array.isArray(M[k])?M[k]:[M[k]]){if(!v||typeof v!=='object')continue;if(v.isObject3D){scene.remove(v);continue}if(v.p&&PEDS.includes(v)){v.keep=false;v.hostile=v.team!=='civ'&&v.hostile&&dist2P(v.x,v.z)<30;RESTI.push(v)}else if(v.sp&&PICKS.includes(v))takePick(v);else if(v.g&&VEH.includes(v)){v.mission=false;if((v.bloc||v.id==='trattorino')&&v!==PL.car)killVeh(v)}}
  for(const k in M)delete M[k];
  if(id!=='m3b')S.loot=0;S.next=id;impMuto=null;go('libero',true);{const[x,z]=ppos();if(z>HP+8){if(PL.car)exitCarForce();placeOnFoot(...freeSpotNear(...dovImp(IMP.v3)))}}
  if(niente)return;setTimeout(()=>{if(S&&S.ph==='libero'&&S.next===id)big('CITTÀ LIBERA')},400);
  toast(S.flags.libSpieg?'Il lavoro ti aspetta. Vacci quando vuoi.':'La città è tua. Il prossimo lavoro comincia solo se vai al cerchio giallo e dici di sì.');S.flags.libSpieg=true;save()}
 /* salvataggi di prima, o fine di un atto: si capisce da soli qual è il prossimo appuntamento */
-function prossimo(){const a=S.atto||1,F=S.flags;return a===1?F.atto1?'a2':null:a===2?F.atto2?'a3':F.atto2a?F.nome?'n9':F.n6vista?'n6':'n5':null:a===4?F.atto4?null:F.a4ph&&LASCIA[F.a4ph]||(F.viad88?'w5':null):F.atto3?'a4':F.a3ph&&LASCIA[F.a3ph]||null}
+function prossimo(){const a=S.atto||1,F=S.flags;return a===1?F.atto1?'a2':null:a===2?F.atto2?'a3':F.atto2a?F.nome?'n9':F.n6vista?'n6':'n5':null:a===5?F.atto5?F.finali&&F.finali.length<3?'x3':null:F.a5ph&&LASCIA[F.a5ph]||'x1':a===4?F.atto4?'a5':F.a4ph&&LASCIA[F.a4ph]||(F.viad88?'w5':null):F.atto3?'a4':F.a3ph&&LASCIA[F.a3ph]||null}
 /* sul posto: vero se il cerchio giallo ha la precedenza su bar, circolo e pronto soccorso che stanno lì accanto */
 function impegnoTick(){if(S.ph!=='libero'||!S.next||!IMP[S.next]||busy()||RAP||GIRO)return false;const A=IMP[S.next],[x,z]=dovImp(A),d=dist2P(x,z);
  if(impMuto===S.next){if(d>4.5)impMuto=null;return false}

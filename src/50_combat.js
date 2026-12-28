@@ -135,7 +135,7 @@ function pedsTick(dt){const[px,pz]=ppos();
   for(const v of VEH){if(v===car||v.kind!=='police'&&v.kind!=='traffic')continue;const sp=v.kind==='traffic'?v.spd:Math.abs(v.vf);if(sp>5&&vehAt(p.x,p.z,0.1)===v&&p.team!=='cop')pedHurt(p,sp*5,false)}
   p.p.g.position.set(p.x,0,p.z);p.p.g.rotation.y=p.ang;p.p.anim(dt,p.mv)}
  // passanti intorno al giocatore
- const civ=PEDS.filter(p=>p.team==='civ'&&!p.dead).length,want=GARA.on?0:S&&S.festa?34:Math.round((isTouch?16:22)*affollata());
+ const civ=PEDS.filter(p=>p.team==='civ'&&!p.dead).length,want=GARA.on||NOTTE5[S&&S.ph]?0:S&&S.festa?34:Math.round((isTouch?16:22)*affollata());
  if(civ<want&&Math.random()<dt*6){for(let t=0;t<12;t++){const a=Math.random()*6.283,r=rnd(13,26),x=Math.floor(px+Math.cos(a)*r),z=Math.floor(pz+Math.sin(a)*r);if(!sidewalkOK(x,z))continue;spawnCiv(x+.5,z+.5);break}}}
 /* ---------------- raccolte: soldi, munizioni, salute, giubbotto ---------------- */
 const PICKS=[];

@@ -25,13 +25,13 @@ function calesseAnima(g,v,dt,vicino){const u=g.userData,k=clamp(v/11,0,1);u.f+=v
 /* ---------------- il cavallo sul balcone: c'è sempre, tranne quando corre ---------------- */
 let CAVG=null,CARM=null,carmFum=0,CALON=false;
 const carmDove=()=>(S.atto||1)===1?[18.6,35.6]:[17.6,160.6];
-function carminTick(dt){if(!S)return;const a=S.atto||1,[px,pz]=ppos();
+function carminTick(dt){if(!S)return;const a=Math.min(4,S.atto||1),[px,pz]=ppos();
  if(!INTRO&&Math.hypot(px-CAV.x,pz-CAV.z)<34){if(!CAVG){const C=[];CAVG={u:0,f:scCavallo(C),g:C[0]}}CAVG.g.visible=!CALON;CAVG.u+=dt;CAVG.f(1.8+(CAVG.u%14)*.5)}else if(CAVG)CAVG.g.visible=false;
  const[x0,z0]=carmDove(),qui=S.ph==='libero'&&a<=4&&!S.festa&&Math.hypot(px-x0,pz-z0)<30;if(CARM&&(!PEDS.includes(CARM)||CARM.dead||!qui)){if(PEDS.includes(CARM)&&!CARM.dead)removePed(CARM);CARM=null}if(!qui)return;
  if(!CARM){const[x,z]=freeSpotNear(x0,z0);CARM=spawnPed('gett',x,z,{keep:true,look:CARMIN,guardX:x,guardZ:z})}
  const F=S.flags,nuovo=a===1?!F.calesse1:a===4?!F.calesse4:!(F['calesse'+a]);if((carmFum-=dt)<=0&&nuovo&&dist2P(CARM.x,CARM.z)<8&&!busy()&&lvl()<1){carmFum=11;fumetto(CARM,a===1?'«Oh! Tu che guidi! Vieni un attimo.»':a===4?'«È pronto! Vieni, è pronto!»':'«Il cavallo mio come sta? Bene, sta.»',3.4)}
  if(PL.car||busy()||impegnoVince()||shopCD>0||dist2P(CARM.x,CARM.z)>1.7)return;if(!bussa('Carminuccio, quello del cavallo'))return;shopCD=1;carminParla()}
-async function carminParla(){const N='CARMINUCCIO',a=S.atto||1,F=S.flags;if(CARM)CARM.ang=Math.atan2(-(PL.x-CARM.x),-(PL.z-CARM.z));
+async function carminParla(){const N='CARMINUCCIO',a=Math.min(4,S.atto||1),F=S.flags;if(CARM)CARM.ang=Math.atan2(-(PL.x-CARM.x),-(PL.z-CARM.z));
  if(a===1){if(F.calesse1)return say(pick(['«Hai già finito di ridere? Fa\' con comodo.»','«Lui lo sa. Ogni volta che passa un camion, tira.»']),N);F.calesse1=true;
   await say(['Tu guidi bene, m\'hanno detto. Bravo. Io no: io sono un Pigro. Mi faccio portare.','Io tengo un cavallo. Sta al Ferro di Cavallo, sul balcone. Il palazzo non è finito, ma lui già ci abita. Si chiama Ascensore, perché l\'ascensore ancora non c\'è.'],N);
   await say(['Un giorno lo porto giù, lo attacco al calesse, e facciamo la corsa sull\'Asse Attrezzato. Di notte. Fino a Chieti.','Calesse contro calesse, come i romani. Però con l\'uscita per lo svincolo.'],N);
@@ -50,4 +50,4 @@ async function corsaCalessi(posta){const F=S.flags,ora0=S.clock;S.lire-=posta;CA
  await say(vinta?['L\'hai visto? L\'hai visto o no? Non ha neanche sudato. Io sì.',prima?'Adesso torna su. Per salire, dice, vuole l\'ascensore.':'Gli compro un balcone più grande. Domani, però. Oggi riposo.']:r.win?['Non è arrivato primo. È arrivato elegante.','Domani notte ci riproviamo. Lui ha detto di sì, con la testa.']:['Il calesse si ripara. Il cavallo sta benissimo: si è girato, ti ha guardato, e non ha detto niente.','È quello che fa male.'],'CARMINUCCIO');save()}
 /* una sola volta, nell'Atto IV: qualcuno ti dice che ti cercano */
 let calT=0;function calessiAvviso(dt){if(!S||S.atto!==4||S.ph!=='libero'||S.flags.calDetto||busy()||!notteF())return;if((calT+=dt)<25)return;S.flags.calDetto=true;toast(S.flags.calesse1?'«Al Ferro di Cavallo c\'è uno che ti cerca da sei anni. Dice che il cavallo è pronto.»':'«In Via Tavo cercano uno che sappia guidare. Però non una macchina.»')}
-const carMarchio=()=>S&&S.atto===4&&S.ph==='libero'&&S.flags.calDetto&&notteF()?[{x:17.6,z:160.6,t:'C',col:'#d9a441',imp:1}]:[];
+const carMarchio=()=>S&&S.atto>=4&&S.ph==='libero'&&S.flags.calDetto&&notteF()?[{x:17.6,z:160.6,t:'C',col:'#d9a441',imp:1}]:[];
