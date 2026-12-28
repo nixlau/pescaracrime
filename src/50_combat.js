@@ -135,7 +135,7 @@ function pedsTick(dt){const[px,pz]=ppos();
   for(const v of VEH){if(v===car||v.kind!=='police'&&v.kind!=='traffic')continue;const sp=v.kind==='traffic'?v.spd:Math.abs(v.vf);if(sp>5&&vehAt(p.x,p.z,0.1)===v&&p.team!=='cop')pedHurt(p,sp*5,false)}
   p.p.g.position.set(p.x,0,p.z);p.p.g.rotation.y=p.ang;p.p.anim(dt,p.mv)}
  // passanti intorno al giocatore
- const civ=PEDS.filter(p=>p.team==='civ'&&!p.dead).length,want=S&&S.festa?34:Math.round((isTouch?16:22)*affollata());
+ const civ=PEDS.filter(p=>p.team==='civ'&&!p.dead).length,want=GARA.on?0:S&&S.festa?34:Math.round((isTouch?16:22)*affollata());
  if(civ<want&&Math.random()<dt*6){for(let t=0;t<12;t++){const a=Math.random()*6.283,r=rnd(13,26),x=Math.floor(px+Math.cos(a)*r),z=Math.floor(pz+Math.sin(a)*r);if(!sidewalkOK(x,z))continue;spawnCiv(x+.5,z+.5);break}}}
 /* ---------------- raccolte: soldi, munizioni, salute, giubbotto ---------------- */
 const PICKS=[];
@@ -153,7 +153,7 @@ function addPick(kind,x,z,v,o){const m=new THREE.Mesh(PKG[kind],PKM[kind]);m.pos
  const p=Object.assign({kind,x,z,v,m,r,sp,t:Math.random()*6,life:kind==='cash'||kind==='ammo'?40:Infinity},o||{});PICKS.push(p);return p}
 function takePick(p){const i=PICKS.indexOf(p);if(i>=0)PICKS.splice(i,1);scene.remove(p.m,p.r,p.sp);if(p.respawn)setTimeout(()=>{if(S)addPick(p.kind,p.x,p.z,p.v,{respawn:true})},90000)}
 function picksTick(dt){const[px,pz]=ppos();for(let i=PICKS.length-1;i>=0;i--){const p=PICKS[i];p.t+=dt;p.life-=dt;p.m.rotation.y=p.t*2;p.m.position.y=0.4+Math.sin(p.t*3)*0.06;if(p.life<=0){takePick(p);continue}
-  const d=Math.hypot(p.x-px,p.z-pz);p.sp.visible=d<11;if(d>(PL.car?1.3:0.8))continue;
+  const d=Math.hypot(p.x-px,p.z-pz);p.sp.visible=d<11&&!GARA.on;p.m.visible=p.r.visible=!GARA.on;if(GARA.on||d>(PL.car?1.3:0.8))continue;
   if(p.kind==='cash'){S.lire+=p.v;toast('+'+fmtL(p.v));sfx.pick()}
   else if(p.kind==='ammo'){const id=WEAPONS[WI(p.v)]?p.v:'pist';if(!S.own[id]){S.own[id]=true;toast('Raccolta: '+WEAPONS[WI(id)].n)}S.ammo[id]=(S.ammo[id]||0)+WEAPONS[WI(id)].ammo;sfx.pick();toast('+'+WEAPONS[WI(id)].ammo+' colpi '+WEAPONS[WI(id)].n)}
   else if(p.kind==='hp'){if(S.hp>=100){pieno('Pronto soccorso: stai già bene, tienilo per dopo.');continue}S.hp=100;toast('Cassetta del pronto soccorso');sfx.pick()}

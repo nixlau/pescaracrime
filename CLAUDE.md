@@ -95,7 +95,7 @@ Prove: `test/t_atto4.py [w1 ... w7 via gara]`, `test/t_fuga.py via`, `test/t_fil
 
 ## La gara clandestina
 `src/06c_pista.js` (percorso), `src/47b_gara.js` e `src/47c_cruscotto.js`. Idea di Nicola, alla Need for Speed: tre giri in città (290 caselle a giro, rettilinei fino a 95), i Colli, arrivo al Bar Totocalcio. Si corre nella città vera con la visuale da dietro (`GARA.vista`, tasto V o pulsante VISTA; usa `HDX.dbgCam` e `HDX.fovCam`).
-La strada in gara è larga il doppio e la città non cambia: `NASTRO` copre i marciapiedi di asfalto, lampioni e cordoli del percorso stanno in mesh a parte (tipi che finiscono con G e H, `HDX.garaM`), le auto sono in scala `SCALAG` (anche negli urti: `fits` e `collideCars`). Per cambiare tracciato si tocca solo `HDX.GP`, poi `GARA.dev` e gli indici di `garaTick`.
+La strada in gara è larga il doppio e la città non cambia: `NASTRO` copre i marciapiedi di asfalto, lampioni e cordoli del percorso stanno in mesh a parte (tipi che finiscono con G e H, `HDX.garaM`), le auto sono in scala `SCALAG` (anche negli urti: `fits` e `collideCars`). In gara niente passanti, niente oggetti da raccogliere e niente alberi a meno di 5 caselle dal percorso (`GP.alberi`, `GP.natura`). Per cambiare tracciato si tocca solo `HDX.GP`, poi `GARA.dev` e gli indici di `garaTick`.
 Il salto è una sorpresa: all'ultimo giro la Questura chiude il ponte (`BLOCCO`, filmato `FILM_BLOCCO` solo la prima volta) e resta la rampa. Prima di quel momento nessun testo, cartello o voce parla di salto o di velocità minima.
 `TRANS` sono le transenne sulle traverse (fermano chi corre, non la polizia), `SEGNI` cartelli di curva e traguardo, `CRUSC` contagiri e classifica (`body.gara`). In gara niente traffico e la macchina non va a fuoco; la scia (`v.scia`) dà slancio; le volanti restano di là dal fiume (`garaOltre`). Difficoltà: elastico in `corridoreTick` e forze in `RIVALI`, `S.flags.garaKo` la abbassa a ogni sconfitta. Prima di toccarla: `test/t_gara.py 6 bravo medio [--ko]` (il bravo deve vincere quasi sempre, il medio 1 volta su 2) e `test/t_garafine.py`.
 
@@ -147,3 +147,6 @@ Nei set a mezz'aria le pose non si animano: vanno date subito, con `siedi` per c
 `src/65b_garage.js`: dall'Atto III, accanto all'Autosilo Zanni, si riprende una macchina qualunque della collezione tranne volanti e ambulanze (la Guzzi se Eriberto l'ha data). Una fuori alla volta, colore ricordato in `S.colori`. La Countach è una sola: di notte davanti al Circolo Lungofiume, dall'Atto II; rubata, torna la notte dopo. Il ricettatore, alla voce Collezione, dice dove trovare i modelli che mancano (`DOVE`): un modello nuovo va messo da qualche parte e aggiunto lì.
 `src/68e_persone.js`: chi si può fermare a parlare in città libera ha un'**aura azzurra**, uguale per tutti, senza cartelli né altri colori (scelta di Nicola), e un punto azzurro sulla mappa. Un personaggio nuovo va in `CHI`.
 Prova: `test/t_garage.py`.
+
+## Comandi prima del via
+`src/47d_tasti.js`: nella gara, nelle fughe in 3D e nei calessi, quattro secondi di tasti in trasparenza (`TASTI.su('gara'|'fuga'|'calesse')`), poi 3, 2, 1. Una corsa nuova deve passare di lì.
