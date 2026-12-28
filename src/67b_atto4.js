@@ -10,7 +10,7 @@ const ROCCO={shirt:'#3b2f22',pants:'#1c1a18',hair:'#d0d0d0',baffi:true,sleeve:'#
 const DEM88=[];for(let z=84;z<=93;z++)for(let x=73;x<=79;x++)DEM88.push([x,z]);
 const PILE88=[];for(let z0=-36;z0<HP+9;z0+=12)for(let z=z0+2;z<Math.min(HP+9,z0+12);z+=4){const Z=Math.floor(z);if(Z>=0&&Z<HP&&!WORLD.CROSS.some(([a,b])=>Z>=a-1&&Z<=b+1)&&T(71,Z)==='T')PILE88.push(Z*W+71,Z*W+72)}
 const CANT88=[[73,89],[74,89],[73,90],[74,90],[73,91],[74,91],[73,92],[74,92],[73,93],[74,93],[78,85],[77,87],[78,87],[79,87],[78,90],[73,84],[75,84],[73,86],[75,86],[73,88],[75,88]].map(([x,z])=>z*W+x);
-let fase88=0;function faseMondo(f){if(f===fase88&&HDX.fs===f)return;fase88=f;HDX.viadotto(f);for(const[x,z]of DEM88)G[z][x]=f===0?'B':f===1?'P':x<=75?'B':'P';for(const k of CANT88)BLOCCHI.delete(k);for(const k of PILE88)f?BLOCCHI.add(k):BLOCCHI.delete(k);if(f===1)for(const k of CANT88)BLOCCHI.add(k);TRENO.fase(f)}
+let fase88=0;function faseMondo(f){if(f===fase88&&HDX.fs===f)return;fase88=f;HDX.viadotto(f);{const q=MINI.getContext('2d');q.fillStyle=f===2?MCOL.R:MCOL.X;for(const[a,b]of WORLD.CROSS)q.fillRect(WORLD.RAILX,a,2,b-a+1)}for(const[x,z]of DEM88)G[z][x]=f===0?'B':f===1?'P':x<=75?'B':'P';for(const k of CANT88)BLOCCHI.delete(k);for(const k of PILE88)f?BLOCCHI.add(k):BLOCCHI.delete(k);if(f===1)for(const k of CANT88)BLOCCHI.add(k);TRENO.fase(f)}
 function mondo88(){if(!S)return;faseMondo(S.atto===4?(S.flags.viad88?2:1):S.atto>4?2:0);if(INTRO)return;const[px,pz]=ppos(),t=pz>HP+44?(px<60?'nebbia':'pioggia'):null;if(HDX.tempo&&HDX.tempo()!==t)HDX.meteo(t)}
 function atto4Mondo(){S.atto=4;YEAR=1988;HDX.ferro&&HDX.ferro(1988);S.festa=false;S.fineFesta=0;S.loot=0;S.heat=0;S.calmT=0;mondo88()}
 /* stacco con cartello, tutto pulito, giorno e ora nuovi */

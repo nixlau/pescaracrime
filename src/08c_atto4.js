@@ -71,8 +71,19 @@ HDX.safe('Pescara Crime: Atto IV', () => {
     for (const z of [84.4, 87.4, 90.4, 93.4]) { STA.add('metal', CYL(.03, .045, 2.3, 8), M(77, 1.15, z), '#5b6066'); STA.add('luce', new THREE.SphereGeometry(.13, 10, 8), M(77, 2.38, z), '#fff1d0'); }
     STA.fine(); targa(STA.g, 'PESCARA CENTRALE', '#1d3f8a', 6.4, .62, xe + .78, H1 + .46, 89, PI / 2, { col: '#ffffff', luce: 1.1 }); targa(STA.g, 'PESCARA CENTRALE', '#1d3f8a', 6.4, .62, X0 + 1.6, H1 + .74, 89, PI / 2, { col: '#ffffff', luce: .8, rx: -PI / 2 + .001 }); }
   const bidDem = []; for (const [i, b] of BUILD.entries()) if (b.id === 'dem_a' || b.id === 'dem_b') bidDem.push([i, b]);
+  /* la vecchia linea a terra: a viadotto aperto via rotaie e traversine. Resta la ghiaia, e ai passaggi a livello l'asfalto nuovo */
+  { const g = groundC.getContext('2d'), w2 = 2 * TS, NZ = Math.min(H, HP + 9), prima = hd.canvas(w2, NZ * TS); prima.getContext('2d').drawImage(groundC, RAILX * TS, 0, w2, NZ * TS, 0, 0, w2, NZ * TS);
+    const td = hd.world.tType.image.data, td0 = []; for (let z = 0; z < NZ; z++) td0.push(td[(z * W + RAILX) * 4], td[(z * W + RAILX + 1) * 4]);
+    hd.suolo = () => groundC; let tolti = false; hd.binariVia = via => { via = !!via; if (via === tolti) return; tolti = via; const r = hd.rng(1988), pt = (X, Z, cc, n) => { for (let i = 0; i < n; i++) { g.fillStyle = cc[i % cc.length]; g.fillRect(X + r() * (TS - 2), Z + r() * (TS - 2), 2, 2); } };
+      if (!via) g.drawImage(prima, RAILX * TS, 0);
+      for (let z = 0; z < NZ; z++) for (let k = 0; k < 2; k++) { const x = RAILX + k, t = G[z][x], X = x * TS, Z = z * TS, i = (z * W + x) * 4, ponte = hd.sottoPonte && hd.sottoPonte[z * W + x] === 1; td[i] = td0[z * 2 + k]; if (!via || t !== 'T' && t !== 'X') continue;
+        if (t === 'X') { g.fillStyle = '#34363b'; g.fillRect(X, Z, TS, TS); pt(X, Z, ['#3d4046', '#2c2e33'], 16); }
+        else if (ponte) { g.fillStyle = '#a39d90'; g.fillRect(X, Z, TS, TS); pt(X, Z, ['#989285', '#aea89b'], 10); td[i] = 32; }
+        else { g.fillStyle = '#857a6b'; g.fillRect(X, Z, TS, TS); pt(X, Z, ['#73695b', '#978b7b', '#6a7348'], 18); } }
+      if (via) { g.fillStyle = '#e9e4d6'; for (const [a, b] of CROSS) if (b - a === 1) for (let k = 0; k < 2; k++) g.fillRect((RAILX + k) * TS + TS * .2, b * TS - 1, TS * .58, 2); }
+      ground.material.map.needsUpdate = true; hd.world.tType.needsUpdate = true; }; }
   hd.fs = 0;
-  hd.viadotto = f => { hd.fs = f; for (const s of SEG) s.g.visible = f > 0; LIN.g.visible = f === 2; CAN.g.visible = f === 1; STA.g.visible = f === 2; for (const m of hd.demMeshes) m.visible = f === 0;
+  hd.viadotto = f => { hd.fs = f; hd.binariVia(f === 2); for (const s of SEG) s.g.visible = f > 0; LIN.g.visible = f === 2; CAN.g.visible = f === 1; STA.g.visible = f === 2; for (const m of hd.demMeshes) m.visible = f === 0;
     if (hd.world && hd.world.bid) for (const [i, b] of bidDem) for (let z = b.z0; z <= b.z1; z++) for (let x = b.x0; x <= b.x1; x++) { const pieno = f === 0 || f === 2 && x <= 75; hd.world.bid[z * W + x] = pieno ? i : -1; if (hd.world.bht) hd.world.bht[z * W + x] = pieno ? (f === 0 ? b.fl * FL : 2.2) : 0; } };
   /* pilone quattordici: una scritta nel cemento fresco. La vede chi si ferma */
   hd.PILONE = { x: XB, z: 127.24 };
