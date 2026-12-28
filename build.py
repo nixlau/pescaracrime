@@ -162,6 +162,9 @@ for fam, wts, folder in [("Bungee", [400], "bungee"), ("Pixelify Sans", [400, 60
             rng = "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2190-2199,U+25B6" if sub == "latin" else "U+0100-024F,U+1E00-1EFF,U+20A0-20AB,U+20AD-20CF"
             fonts.append(f"@font-face{{font-family:'{fam}';font-style:normal;font-weight:{w};font-display:block;src:url(data:font/woff2;base64,{base64.b64encode(f.read_bytes()).decode()}) format('woff2');unicode-range:{rng}}}")
 game = "(()=>{\n" + "\n".join(f"/* ======== {p} ======== */\n" + mod(p) for p in GAME) + "\n})();"
+import re as _re
+for _m in _re.finditer(r"(?:filmato\([^;]*?|JUKE\.play\()'([a-zA-Z]+)'\)", game):
+    if _m.group(1) not in ("notte", "napoli", "remix") and not _re.search(r"^\s*" + _m.group(1) + r":\s*\{ bpm", game, _re.M): print("MUSICA CHE NON ESISTE:", _m.group(0)[-60:])
 game = game.replace("const MD=MAPDATA;", "const MD=" + rd('src/mapdata.json') + ";")
 three = rd('vendor/three.min.js') + "\n" + rd('vendor/postfx.js') + "\n" + rd('vendor/hd_pre.js')
 shell = rd('src/shell.html')

@@ -25,7 +25,8 @@ Gioco di Nicola. Leggere prima `docs/bibbia.md` (la sezione 9 e "Polizia" preval
   - `test/t_telefono.py` schermate da telefono, furti e polizia
   - `test/t_match.py` gol al minuto esatto
   - `test/t_coll.py`, `t_dmg.py`, `t_save.py`, `t_traffic.py`, `t_rot.py`, `t_audio.py`
-- Prima di caricare: almeno `t_flow2`, `t_incastri` e `t_corsie`.
+  - `test/t_filmati.py` tutti i filmati visti davvero, con la loro musica, e la missione che va avanti dopo. **Le altre prove usano `#senzafilm` e i filmati non li vedono**
+- Prima di caricare: almeno `t_flow2`, `t_incastri`, `t_corsie` e, se si toccano filmati o musiche, `t_filmati`.
 
 ## Scelte fatte
 - Gioco a sé, d'azione alla GTA 2. Grafica all'altezza di Dino Volante HD, mare e fiume compresi.
@@ -170,3 +171,4 @@ Il driver delle schede PowerVR (Pixel 10, il telefono di Nicola) perde la grafic
 `HDX.noOmbre` (`PATCH` di `hd_10_core`): vero su PowerVR, o come dice `localStorage` `pc-ombre` (0 leggere, 1 complete; voce Ombre nel menu Grafica). Con le ombre leggere `src/09y_ombre.js` spegne `shadowMap`, i palazzi fanno ombra dentro lo shader del suolo (`uOmb`, altezze nel canale alfa di `tType`), gli alberi hanno una macchia. **Nessun programma deve contenere `USE_SHADOWMAP`**: mai accendere `castShadow` su una luce senza guardare `noOmbre` (vale anche per la fuga 3D).
 In `src/70_ui.js`: `guasto(e)` annota l'errore e lascia andare avanti i fotogrammi; `graficaPersa()` su `webglcontextlost` salva, avvisa e riavvia più leggero (dopo tre volte in tre minuti chiede di chiudere); `DIARIO` tiene gli ultimi otto guasti, l'ultimo si legge in Pausa → Grafica.
 Prova: `test/t_ombre.py`.
+Una scena asincrona che si rompe (`unhandledrejection`) lascerebbe `M.t` vero e la missione appesa: ora la missione riparte dal suo inizio. La musica di `filmato(..., musica)` può essere un brano (`notte`, `napoli`, `remix`) o una traccia di `DARK_TRACKS`; `build.py` avvisa con «MUSICA CHE NON ESISTE».

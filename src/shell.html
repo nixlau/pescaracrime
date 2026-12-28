@@ -216,7 +216,7 @@ body.gara #big{font-size:clamp(20px,5.2vh,34px)!important;top:17%!important}body
 /* giradischi: i brani originali di titolo, caricamenti e fine atto. Un solo elemento audio, sbloccato dal primo tocco */
 const JUKE=(()=>{const ORD=['notte','napoli','remix'],url={},a=new Audio();a.preload='auto';let fad=0,vol=0.75,want=false;
  const enabled=()=>{try{return JSON.parse(localStorage.getItem('pescaracrime-set')||'{}').music!==false}catch(_){return true}};
- const load=k=>{if(!url[k]){const e=document.getElementById('mus-'+k),b=atob(e.textContent.trim()),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);url[k]=URL.createObjectURL(new Blob([u],{type:'audio/mpeg'}));e.remove()}return url[k]};
+ const load=k=>{if(!url[k]){const e=document.getElementById('mus-'+k);if(!e)return url.notte||'';const b=atob(e.textContent.trim()),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);url[k]=URL.createObjectURL(new Blob([u],{type:'audio/mpeg'}));e.remove()}return url[k]};
  const J={on:false,cur:null,a,load,
   play(k){clearInterval(fad);want=true;J.on=true;if(J.cur!==k){J.cur=k;a.src=load(k)}a.volume=vol;if(J.enabled()&&!document.hidden)a.play().catch(()=>{})},
   stop(ms){want=false;clearInterval(fad);const v=a.volume,t0=performance.now();ms=ms||900;fad=setInterval(()=>{const k=1-(performance.now()-t0)/ms;if(k<=0){clearInterval(fad);a.pause();J.on=false;J.cur=null}else a.volume=v*k},40)},

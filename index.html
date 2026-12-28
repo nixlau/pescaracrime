@@ -223,7 +223,7 @@ body.gara #big{font-size:clamp(20px,5.2vh,34px)!important;top:17%!important}body
 /* giradischi: i brani originali di titolo, caricamenti e fine atto. Un solo elemento audio, sbloccato dal primo tocco */
 const JUKE=(()=>{const ORD=['notte','napoli','remix'],url={},a=new Audio();a.preload='auto';let fad=0,vol=0.75,want=false;
  const enabled=()=>{try{return JSON.parse(localStorage.getItem('pescaracrime-set')||'{}').music!==false}catch(_){return true}};
- const load=k=>{if(!url[k]){const e=document.getElementById('mus-'+k),b=atob(e.textContent.trim()),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);url[k]=URL.createObjectURL(new Blob([u],{type:'audio/mpeg'}));e.remove()}return url[k]};
+ const load=k=>{if(!url[k]){const e=document.getElementById('mus-'+k);if(!e)return url.notte||'';const b=atob(e.textContent.trim()),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);url[k]=URL.createObjectURL(new Blob([u],{type:'audio/mpeg'}));e.remove()}return url[k]};
  const J={on:false,cur:null,a,load,
   play(k){clearInterval(fad);want=true;J.on=true;if(J.cur!==k){J.cur=k;a.src=load(k)}a.volume=vol;if(J.enabled()&&!document.hidden)a.play().catch(()=>{})},
   stop(ms){want=false;clearInterval(fad);const v=a.volume,t0=performance.now();ms=ms||900;fad=setInterval(()=>{const k=1-(performance.now()-t0)/ms;if(k<=0){clearInterval(fad);a.pause();J.on=false;J.cur=null}else a.volume=v*k},40)},
@@ -6584,7 +6584,7 @@ STEPS.w5={setup(){a4('w5');sgombraPed();S.heat=0;for(const p of M.ron||[])rondaV
   M.noFuoco=null;const q=POI4('notaio'),A=M.mer;if(!A||!VEH.includes(A)||A.kind==='wreck')return rifaiQui('La Mercedes è finita sotto un tram. Il tram è arrivato in orario.','w5',26,QM+11.4);
   TRAM.tick(dt);if(M.f<3){for(const p of M.ron)if(rondaTick(p,dt)&&!PL.car){M.col++;p.vis=0;sfx.hit&&sfx.hit();if(M.col>=3)return rifaiQui('Alla terza torcia non si scappa più. Hai passato la notte in Via Fatebenefratelli, e il notaio l\'ha saputo prima di te.','w5',26,QM+11.4);
      fumetto(p,'«Uè! Chi c\'è lì?»',2.4,'nem');toast(M.col===1?'Ti hanno visto. Sei uscito dalla porta del corso: riprova.':'Un\'altra volta così e chiamano.');placeOnFoot(26,QM+11.4);M.pr=0;for(const r of M.ron)r.vis=0;return}}
-  if(M.f===1){const qui=!PL.car&&Math.hypot(PL.x-q[0],PL.z-q[1])<1.25;setObj(qui?'Tieni premuto per aprire':'Galleria: il portone del notaio Brambati',...q);if(!qui)return;M.noFuoco='SCASSINA';setHint('Serratura · '+Math.min(99,Math.round(M.pr/6.5*100))+'%'+(isTouch||held('FIRE')?'':' · tieni premuto SPAZIO'));if(held('FIRE')){M.pr+=dt;PL.ang=Math.PI;if((M.sc=(M.sc||0)-dt)<=0){M.sc=.3;noise(.05,2800,3,.03,'bandpass')}}if(M.pr<6.5)return;M.noFuoco=null;M.t=true;(async()=>{const F=S.flags,D=direttore(),tu=F.firma==='tu';
+  if(M.f===1){const qui=!PL.car&&Math.hypot(PL.x-q[0],PL.z-q[1])<1.25;setObj(qui?'Tieni premuto '+(isTouch?'SCASSINA':'SPAZIO')+' per aprire':'Galleria: il portone del notaio Brambati',...q);if(!qui)return;M.noFuoco='SCASSINA';setHint('Serratura · '+Math.min(99,Math.round(M.pr/6.5*100))+'%'+(isTouch||held('FIRE')?'':' · tieni premuto SPAZIO'));if(held('FIRE')){M.pr+=dt;PL.ang=Math.PI;if((M.sc=(M.sc||0)-dt)<=0){M.sc=.3;noise(.05,2800,3,.03,'bandpass')}}if(M.pr<6.5)return;M.noFuoco=null;M.t=true;(async()=>{const F=S.flags,D=direttore(),tu=F.firma==='tu';
     await filmato(filmCartella(),'londraNoir');setMusic('londraNoir');await say(['Prendi i titoli. La cartella azzurra te la infili sotto la giacca.','Il Saraceno non deve sapere che l\'hai letta.'],'STUDIO BRAMBATI');
     F.cartella=true;S.loot=65000000;PL.heavy=false;M.f=2;M.t=false;sfx.jingle();big('LA CARTELLA');setMusic('questura');toast('Uscendo hai toccato un filo. In fondo alla galleria comincia a suonare qualcosa.');save()})();return}
   if(M.f===2){if((M.al=(M.al||0)-dt)<=0){M.al=.8;tone(980,.18,'square',.02);tone(760,.18,'square',.02,.2)}setObj('Torna sul corso: la Mercedes è vicino al tram',A.x,A.z);if(PL.car===A){M.f=3;for(const p of M.ron)rondaVia(p);M.ron=[];addHeat(Math.max(0,2-S.heat));spawnCD=3;toast('Il corso verso Linate è chiuso per lavori. Fai il giro da Via Senato.')}return}
@@ -7562,6 +7562,8 @@ const DIARIO={leggi(){try{return JSON.parse(localStorage.getItem('pc-diario')||'
  scrivi(t){const L=this.leggi();L.push({t:new Date().toISOString().slice(0,16),q:HDX.q,o:HDX.noOmbre?0:1,f:S?S.ph:'titolo',x:t});try{localStorage.setItem('pc-diario',JSON.stringify(L.slice(-8)))}catch(_){}},
  ultimo(){const L=this.leggi(),u=L[L.length-1];return u?' Ultimo guasto ('+u.t.replace('T',' ')+'): '+u.x.slice(0,90)+'.':''}};
 const GUASTI=new Set();function guasto(e){const k=String(e&&e.message||e).slice(0,120);if(GUASTI.has(k))return;GUASTI.add(k);DIARIO.scrivi(k+' · '+String(e&&e.stack||'').split('\n').slice(1,3).map(r=>(/at (\S+)/.exec(r)||[])[1]||'').join('<'));setTimeout(()=>{throw e})}
+/* una scena che si rompe a metà lascerebbe la missione appesa (M.t resta vero): si annota e, se dopo un attimo non sta succedendo niente, la missione riparte dal suo inizio */
+addEventListener('unhandledrejection',e=>{const err=e.reason;if(!(err instanceof Error)||err instanceof DOMException)return;/* schermo intero o audio negati dal browser: non sono guasti */e.preventDefault();GUASTI.delete(String(err&&err.message||err).slice(0,120));guasto(err);const ph=S&&S.ph;setTimeout(()=>{if(!S||S.ph!==ph||DLG||INTRO||CARD||FUGA||GIOCO||!M.t&&ph!=='wait'||!STEPS[ph]||!STEPS[ph].setup)return;M.t=false;M.noFuoco=null;toast('Qualcosa si è inceppato: si riprende da qui.');try{STEPS[ph].setup(true)}catch(x){guasto(x)}},1800)});
 let PERSA=false;function graficaPersa(){if(PERSA)return;PERSA=true;let L=[];try{L=JSON.parse(sessionStorage.getItem('pc-perse')||'[]').filter(t=>Date.now()-t<180000);L.push(Date.now());sessionStorage.setItem('pc-perse',JSON.stringify(L))}catch(_){}
  DIARIO.scrivi('la scheda video ha perso la grafica');save();try{if(!HDX.noOmbre)localStorage.setItem('pc-ombre','0');else localStorage.setItem(HDX.D.KEY,'media')}catch(_){}
  const basta=L.length>=3,d=document.createElement('div');d.id='persa';d.style.cssText='position:fixed;inset:0;z-index:200;display:grid;place-items:center;text-align:center;background:#0a0a10;color:#fff;font:600 20px/1.45 Roboto,system-ui,sans-serif;padding:24px';
@@ -7612,7 +7614,7 @@ tall.addEventListener('change',()=>{if(!isTouch||!AC)return;if(tall.matches)AC.s
 function frame(t){requestAnimationFrame(frame);try{giro(t)}catch(e){guasto(e)}}
 function giro(t){fpsTick();const dt=Math.min(0.05,(t-last)/1000);last=t;if(upright()){PRESS.length=0;return}
  if(!$('#title').hidden){titleT+=dt;const F=WORLD.FOLLOW;F.title=true;F.shakeX=F.shakeZ=0;F.x=OX+30+Math.sin(titleT*0.05)*12;F.z=OZ+70-(titleT*0.5)%50;WORLD.update(null);WORLD.draw(dt);return}
- if(CARD)return;if(INTRO){introTick(dt);return}if(CMD){cmdInput();return}if(GIOCO){giocoInput();return}
+ if(CARD)return;if(INTRO){introTick(dt);if(INTRO&&INTRO.synth&&SET.music)musicTick();return}if(CMD){cmdInput();return}if(GIOCO){giocoInput();return}
  if(FUGA){if(DLG)dlgInput();else if(PRESS.includes('MENU')){PRESS.length=0;pauseFuga()}else{PRESS.length=0;etichette();FUGA.frame(dt)}return}
  if(DLG){dlgInput();}else if(S&&$('#end').hidden&&$('#mapw').hidden){try{gameTick(dt)}catch(e){guasto(e)}}else if(S&&!$('#mapw').hidden){const p=PRESS.splice(0);if(p.includes('MAP')||p.includes('MENU')||p.includes('OK'))$('#mapw').hidden=true}else PRESS.length=0;
  if(!S)return;try{camTick(dt);hudTick(dt);if(SET.music)musicTick()}catch(e){guasto(e)}WORLD.draw(dt)}
@@ -7708,7 +7710,7 @@ function introCutscene(shots,musica){return new Promise(done=>{const c=$('#intro
   /* si salta solo tenendo premuto: un tocco di troppo sul cartello di caricamento non deve far perdere il filmato. La scena iniziale, la prima volta, si guarda e basta */
   const I=INTRO,tasto=e=>e.type.startsWith('key')?[' ','Enter','Escape'].includes(e.key):true;I.prima=!shots&&!introVista();I.giu=0;
   const salta=e=>{if(INTRO!==I||!tasto(e))return;e.preventDefault();e.stopPropagation();if(e.type==='keydown'&&e.repeat)return;I.giu=I.prima||e.type==='keyup'||e.type==='pointerup'||e.type==='pointercancel'?0:performance.now()};I.salta=salta;for(const k of SALTAEV)addEventListener(k,salta,true);
-  c.classList.remove('su');{const t=I.prima?'':isTouch?'TIENI IL DITO PER SALTARE':'TIENI PREMUTO SPAZIO PER SALTARE',q=$('#introSalta');q.innerHTML=t?t+'<i></i>':''}if(musica!==false)JUKE.play(musica||'notte');introScena(0);$('#cineNero').style.opacity=1;requestAnimationFrame(()=>requestAnimationFrame(()=>$('#cineNero').style.opacity=0))})}
+  c.classList.remove('su');{const t=I.prima?'':isTouch?'TIENI IL DITO PER SALTARE':'TIENI PREMUTO SPAZIO PER SALTARE',q=$('#introSalta');q.innerHTML=t?t+'<i></i>':''}if(musica!==false){if(DARK_TRACKS[musica]){JUKE.stop(300);_setMusic(musica);I.synth=true}else JUKE.play(musica||'notte')}introScena(0);$('#cineNero').style.opacity=1;requestAnimationFrame(()=>requestAnimationFrame(()=>$('#cineNero').style.opacity=0))})}
 const SALTAEV=['keydown','keyup','pointerdown','pointerup','pointercancel'],introVista=()=>{try{return!!localStorage.getItem('pc-intro')}catch(_){return false}};
 /* fine o salto: tutto torna com'era, anche se qualcosa va storto a metà */
 function introFine(){const I=INTRO;if(!I)return;INTRO=null;introVia(I);S.clock=I.ora;for(const k of SALTAEV)removeEventListener(k,I.salta,true);if(I.shots===INTRO_SHOTS)try{localStorage.setItem('pc-intro','1')}catch(_){}HDX.dbgCam=null;document.body.classList.remove('cine');$('#introCard').classList.remove('su');{const v=$('#cineVoce');v._t='';v.textContent='';v.classList.remove('su')}$('#cineNero').style.opacity=0;
@@ -7751,7 +7753,7 @@ const FILM_CASSA=[
  {da:[38.9,1.5,199],a:[38.9,1.3,199.6],guarda:[37.3,.4,189],verso:[37.3,.4,196],dur:5.2,ora:1420,cast:scEsca,vuota:true,voce:'Le volanti che hai dietro se le porta via la seconda macchina. Tu non girarti: guida e basta.'}];
 for(const s of FILM_CASSA){s.chi='IL SARACENO';s.fermo=true}
 for(const s of FILM_CORTILE){s.chi='IL SARACENO';s.fermo=s.vuota=true}
-async function filmato(shots,musica){if(location.hash==='#senzafilm'||INTRO)return;const via=PEDS.filter(p=>p.p.g.visible&&!p.dead);for(const p of via)p.p.g.visible=false;try{await introCutscene(shots,musica)}finally{for(const p of via)p.p.g.visible=true}}
+async function filmato(shots,musica){if(location.hash==='#senzafilm'||INTRO)return;const via=PEDS.filter(p=>p.p.g.visible&&!p.dead);for(const p of via)p.p.g.visible=false;try{await introCutscene(shots,musica)}catch(e){guasto(e);if(INTRO){INTRO.done=()=>{};introFine()}}finally{for(const p of via)p.p.g.visible=true}}
 
 /* ======== src/74b_film3.js ======== */
 /* ===================== FILMATI DELL'ATTO III =====================

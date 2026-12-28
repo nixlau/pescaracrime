@@ -196,6 +196,8 @@ const DIARIO={leggi(){try{return JSON.parse(localStorage.getItem('pc-diario')||'
  scrivi(t){const L=this.leggi();L.push({t:new Date().toISOString().slice(0,16),q:HDX.q,o:HDX.noOmbre?0:1,f:S?S.ph:'titolo',x:t});try{localStorage.setItem('pc-diario',JSON.stringify(L.slice(-8)))}catch(_){}},
  ultimo(){const L=this.leggi(),u=L[L.length-1];return u?' Ultimo guasto ('+u.t.replace('T',' ')+'): '+u.x.slice(0,90)+'.':''}};
 const GUASTI=new Set();function guasto(e){const k=String(e&&e.message||e).slice(0,120);if(GUASTI.has(k))return;GUASTI.add(k);DIARIO.scrivi(k+' · '+String(e&&e.stack||'').split('\n').slice(1,3).map(r=>(/at (\S+)/.exec(r)||[])[1]||'').join('<'));setTimeout(()=>{throw e})}
+/* una scena che si rompe a metà lascerebbe la missione appesa (M.t resta vero): si annota e, se dopo un attimo non sta succedendo niente, la missione riparte dal suo inizio */
+addEventListener('unhandledrejection',e=>{const err=e.reason;if(!(err instanceof Error)||err instanceof DOMException)return;/* schermo intero o audio negati dal browser: non sono guasti */e.preventDefault();GUASTI.delete(String(err&&err.message||err).slice(0,120));guasto(err);const ph=S&&S.ph;setTimeout(()=>{if(!S||S.ph!==ph||DLG||INTRO||CARD||FUGA||GIOCO||!M.t&&ph!=='wait'||!STEPS[ph]||!STEPS[ph].setup)return;M.t=false;M.noFuoco=null;toast('Qualcosa si è inceppato: si riprende da qui.');try{STEPS[ph].setup(true)}catch(x){guasto(x)}},1800)});
 let PERSA=false;function graficaPersa(){if(PERSA)return;PERSA=true;let L=[];try{L=JSON.parse(sessionStorage.getItem('pc-perse')||'[]').filter(t=>Date.now()-t<180000);L.push(Date.now());sessionStorage.setItem('pc-perse',JSON.stringify(L))}catch(_){}
  DIARIO.scrivi('la scheda video ha perso la grafica');save();try{if(!HDX.noOmbre)localStorage.setItem('pc-ombre','0');else localStorage.setItem(HDX.D.KEY,'media')}catch(_){}
  const basta=L.length>=3,d=document.createElement('div');d.id='persa';d.style.cssText='position:fixed;inset:0;z-index:200;display:grid;place-items:center;text-align:center;background:#0a0a10;color:#fff;font:600 20px/1.45 Roboto,system-ui,sans-serif;padding:24px';
@@ -246,7 +248,7 @@ tall.addEventListener('change',()=>{if(!isTouch||!AC)return;if(tall.matches)AC.s
 function frame(t){requestAnimationFrame(frame);try{giro(t)}catch(e){guasto(e)}}
 function giro(t){fpsTick();const dt=Math.min(0.05,(t-last)/1000);last=t;if(upright()){PRESS.length=0;return}
  if(!$('#title').hidden){titleT+=dt;const F=WORLD.FOLLOW;F.title=true;F.shakeX=F.shakeZ=0;F.x=OX+30+Math.sin(titleT*0.05)*12;F.z=OZ+70-(titleT*0.5)%50;WORLD.update(null);WORLD.draw(dt);return}
- if(CARD)return;if(INTRO){introTick(dt);return}if(CMD){cmdInput();return}if(GIOCO){giocoInput();return}
+ if(CARD)return;if(INTRO){introTick(dt);if(INTRO&&INTRO.synth&&SET.music)musicTick();return}if(CMD){cmdInput();return}if(GIOCO){giocoInput();return}
  if(FUGA){if(DLG)dlgInput();else if(PRESS.includes('MENU')){PRESS.length=0;pauseFuga()}else{PRESS.length=0;etichette();FUGA.frame(dt)}return}
  if(DLG){dlgInput();}else if(S&&$('#end').hidden&&$('#mapw').hidden){try{gameTick(dt)}catch(e){guasto(e)}}else if(S&&!$('#mapw').hidden){const p=PRESS.splice(0);if(p.includes('MAP')||p.includes('MENU')||p.includes('OK'))$('#mapw').hidden=true}else PRESS.length=0;
  if(!S)return;try{camTick(dt);hudTick(dt);if(SET.music)musicTick()}catch(e){guasto(e)}WORLD.draw(dt)}
