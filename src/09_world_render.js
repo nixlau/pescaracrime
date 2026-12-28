@@ -8,7 +8,7 @@ function render(dt){
  camH+=(want-camH)*Math.min(1,dt*2);
  // telefono: si stringe l'obiettivo invece di abbassare la camera, così tutto è più grande e i palazzi non coprono la strada. In sparatoria si riallarga
  const k=FOLLOW.title||!window.DVHD||!DVHD.touch||Math.min(innerWidth,innerHeight)>=600?1:FOLLOW.fight?0.8:S&&S.inCar?0.62:0.53;zoomK+=(k-zoomK)*Math.min(1,dt*2.2);
- const fv=2*Math.atan(Math.tan(27.5*Math.PI/180)*zoomK)*180/Math.PI;if(Math.abs(fv-cam.fov)>0.01){cam.fov=fv;cam.updateProjectionMatrix()}
+ const fv=HDX.fovCam||2*Math.atan(Math.tan(27.5*Math.PI/180)*zoomK)*180/Math.PI;if(Math.abs(fv-cam.fov)>0.01){cam.fov=fv;cam.updateProjectionMatrix()}
  cam.up.set(0,0,-1);cam.position.set(tx,camH,tz);cam.lookAt(tx,0,tz);
  renderer.render(scene,cam)}
 function testItems(){return[]}

@@ -33,7 +33,7 @@ const killVeh=v=>{const i=VEH.indexOf(v);if(i>=0)VEH.splice(i,1);v.gone=true;sce
 const HB={};const hbFor=id=>HB[id]||(HB[id]=(()=>{const s=spec(id),hw=s.w*0.47,hl=s.l*0.48,p=[[hw,hl],[-hw,hl],[hw,-hl],[-hw,-hl],[hw,0],[-hw,0],[0,hl],[0,-hl]];if(s.l>1.4)p.push([hw,hl/2],[-hw,hl/2],[hw,-hl/2],[-hw,-hl/2]);return p})());
 /* per il giocatore i muri sono più indulgenti: sagoma più stretta, così si infila nelle strettoie dove passa il traffico */
 let SLIM=false;const HBS={},hbSlim=id=>HBS[id]||(HBS[id]=hbFor(id).map(([x,z])=>[x*0.74,z*0.86]));
-const fitsV=(v,x,z,a,drv)=>{SLIM=v===PL.car;const r=fits(v.id,x,z,a,drv);SLIM=false;return r};
+const fitsV=(v,x,z,a,drv)=>{SLIM=v===PL.car;const r=fits(v.id,x,z,a,drv||(GARA.on&&v.kind!=='police'?garaLibero(v):null));SLIM=false;return r};
 const vehDrv=v=>(x,z)=>drivable(x,z)&&(!(v.s.body!=='moto')||true);
 const MOTO=new Set(Object.keys(MODELS).filter(k=>spec(k).body==='moto'));
 function fits(id,x,z,a,drv){const c=Math.cos(a),s=Math.sin(a),dv=drv||(MOTO.has(id)?drivableMoto:drivable);for(const[ox,oz]of SLIM?hbSlim(id):hbFor(id)){if(!dv(Math.floor(x+ox*c-oz*s),Math.floor(z-ox*s-oz*c)))return false}return true}
@@ -43,7 +43,7 @@ function nudgeTo(v,ang,max){for(let r=0;r<=max;r+=0.06)for(let k=0;k<(r?12:1);k+
 function turnCar(v,na){if(fitsV(v,v.x,v.z,na)){v.ang=na;return true}if(v===PL.car&&v.incT>0.25&&fitsV(v,v.x,v.z,v.ang))return false; // incastrata: niente spostamenti di nascosto, ci pensa aggira()
  if(fitsV(v,v.x,v.z,v.ang))return nudgeTo(v,na,0.18);return nudgeTo(v,na,0.3)||nudgeTo(v,v.ang,1.5)||[0,Math.PI/2,Math.PI,-Math.PI/2].some(a=>nudgeTo(v,a,2.4))}
 /* fisica arcade: velocità avanti e laterale nel riferimento dell'auto */
-function stepCar(v,inp,dt){const s=v.s,vmax=s.vmax*SPEEDK*(v.hp<s.hp*0.18?0.75:1)*(v.fireT>0?0.6:1)*(softGround(Math.floor(v.x),Math.floor(v.z))&&s.body!=='moto'?0.6:1),acc=s.acc*SPEEDK;
+function stepCar(v,inp,dt){const s=v.s,vmax=s.vmax*SPEEDK*(v.hp<s.hp*0.18?0.75:1)*(v.fireT>0?0.6:1)*(v.scia>0?1.16:1)*(softGround(Math.floor(v.x),Math.floor(v.z))&&s.body!=='moto'?0.6:1),acc=s.acc*SPEEDK*(v.scia>0?1.4:1);
  let{vf,vl}=v;const gas=inp.gas||0;
  if(gas>0){if(vf<-0.4)vf=Math.min(0,vf+s.brake*gas*dt);else vf+=acc*gas*dt*(1-Math.max(0,vf)/vmax*0.65)}
  else if(gas<0){if(vf>0.4)vf=Math.max(0,vf+s.brake*gas*dt);else vf+=acc*0.6*gas*dt}
@@ -94,6 +94,7 @@ function impact(a,b,imp){const pa=a===PL.car,pb=b===PL.car,k=(imp-MIN_IMPACT+0.5
 /* danni, fuoco, esplosioni */
 const boom=new THREE.PointLight(0xffa040,0,12,2);boom.position.y=2;scene.add(boom);let boomK=0;
 function vDamage(v,amt,byPlayer){if(v.kind==='wreck'||amt<=0)return;if(v===PL.car)amt*=S.festa?0.4:0.7; // nei caroselli ci si struscia: conta meno
+ if(GARA.on&&(v===PL.car||v.kind==='pilota')){v.hp=Math.max(v.s.hp*.22,v.hp-amt*.35);return} // in gara la macchina si ammacca, non va a fuoco
  v.hp-=amt;if(byPlayer&&v.kind==='police'&&amt>8&&!(v.heatCD>0)){v.heatCD=3;addHeat(S.heat<1?1:0.35)}
  if(v.hp<=0&&!(v.fireT>0)){v.hp=0;v.fireT=v===PL.car?5:3+Math.random()*1.5;if(v===PL.car){big('ESCI! VA A FUOCO!');tone(220,0.4,'sawtooth',0.05)}}}
 function smokeFor(v,dt){const r=v.hp/v.s.hp,fx=-Math.sin(v.ang),fz=-Math.cos(v.ang),hx=v.x+fx*v.s.l*0.33,hz=v.z+fz*v.s.l*0.33,j=()=>Math.random()-.5;
@@ -159,7 +160,7 @@ function heatTick(dt){const l=lvl();if(S.lire>=50000000&&l>=2&&l<4)addHeat(0.02*
  for(const p of PEDS)if(p.team==='cop'&&l<1&&!p.dead&&dist2P(p.x,p.z)>14)p.gone=true;
  if(l>=1){const[px,pz]=ppos(),slow=!PL.car||Math.abs(PL.car.vf)<1.2;const close=pol.some(v=>Math.hypot(v.x-px,v.z-pz)<(PL.car?PL.car.s.l*0.5+v.s.l*0.5+0.4:1.8)&&Math.abs(v.vf)<4)||PEDS.some(p=>p.team==='cop'&&!p.dead&&Math.hypot(p.x-px,p.z-pz)<0.9);
   // nei caroselli chi sta ancora spingendo non è fermo: ti prendono solo se ti arrendi
-  if(close&&slow){bustT+=dt*(S.festa&&PL.car&&Math.abs(PL.car.gas||0)>0.3?0.25:1);if(bustT>0.6)setHint('FERMO! POLIZIA!')}else bustT=Math.max(0,bustT-dt*(S.festa?2:0.6));if(bustT>(S.festa?8:l<2?3:1.9)){bustT=0;busted()}}else bustT=0}
+  if(close&&slow){bustT+=dt*(GARA.on?.4:1)*(S.festa&&PL.car&&Math.abs(PL.car.gas||0)>0.3?0.25:1);if(bustT>0.6)setHint('FERMO! POLIZIA!')}else bustT=Math.max(0,bustT-dt*(S.festa?2:0.6));if(bustT>(S.festa?8:l<2?3:1.9)){bustT=0;busted()}}else bustT=0}
 /* ---------------- traffico su binari di strada, con la destra ---------------- */
 const TRAFFIC_W={fiat127:5,fiat500:4,fiat131:4,giulia:2,alfetta:2,a112:2,golfgti:1.2,bmw320:1,mercedes:1.2,fiat238:2,vespa:2.5,ferrari308:0.25,spider:0.6};
 const pickW=o=>{let t=0;for(const k in o)if(spec(k).minYear<=YEAR)t+=o[k];let r=Math.random()*t;for(const k in o){if(spec(k).minYear>YEAR)continue;r-=o[k];if(r<=0)return k}return'fiat127'};

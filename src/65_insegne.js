@@ -21,7 +21,7 @@ const INSEGNE=(()=>{const AZ='#5fd4ff',L=[];
   const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex(c),transparent:true,depthTest:false,depthWrite:false,toneMapped:false}));sp.scale.set(4.8,1.2,1);sp.position.y=3.1;sp.renderOrder=20;
   g.add(beam,pool,ring,sp);scene.add(g);L.push({k,g,sp,ring})}
  return{L,tick(){const on=S&&S.ph!=='wait',t=performance.now()/1000;const[px,pz]=S?ppos():[0,0];beamM.opacity=0.75+Math.sin(t*2.4)*0.2;
-  for(const o of L){const d=Math.hypot(o.g.position.x-px,o.g.position.z-pz);o.g.visible=on&&d<46&&!(['autosilo','casatua','poste','banca','bisca','bar','astoria','bar_n','ricev','stadio'].includes(o.k)&&S.ph!=='libero');if(!o.g.visible)continue;o.ring.scale.setScalar(1+Math.sin(t*2.4)*0.08);o.sp.position.y=3.1+Math.sin(t*2)*0.08;
+  for(const o of L){const d=Math.hypot(o.g.position.x-px,o.g.position.z-pz);o.g.visible=on&&!GARA.on&&d<46&&!(['autosilo','casatua','poste','banca','bisca','bar','astoria','bar_n','ricev','stadio'].includes(o.k)&&S.ph!=='libero');if(!o.g.visible)continue;o.ring.scale.setScalar(1+Math.sin(t*2.4)*0.08);o.sp.position.y=3.1+Math.sin(t*2)*0.08;
    if(d<6&&S.ph!=='dead'&&!S.flags['visto_'+o.k]&&UTILI[o.k][2]){S.flags['visto_'+o.k]=true;toast(UTILI[o.k][2])}}}}})();
 /* negozio e auto vicini: il tasto dell'auto resta dell'auto, il negozio ne prende un altro (sul telefono si tocca la scritta) */
 let labB='',hintAct='ENTER',hintNow='';

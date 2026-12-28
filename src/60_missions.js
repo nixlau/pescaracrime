@@ -174,7 +174,7 @@ function busted(){if(S.ph==='dead')return;const prev=S.ph;S.busted++;downT=3;S.p
  setTimeout(()=>respawn('questura','Due ore di Questura, un avvocato di Chieti e una multa salata.',prev),2600)}
 function wasted(){if(S.ph==='dead')return;const prev=S.ph;S.wasted++;S.ph='dead';PL.p.die();big('SEI A TERRA');tone(110,0.8,'sawtooth',0.06);if(SCONTRI[prev]){setTimeout(()=>rialzati(prev),1900);return}
  setTimeout(()=>respawn('ospedale','Ti hanno ricucito al Santo Spirito. Il conto lo paghi tu.',prev),2600)}
-function respawn(k,msg,prev){if(RAP||S.borsa>0){const b=Math.floor(RAP?RAP.b:S.borsa);RAP=null;S.borsa=0;msg+=' In borsa c\'erano '+fmtL(Math.floor(b/10000)*10000)+': persi, non erano ancora tuoi.'}if(PL.car){const v=PL.car;exitCar();if(v.mission&&M.alf!==v)killVeh(v)}const q=DOOR(k);PL.p.g.rotation.set(0,0,0);PL.p.g.position.y=0;PL.p=Object.assign(PL.p,{dead:false});
+function respawn(k,msg,prev){if(GARA.on||M.G)garaChiudi();if(RAP||S.borsa>0){const b=Math.floor(RAP?RAP.b:S.borsa);RAP=null;S.borsa=0;msg+=' In borsa c\'erano '+fmtL(Math.floor(b/10000)*10000)+': persi, non erano ancora tuoi.'}if(PL.car){const v=PL.car;exitCar();if(v.mission&&M.alf!==v)killVeh(v)}const q=DOOR(k);PL.p.g.rotation.set(0,0,0);PL.p.g.position.y=0;PL.p=Object.assign(PL.p,{dead:false});
  scene.remove(PL.p.g);PL.p=makePerson({shirt:'#c98a2e',pants:'#26344f',hair:'#141414',skin:'#d9a57c'});scene.add(PL.p.g);placeOnFoot(q.x+.5,q.z+.5);
  const fee=k==='ospedale'?1000000:Math.max(1000000,Math.round(S.lire*0.25/1000)*1000);S.lire=Math.max(0,S.lire-fee);S.hp=100;S.arm=0;S.heat=0;S.calmT=0;
  if(k==='questura'){for(const w of WEAPONS)if(w.cost){S.own[w.id]=false;S.ammo[w.id]=0}S.wep=0}

@@ -48,6 +48,8 @@
 - [x] Il quadernetto del Saraceno: le scelte di un atto tornano negli atti dopo
 - [x] Marisa in fondo alla pineta, di notte, dall'Atto III
 - [x] Eriberto e la Guzzi V7 Sport: tre salti, uno sopra i 180, premio all'inizio dell'Atto V
+- [x] La gara clandestina rifatta: visuale da dietro nella città vera, transenne, scia, rampa sul fiume, traguardo al Totocalcio
+- [x] La fuga sul viadotto è una ferrovia: binari, scalo merci, campagna
 - [x] La droga come scelta personale: le prime due volte aiuta, poi no
 - [x] Schedina e scommesse vicino allo stadio; un'amichevole estiva del Pescara, nomi inventati
 
