@@ -6,8 +6,8 @@ from playwright.sync_api import sync_playwright
 STATO="""JSON.stringify({intro:!!__pc.INTRO,cine:document.body.classList.contains('cine'),libera:!!__pc.WORLD.HDX.dbgCam,cartello:+getComputedStyle(document.querySelector('#introCard')).opacity,nero:+getComputedStyle(document.querySelector('#cineNero')).opacity,giocatore:[+__pc.PL.x.toFixed(1),+__pc.PL.z.toFixed(1),__pc.PL.p.g.visible],hud:getComputedStyle(document.querySelector('#money')).display,ph:__pc.S.ph})"""
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path="/usr/bin/google-chrome",args=["--use-gl=swiftshader","--enable-unsafe-swiftshader","--ignore-gpu-blocklist"])
-    def apri(tel=False):
-        pg=b.new_context(viewport={"width":916,"height":411} if tel else {"width":1280,"height":600},has_touch=tel,is_mobile=tel).new_page();pg.e=[];pg.on("pageerror",lambda x:pg.e.append(str(x)[:300]));pg.on("console",lambda m:m.type=='error' and 'scena' in m.text and pg.e.append(m.text[:300]));pg.add_init_script("localStorage.setItem('dv-hd-q','alta')")
+    def apri(tel=False,vista=True):
+        pg=b.new_context(viewport={"width":916,"height":411} if tel else {"width":1280,"height":600},has_touch=tel,is_mobile=tel).new_page();pg.e=[];pg.on("pageerror",lambda x:pg.e.append(str(x)[:300]));pg.on("console",lambda m:m.type=='error' and 'scena' in m.text and pg.e.append(m.text[:300]));pg.add_init_script("localStorage.setItem('dv-hd-q','alta')"+(";localStorage.setItem('pc-intro','1')" if vista else ""))
         pg.goto(Path("out/pescara-crime.html").resolve().as_uri());(pg.tap if tel else pg.click)("#splash");pg.wait_for_function("window.__pc",timeout=90000);pg.wait_for_function("!document.querySelector('#splash')",timeout=60000);(pg.tap if tel else pg.click)("#bNew");pg.wait_for_function("!!__pc.INTRO",timeout=90000);return pg
     if parte!='salto':
      pg=apri();visti=set()
@@ -21,5 +21,12 @@ with sync_playwright() as p:
         pg=apri(modo=='tocco');pg.wait_for_timeout(2500)
         if modo=='tocco':pg.screenshot(path="out/i_tel.png");pg.touchscreen.tap(400,200)
         else:pg.keyboard.press(modo)
+        pg.wait_for_timeout(600);print("un tocco non salta:",pg.evaluate("!!__pc.INTRO"));giu="dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true}))"
+        if modo=='tocco':pg.evaluate("document.body."+giu)
+        else:pg.keyboard.down(modo)
+        pg.wait_for_timeout(1800)
+        if modo!='tocco':pg.keyboard.up(modo)
         pg.wait_for_timeout(900);print("salto con",modo,pg.evaluate(STATO),pg.e);pg.context.close()
+    if parte!='film':
+        pg=apri(vista=False);pg.wait_for_timeout(1500);pg.keyboard.down('Space');pg.wait_for_timeout(2500);pg.keyboard.up('Space');print("prima volta, non si salta:",pg.evaluate("!!__pc.INTRO"),repr(pg.inner_text("#introSalta")),pg.e)
     b.close()

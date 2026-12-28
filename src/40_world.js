@@ -36,7 +36,7 @@ let SLIM=false;const HBS={},hbSlim=id=>HBS[id]||(HBS[id]=hbFor(id).map(([x,z])=>
 const fitsV=(v,x,z,a,drv)=>{SLIM=v===PL.car;const r=fits(v.id,x,z,a,drv||(GARA.on&&v.kind!=='police'?garaLibero(v):null));SLIM=false;return r};
 const vehDrv=v=>(x,z)=>drivable(x,z)&&(!(v.s.body!=='moto')||true);
 const MOTO=new Set(Object.keys(MODELS).filter(k=>spec(k).body==='moto'));
-function fits(id,x,z,a,drv){const c=Math.cos(a),s=Math.sin(a),dv=drv||(MOTO.has(id)?drivableMoto:drivable);for(const[ox,oz]of SLIM?hbSlim(id):hbFor(id)){if(!dv(Math.floor(x+ox*c-oz*s),Math.floor(z-ox*s-oz*c)))return false}return true}
+function fits(id,x,z,a,drv){const q=GARA.on?SCALAG:1,c=Math.cos(a)*q,s=Math.sin(a)*q,dv=drv||(MOTO.has(id)?drivableMoto:drivable);for(const[ox,oz]of SLIM?hbSlim(id):hbFor(id)){if(!dv(Math.floor(x+ox*c-oz*s),Math.floor(z-ox*s-oz*c)))return false}return true}
 /* gira l'auto solo se ci sta: se uno spigolo toccherebbe un muro la scosta di poco, e se non c'è spazio tiene l'angolo di prima.
    Se per qualunque motivo è già dentro un ostacolo, cerca il punto libero più vicino: un'auto non resta mai bloccata */
 function nudgeTo(v,ang,max){for(let r=0;r<=max;r+=0.06)for(let k=0;k<(r?12:1);k++){const a=k*Math.PI/6,x=v.x+Math.cos(a)*r,z=v.z+Math.sin(a)*r;if(fitsV(v,x,z,ang)){v.x=x;v.z=z;v.ang=ang;return true}}return false}
@@ -78,7 +78,7 @@ function satMTV(A,B){let best=null;const dx=B.x-A.x,dz=B.z-A.z;
 function pushOut(v,dx,dz){if(fitsV(v,v.x+dx,v.z+dz,v.ang)){v.x+=dx;v.z+=dz;return true}if(fitsV(v,v.x+dx,v.z,v.ang)){v.x+=dx;return false}if(fitsV(v,v.x,v.z+dz,v.ang)){v.z+=dz;return false}return false}
 function collideCars(list){for(let it=0;it<2;it++)for(let i=0;i<list.length;i++){const a=list[i];for(let j=i+1;j<list.length;j++){const b=list[j];if(a.kind==='traffic'&&b.kind==='traffic'||(a.sfila>0&&b!==PL.car)||(b.sfila>0&&a!==PL.car)||(a.passa>0&&b===PL.car)||(b.passa>0&&a===PL.car))continue; // tra loro si regolano con distanze e precedenze
   if(Math.abs(a.x-b.x)>3||Math.abs(a.z-b.z)>3)continue;
- const io=a===PL.car||b===PL.car,best=satMTV(obb(a,io?0.86:1),obb(b,io?0.86:1));if(!best)continue;
+ const io=a===PL.car||b===PL.car,sk=GARA.on?SCALAG:1,best=satMTV(obb(a,sk*(io?0.86:1)),obb(b,sk*(io?0.86:1)));if(!best)continue;
  const fixed=v=>v.kind==='parked'||v.kind==='wreck',peso=v=>v.s.mass*(io&&v!==PL.car?(v.kind==='police'?0.8:fixed(v)?0.4:0.25):fixed(v)?1.6:1),ma=peso(a),mb=peso(b);let ka=mb/(ma+mb),kb=ma/(ma+mb);const dep=best.dep+0.005;
  // se uno dei due è contro un muro, la spinta va tutta all'altro: niente auto compenetrate
  const okA=pushOut(a,best.nx*dep*ka,best.nz*dep*ka),okB=pushOut(b,-best.nx*dep*kb,-best.nz*dep*kb);
@@ -162,7 +162,7 @@ function heatTick(dt){const l=lvl();if(S.lire>=50000000&&l>=2&&l<4)addHeat(0.02*
   // nei caroselli chi sta ancora spingendo non è fermo: ti prendono solo se ti arrendi
   if(close&&slow){bustT+=dt*(GARA.on?.4:1)*(S.festa&&PL.car&&Math.abs(PL.car.gas||0)>0.3?0.25:1);if(bustT>0.6)setHint('FERMO! POLIZIA!')}else bustT=Math.max(0,bustT-dt*(S.festa?2:0.6));if(bustT>(S.festa?8:l<2?3:1.9)){bustT=0;busted()}}else bustT=0}
 /* ---------------- traffico su binari di strada, con la destra ---------------- */
-const TRAFFIC_W={fiat127:5,fiat500:4,fiat131:4,giulia:2,alfetta:2,a112:2,golfgti:1.2,bmw320:1,mercedes:1.2,fiat238:2,vespa:2.5,ferrari308:0.25,spider:0.6};
+const TRAFFIC_W={fiat127:5,fiat500:4,fiat131:4,giulia:2,alfetta:2,a112:2,golfgti:1.2,bmw320:1,mercedes:1.2,fiat238:2,vespa:2.5,ferrari308:0.25,spider:0.6,alfa75:.8,deltahf:.35};
 const pickW=o=>{let t=0;for(const k in o)if(spec(k).minYear<=YEAR)t+=o[k];let r=Math.random()*t;for(const k in o){if(spec(k).minYear>YEAR)continue;r-=o[k];if(r<=0)return k}return'fiat127'};
 const roadOK=(x,z)=>{const t=T(x,z);return t==='R'||t==='X'};
 /* posti auto lungo i marciapiedi */
@@ -190,7 +190,7 @@ function enterCar(v){const k=v.patrol&&v.kind==='traffic'?'police':v.kind,id=v.i
  if(k==='traffic'){toast(pick(['«Al ladro! AL LADROOO!»','«La macchina di mio cognato!»','«Mannaggia a te, scendi!»']));addHeat(seen?1:matchOn()?0.2:0.4);const dr=spawnCiv(v.x+Math.cos(v.ang)*-0.9,v.z+Math.sin(v.ang)*0.9);if(dr){dr.flee=6}}
  else if(k==='police'){toast('Hai rubato una volante. Sei matto.');addHeat(2)}
  else if(!v.mine&&!v.mission){if(id==='portavalori'){toast('Portavalori: allarme collegato alla Questura!');addHeat(1.5)}else if(EMERG[id]){toast('Un\'ambulanza rubata. Con '+(isTouch?'CLACSON':'H')+' accendi la sirena e il traffico si apre.');addHeat(0.6)}else if(seen){toast('La pattuglia ti ha visto rubarla.');addHeat(1)}else if(Math.random()<0.3){toast(pick(['«Oh! Quella è di mio cognato!»','«Mo\' chiamo il 113!» Ma il telefono è duplex, e sta parlando la vicina.','Qualcuno si affaccia, guarda, e torna alla televisione.']))}}
- v.kind='player';v.vf=v.spd||0;v.vl=0;v.mine=true;PL.car=v;PL.p.g.visible=false;if(v.g.userData.rider)v.g.userData.rider.g.visible=true;
+ if(!v.mission||!S.colori||!S.colori[id])(S.colori=S.colori||{})[id]=v.col;v.kind='player';v.vf=v.spd||0;v.vl=0;v.mine=true;PL.car=v;PL.p.g.visible=false;if(v.g.userData.rider)v.g.userData.rider.g.visible=true;
  if(!S.coll.includes(id)&&!spec(id).fuori){S.coll.push(id);toast('Nuovo modello: '+spec(id).n+' · collezione '+S.coll.length+'/'+NMOD)}sfx.blip()}
 function exitCar(){const v=PL.car;if(!v||v.balla)return;if(Math.abs(v.vf)>3&&!(v.fireT>0)){toast('Rallenta per scendere');return}v.kind=v.hp<=0&&!(v.fireT>0)?'wreck':'parked';v.vl=0;v.vf=0;if(v.g.userData.rider)v.g.userData.rider.g.visible=false;
  const side=[Math.cos(v.ang)*-(v.s.w*0.5+0.4),Math.sin(v.ang)*(v.s.w*0.5+0.4)];PL.car=null;let[x,z]=[v.x+side[0],v.z+side[1]];if(!canStand(x,z,0.25)){[x,z]=freeSpotNear(v.x,v.z)}placeOnFoot(x,z);PL.ang=v.ang}

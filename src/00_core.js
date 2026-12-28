@@ -53,7 +53,7 @@ const TQ=[];let tBusy=false;
 function toastEl(t,ms){const box=$('#toasts'),d=document.createElement('div');d.className='toast';d.textContent=t;box.appendChild(d);while(box.children.length>3)box.firstChild.remove();setTimeout(()=>d.remove(),ms)}
 function toastNext(){const t=TQ.shift();if(t==null){tBusy=false;return}if(document.body.classList.contains('talk')){TQ.unshift(t);setTimeout(toastNext,300);return}
  tBusy=true;const full=Math.max(2600,1300+t.length*52),ms=TQ.length>1?full*0.65:full;toastEl(t,ms);setTimeout(toastNext,ms+80)}
-function toast(t){if(!isTouch)return toastEl(t,Math.max(4200,2200+t.length*62));if(TQ.includes(t))return;TQ.push(t);while(TQ.length>4)TQ.shift();if(!tBusy){tBusy=true;toastNext()}}
+function toast(t){if(TQ.includes(t))return;TQ.push(t);while(TQ.length>4)TQ.shift();if(!tBusy){tBusy=true;toastNext()}}
 let hintTxt=null;const setHint=t=>{hintTxt=t};
 
 /* elenchi più lunghi dello schermo: finché c'è altro sotto si vede scritto */

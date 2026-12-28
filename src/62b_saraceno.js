@@ -27,7 +27,7 @@ const rataMilano=()=>SQ().tonino88==='coperto'?5000000:0;
 function quadernetto(){const F=SQ(),R=[];R.push('«1982. '+(F.saraceno===-1?'Ha voluto la metà. Gliel\'ho quasi data.':F.saraceno===2?'Mi ha lasciato tutto. O è scemo o è pericoloso.':'Ha preso il suo e non ha contato il mio.')+'»');
  R.push('«1984. '+(F.nome==='nando'?F.quaderno?'Ha detto Nando, con le prove. Mi ha tolto un compare.':'Ha detto Nando, senza prove. Era vero.':F.nome==='gettone'?'Ha detto Gettone. Non era lui. Lo sapevo, e l\'ho lasciato dire.':F.quaderno?'Ha detto che non l\'aveva trovato. Il quaderno ce l\'aveva in tasca.':'Ha detto che non l\'aveva trovato. L\'aveva trovato.')+'»');
  R.push('«1986. '+(F.gett86==='comunita'?'Ha portato il ragazzo sui Colli. Ha perso un pomeriggio.':F.gett86==='debito'?'Ha pagato lui per il ragazzo. A me.':'Del ragazzo ha detto che aveva un impegno.')+' '+(F.firma==='tu'?'Poi ha firmato, senza leggere.':F.firma==='nando'?'Poi ha fatto firmare un altro.':'Non ha firmato.')+'»');
- R.push('«1988. '+(F.tonino88==='coperto'?'Ha coperto il ragazzo. I venticinque li avevo io.':'Il ragazzo l\'hanno portato via e lui ha guardato. I venticinque li avevo io.')+'»');return R}
+ R.push('«1988. '+(F.tonino88==='coperto'?'Ha coperto il ragazzo. I venticinque li avevo io.':'Il ragazzo l\'hanno portato via e lui ha guardato. I venticinque li avevo io.')+' A Londra due taxi non sono bastati.»');return R}
 /* presidente del Circolo: ogni giorno una busta, ma il tuo nome sta su una carta e le volanti ci mettono di più a scordarti */
 const presidente=()=>S&&(S.atto||1)>=3&&SQ().firma==='tu';
 const oblio=()=>presidente()?.72:1;

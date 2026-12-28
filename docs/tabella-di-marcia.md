@@ -56,6 +56,9 @@
 ## Atto IV · Il Viadotto (1988)
 - [x] Cambio della città: cantiere, poi viadotto aperto, stazione nuova, via i passaggi a livello, treni in alto
 - [x] Milano (galleria, tram, nebbia) e Londra (Soho, guida a sinistra, pioggia)
+- [x] Filmati che spiegano la cartella azzurra, la partenza e i due taxi mandati dal Saraceno
+- [x] Gara allargata, con il ponte chiuso e il salto a sorpresa
+- [x] Garage Zanni (dall'Atto III), Countach al Circolo, aura azzurra su chi parla
 - [x] Sette missioni, cinque filmati, fuga in 3D sul viadotto
 - [x] Gara clandestina sul lungomare, poi rigiocabile ogni sera con la posta
 - [x] Corsa dei calessi sull'Asse Attrezzato, annunciata nell'Atto I

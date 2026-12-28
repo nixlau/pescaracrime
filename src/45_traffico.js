@@ -49,7 +49,7 @@ function blockedAt(self,ax,az,inJ){const[px,pz]=ppos();if(!PL.car&&Math.hypot(px
 /* incroci: entra chi non taglia la strada a chi è già dentro */
 function joinJ(v,j,d,straight){let L=JOCC.get(j);if(!L)JOCC.set(j,L=[]);for(let i=L.length-1;i>=0;i--){const o=L[i].v;if(o.kind!=='traffic'||o.J!==j||o.gone)L.splice(i,1)}
  for(const o of L)if(o.v!==v&&!(o.d===d||straight&&o.straight&&(o.d+2)%4===d))return false;if(!L.some(o=>o.v===v))L.push({v,d,straight});v.J=j;return true}
-function addTraffic(k,forceId){const d=k%4,c=k>>2,x=c%W,z=(c/W)|0,v=newVeh('traffic',forceId||(x>=66&&z>=HP+44?pick(['taxi','taxi','taxi','golfgti','mercedes','bmw320']):pickW(TRAFFIC_W)),null,x+.5,z+.5,Math.atan2(-DIRS[d][0],-DIRS[d][1]),{spd:2,base:3.8+Math.random()*2.2,path:[],q:0,end:[x,z,d],lat:0,latT:0,ex:0,ez:0,lx:x+.5,lz:z+.5,J:0});if(S&&S.festa)addFlag(v.g);return v}
+function addTraffic(k,forceId){const d=k%4,c=k>>2,x=c%W,z=(c/W)|0,v=newVeh('traffic',(x>=66&&z>=HP+44?pick(['busrosso','busrosso','golfgti','mercedes','bmw320','a112']):forceId||pickW(TRAFFIC_W)),null,x+.5,z+.5,Math.atan2(-DIRS[d][0],-DIRS[d][1]),{spd:2,base:3.8+Math.random()*2.2,path:[],q:0,end:[x,z,d],lat:0,latT:0,ex:0,ez:0,lx:x+.5,lz:z+.5,J:0});if(S&&S.festa)addFlag(v.g);return v}
 function spawnTraffic(near,forceId){for(let t=0;t<60;t++){const k=pick(LANE.nodes),d=k%4,c=k>>2,x=c%W,z=(c/W)|0,e=dist2P(x+.5,z+.5);if(near?(e>30||e<4):(e<19||e>34))continue;if(VEH.some(v=>Math.abs(v.x-x-.5)<2.6&&Math.abs(v.z-z-.5)<2.6))continue;
  return addTraffic(k,forceId)}return null}
 function dropDriver(v){v.kind='parked';v.incid=true;v.J=0;v.vf=v.vl=0;v.pvx*=0.5;v.pvz*=0.5;const p=spawnCiv(v.x+Math.cos(v.ang)*-0.9,v.z+Math.sin(v.ang)*0.9);if(p)p.flee=5}

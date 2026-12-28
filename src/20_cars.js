@@ -35,6 +35,7 @@ const ANNI=[0,1982,1984,1986,1988];// anno di ogni atto
 MODELS.trattorino={id:'trattorino',n:'Trattorino dei bagagli',cls:'furgone',body:'tug',minYear:9999,fuori:true,w:.74,l:1.24,h:.5,roofH:0,wheelR:.13,vmax:11.8,acc:12,brake:22,turn:4,grip:12.5,mass:.9,hp:200,driveBy:false,narrowAccess:false,siren:null,colors:['#e9b824'],eng:{wave:'triangle',base:30,harm:60,mult:5.2,cut:330,vol:.045,gears:3},rear:'van',ramDmg:.5,cost:null};
 /* la betoniera di gennaio 1988 e il taxi nero di Londra: anche loro fuori catalogo */
 MODELS.betoniera={id:'betoniera',n:'Betoniera, otto metri cubi',cls:'furgone',body:'mixer',minYear:9999,fuori:true,w:1.12,l:2.7,h:1.2,roofH:0,wheelR:.18,vmax:13.2,acc:9.4,brake:17,turn:2.2,grip:9.5,mass:3.2,hp:420,driveBy:false,narrowAccess:false,siren:null,colors:['#e9b824'],eng:{wave:'sawtooth',base:24,harm:48,mult:4.2,cut:270,vol:.055,gears:4},rear:'van',ramDmg:2.6,cost:null};
+MODELS.busrosso={id:'busrosso',n:'Autobus a due piani',cls:'furgone',body:'bus2',minYear:9999,fuori:true,w:1.14,l:3.0,h:1.95,roofH:0,wheelR:.17,vmax:11.5,acc:7.5,brake:16,turn:2.2,grip:9.5,mass:3.4,hp:480,driveBy:false,narrowAccess:false,siren:null,colors:['#c8161d','#b8141b'],eng:{wave:'sawtooth',base:23,harm:46,mult:4,cut:260,vol:.05,gears:4},rear:'van',ramDmg:2.6,cost:null};
 MODELS.taxi=Object.assign({},MODELS.mercedes,{id:'taxi',n:'Taxi di Londra',minYear:9999,fuori:true,taxi:true,colors:['#101114','#101114','#1a1420'],vmax:19.6,turn:3.4,hp:190,l:2.0,w:.98,h:.72,cost:null});
 const noUV=g=>{if(g.attributes.uv)g.deleteAttribute('uv');return g};
 const mtx=(x,y,z,rx,ry,rz,sx,sy,sz)=>new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(rx||0,ry||0,rz||0)),new THREE.Vector3(sx||1,sy||sx||1,sz||sx||1));
@@ -101,6 +102,11 @@ function buildGeo(id){let G=geoCache.get(id);if(G)return G;
   glass.push(B(w*.82,.24,.03,0,wr+.5,-d*.49));for(const sx of[-1,1]){glass.push(B(.02,.22,d*.13,sx*w*.482,wr+.5,-d*.38));head.push(B(.14,.08,.03,sx*w*.32,wr+.2,-d*.492));lampR(sx*w*.34,wr+.08,d*.485,.1,.06);dk(B(.05,.05,d*.6,sx*w*.44,wr+.16,d*.14),'#3a3f44')}
   {const T=(r0,r1,h,y,z,c)=>dk([noUV(new THREE.CylinderGeometry(r0,r1,h,18)),mtx(0,y,z,Math.PI/2+.17,0,0)],c),y=wr+.62;T(.44,.3,.34,y-.1,-d*.17,'#d9d6cc');T(.47,.44,.26,y-.04,-d*.05,'#c8372d');T(.47,.47,.36,y+.02,d*.09,'#e8e4d8');T(.4,.47,.26,y+.08,d*.23,'#c8372d');T(.2,.4,.4,y+.14,d*.38,'#d9d6cc')}
   dk(B(w*.5,.5,.06,0,wr+.36,-d*.24),'#3a3f44');dk(B(.3,.05,.4,0,wr+.42,d*.5,.55),'#8d9398');dk(B(w*.6,.36,.06,0,wr+.3,d*.42),'#3a3f44');coda(wr+.02,d*.485,wr*.8);
+ }else if(b==='bus2'){ // autobus londinese: due piani, due file di finestrini, tetto chiaro, tabella illuminata
+  const hv=s.h;wheels(w*.42,[-d*.33,d*.28],.14*w);{const g=smooth(pod(w*.98,d*.98,.14,hv*.95,.07,3));g.translate(0,lift,0);paint.push([g,null])}{const g=smooth(pod(w*.9,d*.93,.14,.06,.03,3));g.translate(0,lift+hv*.95,0);paint.push([g,null])}
+  for(const y of[.4,.79]){glass.push(B(w*.84,hv*.17,.03,0,lift+hv*y,-d*.488));glass.push(B(w*.7,hv*.15,.03,0,lift+hv*y,d*.488));for(const sx of[-1,1])for(let i=0;i<5;i++)glass.push(B(.02,hv*.15,d*.145,sx*w*.488,lift+hv*y,-d*.35+i*d*.17))}
+  for(const y of[.56,.6])for(const sx of[-1,1])dk(B(.014,.018,d*.94,sx*w*.489,lift+hv*y,0),'#efe6c8');dk(B(w*.94,.018,.014,0,lift+hv*.58,-d*.49),'#efe6c8');head.push(B(w*.5,.1,.03,0,lift+hv*.63,-d*.489));dk(B(w*.36,.035,.034,0,lift+hv*.63,-d*.49),'#15171a');dk(B(w*.86,lift,d*.8,0,lift*.55,0),'#1c1c1c');dk(B(w*.3,hv*.3,.03,-w*.28,lift+hv*.2,d*.489),'#22262b');
+  for(const sx of[-1,1]){head.push(B(.13,.09,.03,sx*w*.34,lift+hv*.12,-d*.492));lampR(sx*w*.38,lift+hv*.1,d*.492,.1,.1)}coda(lift+hv*.07,d*.5,lift*.82);
  }else if(b==='van'||b==='armored'||b==='ambulance'){
   const hv=s.h;
   wheels(w*0.44,[-d*0.31,d*0.3],0.13*w);
@@ -227,7 +233,7 @@ function addFlag(g){const u=g.userData;if(u.flag)return;const f=new THREE.Group(
  const s=spec(u.id);f.position.set(s.w*0.38,s.h*0.6,s.l*0.18);u.body.add(f);u.flag=fl}
 
 /* velocità massime vere, in km/h: le leggono il tachimetro in città e gli inseguimenti in 3D. In città vmax resta in caselle al secondo */
-const KMH={fiat500:95,fiat127:140,a112:160,golfgti:182,giulia:175,alfetta:185,fiat131:160,bmw320:182,mercedes:200,alfa75:205,ferrari308:250,countach:290,deltahf:215,fiat238:105,portavalori:120,pantera:190,gazzella:195,ambulanza:130,vespa:97,v7sport:208,betoniera:85,taxi:125,spider:190,trattorino:30};
+const KMH={fiat500:95,fiat127:140,a112:160,golfgti:182,giulia:175,alfetta:185,fiat131:160,bmw320:182,mercedes:200,alfa75:205,ferrari308:250,countach:290,deltahf:215,fiat238:105,portavalori:120,pantera:190,gazzella:195,ambulanza:130,vespa:97,v7sport:208,betoniera:85,taxi:125,busrosso:68,spider:190,trattorino:30};
 const kmhDi=id=>KMH[id]||Math.round((MODELS[id]||{vmax:18}).vmax*9);
 /* motori turbo: la spinta in più arriva con un attimo di ritardo */
 const TURBO=new Set(['deltahf','alfa75']);

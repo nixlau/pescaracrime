@@ -48,7 +48,9 @@ PATCH = {
   ("if (seg < 0.55) row = f === 0 && street(ot) ? 6 : 7;", "if (b.id === 'poste' || b.id === 'banca' || b.id === 'questura' || b.id === 'ospedale') row = f === 0 ? 6 : 0;\n        if (seg < 0.55) row = f === 0 && street(ot) ? 6 : 7;"),
   ("hd.demZone = ACT === 3 ? { x0: -9, x1: 3.0, z0: 35.9, z1: 42.1 } : null;", "hd.demZone = { x0: 72.7, x1: 80.45, z0: 83.6, z1: 94.4 }; // 1988: qui sorge la stazione nuova, questi pezzi si nascondono (src/08c_atto4.js)"),
  ],
- 'atto3/hd_31_suolo.js': [   # il fiume passa SOTTO i ponti (niente schiuma a "bordo piscina") ed esce dalla mappa a ovest
+ 'atto3/hd_31_suolo.js': [
+  ("for (const [x, z, r] of curbs) hd.chunkGB('trim', x, z)", "hd.kindMat.trimG = hd.kindMat.trim; for (const [x, z, r] of curbs) hd.chunkGB(hd.GP.su(x, z) ? 'trimG' : 'trim', x, z)"),
+  #   # il fiume passa SOTTO i ponti (niente schiuma a "bordo piscina") ed esce dalla mappa a ovest
   ("for (let i = 0; i < W * H; i++) { const t = G[Math.floor(i / W)][i % W]; dist[i] = isWater(t) ? 99 : 0; }",
    "hd.LIVELLO = -0.75; const hdSotto = new Uint8Array(W * H); for (let z = 0; z < H; z++) for (let x = 0; x < W; x++) { const i = z * W + x, t = G[z][x]; if (isWater(t)) continue; const near = isWater(T(x - 1, z)) || isWater(T(x + 1, z)) || isWater(T(x - 2, z)) || isWater(T(x + 2, z)) || isWater(T(x, z - 1)) || isWater(T(x, z + 1)); if (near && (BRIDGES.has(i) || t === 'T' || t === 'X')) hdSotto[i] = 1; }\n  hd.sottoPonte = hdSotto;\n  for (let i = 0; i < W * H; i++) { const t = G[Math.floor(i / W)][i % W]; dist[i] = isWater(t) || hdSotto[i] ? 99 : 0; }"),
   ("wat[i] = isWater(t) ? 1 : 0; riv[i] = t === 'V' ? 1 : 0;", "wat[i] = isWater(t) || hdSotto[i] ? 1 : 0; riv[i] = t === 'V' || hdSotto[i] ? 1 : 0;"),
@@ -74,7 +76,12 @@ PATCH = {
   ("const wgeo = new THREE.PlaneGeometry(W + 220, H + 300);", "const wgeo = new THREE.PlaneGeometry(W + 280, H + 300);"),
   ("water.position.set((W + 220) / 2 - 20 + 0.0, 0.014, H / 2);", "water.position.set((W + 280) / 2 - 80 + 0.0, hd.LIVELLO, H / 2); water.renderOrder = 1;"),
  ],
- 'atto3/hd_33_luci.js': [   # lampade al sodio, più arancioni: è il look "poliziottesco adriatico"
+ 'atto3/hd_33_luci.js': [
+  # percorso della gara: i lampioni sul nastro si spengono e ne compaiono altri contro i palazzi (src/06c_pista.js)
+  ("for (const [x, z, dx, dz] of lamps) { const m = hd.mtx(x, 0, z, 0, Math.atan2(dx, dz), 0); const gm = hd.chunkGB('metal', x, z); gm.add(poleGeo, m, pc); gm.add(headGeo, m, pc); hd.chunkGB('bulb', x, z).add(bulbGeo, m, [1, 1, 1]); }",
+   "for (const k of 'GH') { hd.kindMat['metal' + k] = hd.kindMat.metal; hd.kindMat['bulb' + k] = hd.lampBulb; hd.kindOpt['bulb' + k] = { cast: false }; }\n    const palo = (x, z, dx, dz, k) => { const m = hd.mtx(x, 0, z, 0, Math.atan2(dx, dz), 0), gm = hd.chunkGB('metal' + k, x, z); gm.add(poleGeo, m, pc); gm.add(headGeo, m, pc); hd.chunkGB('bulb' + k, x, z).add(bulbGeo, m, [1, 1, 1]); };\n    for (const [x, z, dx, dz] of lamps) { const su = hd.GP.su(x, z); palo(x, z, dx, dz, su ? 'G' : ''); if (su && hd.GP.dist(x - dx * 0.8, z - dz * 0.8) > 1.85) palo(x - dx * 0.8, z - dz * 0.8, dx, dz, 'H'); }"),
+  ("p.set(px, 0.03, pz); s.set(k, 1, k);", "p.set(px, 0.066, pz); s.set(k, 1, k);"),
+  # lampade al sodio, più arancioni: è il look "poliziottesco adriatico"
   ("emissive: hd.col('#ffd08a')", "emissive: hd.col('#ffb050')"),
   ("gr.addColorStop(0, 'rgba(255,214,150,1)'); gr.addColorStop(0.25, 'rgba(255,190,120,0.55)'); gr.addColorStop(0.6, 'rgba(255,170,100,0.16)'); gr.addColorStop(1, 'rgba(255,160,90,0)');",
    "gr.addColorStop(0, 'rgba(255,196,118,1)'); gr.addColorStop(0.25, 'rgba(255,168,84,0.55)'); gr.addColorStop(0.6, 'rgba(255,146,64,0.16)'); gr.addColorStop(1, 'rgba(255,132,52,0)');"),
@@ -94,7 +101,9 @@ PATCH = {
       g(px, pz).add(pil, hd.mtx(px, (y - 0.3) / 2, pz, 0, ang, 0, 1, y - 0.3, 1), CONC2);
       g(x, z).add(cap, hd.mtx(x + nx * cc, y - 0.3, z + nz * cc, 0, ang, 0, (a1 - a0) / (2 * WD + 0.2), 1, 1), CONC); // pulvino di traverso, fino al pilone"""),
  ],
- 'atto3/hd_10_core.js': [   # telefoni: gli stessi tre livelli, ma tagliati sulla scheda grafica di un telefono
+ 'atto3/hd_10_core.js': [
+  ("m.userData.hd = 1; scene.add(m); if (key.includes('@dem:'))", "m.userData.hd = 1; scene.add(m); if (/[GH]$/.test(kind)) { (H.garaM = H.garaM || { G: [], H: [] })[kind.slice(-1)].push(m); m.visible = kind.slice(-1) === 'G'; } if (key.includes('@dem:'))"),
+  #   # telefoni: gli stessi tre livelli, ma tagliati sulla scheda grafica di un telefono
   ("  const H = {\n    D, PRESETS,", "  if (D.touch && matchMedia('(pointer:coarse)').matches) {\n    Object.assign(PRESETS.ultra, { px: 1.9e6, shadow: 2048, msaa: 2, lamps: 3, tilt: 0 });\n    Object.assign(PRESETS.alta, { px: 1.25e6, shadow: 1536, msaa: 2, lamps: 1, grain: 0 });\n    Object.assign(PRESETS.media, { px: 0.85e6, shadow: 1024 });\n  }\n  const H = {\n    D, PRESETS,"),
   ("renderer.shadowMap.type = THREE.PCFSoftShadowMap;", "renderer.shadowMap.type = D.touch && matchMedia('(pointer:coarse)').matches ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;"),
  ],
@@ -123,12 +132,12 @@ def mod(p):
         s = s.replace(a, b)
     return s
 
-WORLD = ['src/05_world_head.js', 'atto3/base_build.js', 'src/06_world_three.js', 'atto3/hd_10_core.js', 'atto3/hd_20_models.js',
+WORLD = ['src/05_world_head.js', 'atto3/base_build.js', 'src/06_world_three.js', 'src/06b_fuorisede.js', 'atto3/hd_10_core.js', 'src/06c_pista.js', 'atto3/hd_20_models.js',
          'atto3/base_terreno.js', 'src/07_world_base.js',
          'atto3/hd_30_palazzi.js', 'atto3/hd_31_suolo.js', 'atto3/hd_32_natura.js', 'atto3/hd_33_luci.js', 'atto3/hd_34_luoghi.js',
          'atto3/hd_36_pescara.js', 'atto3/hd_37_anni80.js', 'src/08_world_extra.js', 'src/08b_atto3.js', 'src/08c_atto4.js', 'src/09_world_render.js', 'atto3/hd_40_resa.js', 'src/09z_world_tail.js']
 GAME = ['src/00_core.js', 'src/01_audio.js', 'src/02_tracce.js'] + WORLD + ['src/10_bridge.js', 'src/20_cars.js', 'src/30_people.js', 'src/40_world.js', 'src/45_traffico.js', 'src/46_treno.js', 'src/48_rampa.js',
-         'src/50_combat.js', 'src/55_fuga.js', 'src/56_calesse.js', 'src/65_insegne.js', 'src/60_missions.js', 'src/62_baretto.js', 'src/62b_saraceno.js', 'src/63_atto2.js', 'src/63b_atto2.js', 'src/64_rapine.js', 'src/66_vita.js', 'src/67_atto3.js', 'src/67a_aeroporto.js', 'src/47_piloti.js', 'src/47b_gara.js', 'src/47c_cruscotto.js', 'src/67b_atto4.js', 'src/68_vizi.js', 'src/68c_marisa.js', 'src/68d_eriberto.js', 'src/68b_impegni.js', 'src/69_azzardo.js', 'src/70_ui.js', 'src/72_tocco.js', 'src/74_intro.js', 'src/74b_film3.js', 'src/74c_film4.js', 'src/75_freghete.js']
+         'src/50_combat.js', 'src/55_fuga.js', 'src/56_calesse.js', 'src/65_insegne.js', 'src/60_missions.js', 'src/62_baretto.js', 'src/62b_saraceno.js', 'src/63_atto2.js', 'src/63b_atto2.js', 'src/64_rapine.js', 'src/66_vita.js', 'src/67_atto3.js', 'src/67a_aeroporto.js', 'src/47_piloti.js', 'src/47b_gara.js', 'src/47c_cruscotto.js', 'src/67b_atto4.js', 'src/68_vizi.js', 'src/68c_marisa.js', 'src/68d_eriberto.js', 'src/68e_persone.js', 'src/65b_garage.js', 'src/68b_impegni.js', 'src/69_azzardo.js', 'src/70_ui.js', 'src/72_tocco.js', 'src/74_intro.js', 'src/74b_film3.js', 'src/74c_film4.js', 'src/75_freghete.js']
 if len(sys.argv) > 1 and sys.argv[1] == '--world': GAME = ['src/00_core.js'] + WORLD + ['src/zz_preview.js']
 
 fonts = []

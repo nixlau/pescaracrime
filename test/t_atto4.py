@@ -66,7 +66,8 @@ with sync_playwright() as p:
             attesa(pg,"__pc.S.next==='w6'",30000);print(st(pg))
         if k=='w6':
             foto(pg,'w6a');J(pg,"T4.obj();T4.E()");D=dial(pg,[0,1,0]);print([x for x in D if x[0]=='?'],st(pg));J(pg,"P.enter(M.bmw);P.step(3,.05)");J(pg,"for(let i=0;i<120;i++){S.hp=100;M.bmw.hp=200;P.step(1,.05)}");foto(pg,'w6b');print(st(pg),J(pg,"return JSON.stringify(P.PIL.L.map(v=>[v.id,Math.round(Math.hypot(v.x-M.bmw.x,v.z-M.bmw.z))]))"))
-            for i in range(7):J(pg,"M.bmw.hp=200;T4.obj()")
+            # si seminano davvero: qui bastano due taxi lontani dalla vista
+            J(pg,"for(let i=0;i<200&&M.f===3;i++){for(const v of P.PIL.L)if(v.kind==='pilota'){v.x=81;v.z=M.bmw.z<P.WORLD.HP+60?P.WORLD.HP+66:P.WORLD.HP+52;v.vf=0}S.hp=100;M.bmw.hp=200;P.step(1,.05)}");print('seminati:',J(pg,"return M.f"),st(pg));J(pg,"T4.obj()")
             attesa(pg,"__pc.S.next==='w7'",30000);print(st(pg))
         if k=='w7':
             J(pg,"T4.obj()");D=dial(pg,[0]);print([x for x in D if x[0]=='?'],st(pg));print('fugge:',J(pg,"const L=[];const v=P.VEH.find(v=>v.mine&&v.kind==='parked');P.enter(v);for(let i=0;i<9;i++){for(let j=0;j<20;j++){v.x=-20;v.z=M.mb.z;v.vf=0;S.hp=100;P.step(1,.05)}L.push([Math.round(M.mb.x),Math.round(M.mb.z),+M.mb.vf.toFixed(1)])}return JSON.stringify(L)"));J(pg,"const v=P.PL.car;v.x=M.mb.x+2;v.z=M.mb.z+3;P.step(2,.05)");foto(pg,'w7a');J(pg,"M.mb.hp=30;P.step(3,.05)");pg.wait_for_timeout(900);print(dial(pg,[0])[-2:]);attesa(pg,"!document.querySelector('#end').hidden",30000);foto(pg,'w7b');print(pg.inner_text("#end")[:300].replace("\n"," | "))

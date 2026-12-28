@@ -13,7 +13,7 @@ with sync_playwright() as p:
     pg.goto(Path("out/pescara-crime.html").resolve().as_uri()+"#senzafilm");pg.click("#splash");pg.wait_for_function("window.__pc",timeout=90000);pg.wait_for_timeout(1200);pg.fill("#codice","freghete");pg.click("#codOk");pg.evaluate("[...document.querySelectorAll('#prove .it')].find(e=>/10 milioni/.test(e.textContent)).click()");pg.wait_for_function("__pc.S&&__pc.S.ph==='libero'&&document.querySelector('#card').hidden",timeout=90000)
     R=[]
     for f in ('INTRO_SHOTS','FILM_CORTILE','FILM_CASSA','FILM_CORRIDOIO','FILM_VELLUTO','FILM_ROMA'):R+=pg.evaluate(JS,f)
-    for f in ('FILM_VIADOTTO','FILM_TRENO','FILM_MILANO','FILM_LONDRA','FILM_FINE4'):
+    for f in ('FILM_VIADOTTO','FILM_TRENO','FILM_MILANO','FILM_LONDRA','FILM_CARTELLA','FILM_PARTENZA','FILM_TAXI','FILM_FINE4'):
         pg.evaluate("v=>{const P=__pc;if(!P.S)return;Object.assign(P.S.flags,{gett86:'comunita',tonino88:'coperto',viad88:v});P.atto4Mondo()}",f!='FILM_VIADOTTO');R+=pg.evaluate(JS,f)
     # l'auto che finisce nel canale nella scena iniziale ci deve finire
     # il cantiere del 1988 sta dove nel 1982 c'erano due palazzi (x 73-79, z 84-93)

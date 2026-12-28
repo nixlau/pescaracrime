@@ -133,11 +133,11 @@ const COLPO={m2b:1,m2c:1,m2d:1,m2fuga:1};
 function fail(msg,back){if(M.failing)return;if(COLPO[S.ph]&&back==='m2'){const ph=S.ph;M.failing=true;big('MISSIONE FALLITA');setTimeout(()=>{if(S.ph===ph)fallita(ph==='m2fuga'?'L\'Alfetta è esplosa. Tu te la sei cavata a piedi, ma la cassaforte era nel bagagliaio: trenta milioni in fumo.':'L\'Alfetta è distrutta, e senza macchina il colpo salta.',ph)},2200);return}M.failing=true;const ph0=S.ph;big('MISSIONE FALLITA');toast(msg);setTimeout(()=>{M.failing=false;if(S.ph!==ph0)return;const keepAlf=back==='m2'?null:M.alf;clearMission();if(keepAlf)M.alf=keepAlf;go(back)},2200)}
 function sinkCar(v){v.sinking=1;v.kind='wreck';const q=DOOR('porto');let tx=q.x+.5,tz=q.z+.5;for(const[dx,dz]of DIRS)if(T(q.x+dx,q.z+dz)==='V'){tx+=dx*1.6;tz+=dz*1.6}v.sinkTo=[tx,tz];sfx.splash()}
 /* ordinazioni del ricettatore all'Autosilo */
-function newOrder(){const ids=Object.keys(MODELS).filter(k=>spec(k).minYear<=YEAR&&!['pantera','gazzella','portavalori','ambulanza','spider'].includes(k));const id=pick(ids),s=spec(id);
+function newOrder(){const ids=Object.keys(MODELS).filter(k=>spec(k).minYear<=YEAR&&!['pantera','gazzella','portavalori','ambulanza','spider'].includes(k)&&!(k==='countach'&&(S.atto||1)<2));const id=pick(ids),s=spec(id);
  S.order={id,pay:Math.round(s.cost*0.35/100000)*100000};return S.order}
 async function autosiloMenu(){const o=S.order;const opts=['Ordinazione del ricettatore','Collezione ('+S.coll.length+'/'+NMOD+')','Niente, grazie'];const c=await choose(o?'Il ricettatore aspetta: '+spec(o.id).n+' · paga '+fmtL(o.pay):'Autosilo di Zanni. Il ricettatore mastica una gomma.',opts,'AUTOSILO ZANNI');
  if(c===0){if(!o){const n=newOrder();await say(['Mi serve una '+spec(n.id).n+'. Pulita, senza buchi.','Pago '+fmtL(n.pay)+'. Portala qui dentro.'],'IL RICETTATORE')}else await say('Ancora niente? La '+spec(o.id).n+' non si ruba da sola.','IL RICETTATORE')}
- else if(c===1){await say([S.coll.map(id=>spec(id).n).join(' · ')||'Niente.','Ti mancano ancora '+(NMOD-S.coll.length)+' modelli.'],'COLLEZIONE')}}
+ else if(c===1){const m=mancano(),R=[];for(let i=0;i<m.length;i+=3)R.push((i?'':'Ti mancano '+m.length+' modelli. ')+m.slice(i,i+3).join('. ')+'.');await say([S.coll.map(id=>spec(id).n).join(' · ')||'Niente.'].concat(m.length?R:'Ci sono tutti. Il ricettatore si toglie il cappello.'),'COLLEZIONE')}}
 async function zioMenu(){const opts=WEAPONS.filter(w=>w.cost).map(w=>S.own[w.id]?'Colpi '+w.n+' ('+w.ammo+') · '+fmtL(w.ammoCost):w.n+' · '+fmtL(w.cost));opts.push('Giubbotto antiproiettile · '+fmtL(800000),'Esci');
  const c=await choose('Officina Lo Zio. Dietro il motore di una 131 ci sono le cose serie.',opts,'LO ZIO');const ws=WEAPONS.filter(w=>w.cost);
  if(c<ws.length){const w=ws[c],price=S.own[w.id]?w.ammoCost:w.cost;if(S.lire<price)return say('Senza soldi niente ferro, nipote.','LO ZIO');S.lire-=price;if(S.own[w.id])S.ammo[w.id]+=w.ammo;else giveWeapon(w.id,w.ammo*2);sfx.jingle();toast(w.n+' · '+S.ammo[w.id]+' colpi')}
@@ -153,6 +153,7 @@ async function casaTua(){if(lvl()>0){if(policeNear(15))return say('Con le volant
 function shopsTick(dt){shopCD-=dt;if(busy()||shopCD>0||RAP)return;
  if(impegnoTick())return;
  // a piedi
+ if(garageTick())return;
  if(!PL.car){
   if(S.ph==='libero'&&!GIRO&&nearPlace('casatua',1.3)){if(bussa(S.borsa>0?'Casa tua: posa la borsa':lvl()>0?'Casa tua: nasconditi':'Casa tua: dormi e salva')){shopCD=1;casaTua()}return}
   if(S.ph==='libero'&&!GIRO&&nearPlace('bar_n',1.3)){if(bussa('Bar Sport')){shopCD=1;barSportMenu()}return}
@@ -164,7 +165,7 @@ function shopsTick(dt){shopCD-=dt;if(busy()||shopCD>0||RAP)return;
  // in macchina
  else{const v=PL.car;if(Math.abs(v.vf)>1.5)return;
   for(const k of['vernice_n','vernice_s'])if(nearPlace(k,2.6)){if(v.mission&&M.alf===v)return;if(S.ph==='n9'){setHint('La serranda è giù. Stanotte niente vernice.');return}setHint('Targa & Vernice: '+fmtL(500000)+(isTouch?'':' · E'));labB='ENTRA';if(PRESSED('ENTER')){shopCD=1;
-   if(S.lire+(S.borsa||0)<500000)toast('Senza 500 mila lire niente vernice.');else{if(S.lire<500000)S.borsa-=500000;else S.lire-=500000;const c=pick(v.s.colors.filter(c=>c!==v.col))||v.col;v.col=c;setCarPaint(v.g,c);v.hp=v.s.hp;S.heat=0;S.calmT=0;sfx.jingle();big('TARGA NUOVA, COLORE NUOVO');toast('Per la Questura sei un\'altra macchina.');if(S.borsa>0)setTimeout(()=>incassa('Il verniciatore non guarda nella borsa. Fa parte del prezzo.'),900)}}return}
+   if(S.lire+(S.borsa||0)<500000)toast('Senza 500 mila lire niente vernice.');else{if(S.lire<500000)S.borsa-=500000;else S.lire-=500000;const c=pick(v.s.colors.filter(c=>c!==v.col))||v.col;v.col=c;(S.colori=S.colori||{})[v.id]=c;setCarPaint(v.g,c);v.hp=v.s.hp;S.heat=0;S.calmT=0;sfx.jingle();big('TARGA NUOVA, COLORE NUOVO');toast('Per la Questura sei un\'altra macchina.');if(S.borsa>0)setTimeout(()=>incassa('Il verniciatore non guarda nella borsa. Fa parte del prezzo.'),900)}}return}
   if(nearPlace('autosilo',3)&&S.order&&v.id===S.order.id&&S.ph==='libero'){setHint('Consegna la '+spec(v.id).n+(isTouch?'':' · E'));labB='DAI';if(PRESSED('ENTER')){shopCD=1;const pay=Math.round(S.order.pay*clamp(v.hp/v.s.hp,0.3,1)/1000)*1000;exitCar();killVeh(v);S.lire+=pay;S.orders++;S.order=null;sfx.jingle();big('+ '+fmtL(pay))}return}}}
 function freeTick(){if(!S.order&&S.orders<1&&!S.flags.orderHint){S.flags.orderHint=true;toast('Il ricettatore dell\'Autosilo di Zanni cerca macchine.')}
  if(S.order)setObj('Ordinazione: '+spec(S.order.id).n+' all\'Autosilo di Zanni · '+fmtL(S.order.pay),DOOR('autosilo').x+.5,DOOR('autosilo').z+.5);else impegnoObj()}

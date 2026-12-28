@@ -7,7 +7,7 @@ with sync_playwright() as p:
     pg=b.new_page(viewport={"width":860,"height":420});e=[];pg.on("pageerror",lambda x:e.append(str(x)[:300]));pg.on("console",lambda m:m.type=='error' and e.append(m.text[:200]))
     pg.goto(Path("out/pescara-crime.html").resolve().as_uri());pg.click("#splash");pg.wait_for_function("window.__pc",timeout=90000);pg.wait_for_timeout(1500);pg.fill("#codice","freghete");pg.click("#codOk");pg.evaluate("[...document.querySelectorAll('#prove .it')].find(e=>/Città libera/.test(e.textContent)&&/10 milioni/.test(e.textContent)).click()");pg.wait_for_function("__pc.S&&__pc.S.ph==='libero'&&document.querySelector('#card').hidden",timeout=90000)
     # filmati dell'Atto IV: la città è quella del 1988
-    A4={'FILM_VIADOTTO':(1,'null'),'FILM_TRENO':(2,'null'),'FILM_MILANO':(2,'"nebbia"'),'FILM_LONDRA':(2,'"pioggia"'),'FILM_FINE4':(2,'null')}.get(nome)
+    A4={'FILM_VIADOTTO':(1,'null'),'FILM_TRENO':(2,'null'),'FILM_MILANO':(2,'"nebbia"'),'FILM_LONDRA':(2,'"pioggia"'),'FILM_FINE4':(2,'null'),'FILM_PARTENZA':(2,'null'),'FILM_BLOCCO':(1,'null'),'FILM_CARTELLA':(2,'"nebbia"'),'FILM_TAXI':(2,'"pioggia"')}.get(nome)
     if A4:pg.evaluate(f"(()=>{{const P=__pc;Object.assign(P.S.flags,{{gett86:'comunita',tonino88:'coperto',viad88:{'true' if A4[0]==2 else 'false'}}});P.atto4Mondo();P.HDX.meteo({A4[1]})}})()")
     n=pg.evaluate(f"__pc.{nome}.length");pg.evaluate(f"(()=>{{window.FF=0;__pc.filmato(__pc.{nome}).then(()=>window.FF=1)}})()")
     for i in range(n):
