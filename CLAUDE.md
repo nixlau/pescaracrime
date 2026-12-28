@@ -164,3 +164,9 @@ Cinzia (28 anni): `S.flags.cinzia` 1 conosciuta, 2 insieme, 3 finita. Dopo 48 mi
 `S.flags.voglia` (macchina, via, boh): la domanda del Saraceno alla spartizione, torna nel quadernetto e al semaforo.
 Nell'Atto V le scelte non chiudono i finali ma cambiano la fatica: `rimasti5()` alleati al bar, `caccia5()` inseguitori verso la Questura, `blocchi5()` posti di blocco. Zi' Rocco non muore da nemico qualunque: scena sul gradino, `S.flags.rocco91`. Dopo Londra il Saraceno non fa più il maestro: niente sedia, niente battute tra amici.
 I nomi degli alleati del 1984 (`NOMI`) e del 1991 (`NOMI5`) non si devono ripetere: i primi possono essere morti.
+
+## Pixel 10 e schede PowerVR: ombre leggere, e il gioco non resta mai congelato
+Il driver delle schede PowerVR (Pixel 10, il telefono di Nicola) perde la grafica quando tanti disegni leggono la mappa delle ombre: difetto noto, segnalato anche da altri progetti three.js. Il 28/12/2026 la città si congelava per questo (causa probabile: non riproducibile qui, si vede solo sul telefono).
+`HDX.noOmbre` (`PATCH` di `hd_10_core`): vero su PowerVR, o come dice `localStorage` `pc-ombre` (0 leggere, 1 complete; voce Ombre nel menu Grafica). Con le ombre leggere `src/09y_ombre.js` spegne `shadowMap`, i palazzi fanno ombra dentro lo shader del suolo (`uOmb`, altezze nel canale alfa di `tType`), gli alberi hanno una macchia. **Nessun programma deve contenere `USE_SHADOWMAP`**: mai accendere `castShadow` su una luce senza guardare `noOmbre` (vale anche per la fuga 3D).
+In `src/70_ui.js`: `guasto(e)` annota l'errore e lascia andare avanti i fotogrammi; `graficaPersa()` su `webglcontextlost` salva, avvisa e riavvia più leggero (dopo tre volte in tre minuti chiede di chiudere); `DIARIO` tiene gli ultimi otto guasti, l'ultimo si legge in Pausa → Grafica.
+Prova: `test/t_ombre.py`.

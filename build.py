@@ -11,7 +11,7 @@ def rd(p): return (R / p).read_text(encoding='utf-8')
 PATCH = {
  'atto3/hd_32_natura.js': [
   # gli alberi vicino al percorso della gara stanno a parte: in gara spariscono (src/06c_pista.js)
-  ("    makeTree(cx, cz, r, isPine, blobs, trunks);\n", "    if (hd.GP.dist(x + 0.5, z + 0.5) < 5) { hd.GP.alberi.add(k); makeTree(cx, cz, r, isPine, blobsG, trunksG); } else makeTree(cx, cz, r, isPine, blobs, trunks);\n"),
+  ("    makeTree(cx, cz, r, isPine, blobs, trunks);\n", "    if (hd.GP.dist(x + 0.5, z + 0.5) < 5) { hd.GP.alberi.add(k); makeTree(cx, cz, r, isPine, blobsG, trunksG); } else { makeTree(cx, cz, r, isPine, blobs, trunks); (hd.ombreAlberi = hd.ombreAlberi || []).push([cx, cz]); }\n"),
   ("  for (const k of TREES) {\n", "  const blobsG = [], trunksG = [];\n  for (const k of TREES) {\n"),
   ("    blobs.push([cx, 0.16, cz, 0.2 + r() * 0.1, 0.16, col, r(), true]);", "    (hd.GP.dist(cx, cz) < 3.4 ? blobsG : blobs).push([cx, 0.16, cz, 0.2 + r() * 0.1, 0.16, col, r(), true]);"),
   ("  const plant = (blobs, trunks) => {\n", "  const plant = (blobs, trunks) => { const out = [];\n"),
@@ -58,6 +58,10 @@ PATCH = {
   ("hd.demZone = ACT === 3 ? { x0: -9, x1: 3.0, z0: 35.9, z1: 42.1 } : null;", "hd.demZone = { x0: 72.7, x1: 80.45, z0: 83.6, z1: 94.4 }; // 1988: qui sorge la stazione nuova, questi pezzi si nascondono (src/08c_atto4.js)"),
  ],
  'atto3/hd_31_suolo.js': [
+  # schede PowerVR: le ombre dei palazzi le calcola il suolo (src/09y_ombre.js)
+  ("const GU = { tType:", "hd.uOmb = { value: new THREE.Vector4(0, 1, 1, 0) };\n  const GU = { uOmb: hd.uOmb, tType:"),
+  ("uniform vec2 uMap;\\nfloat hdHash(", "uniform vec2 uMap; uniform vec4 uOmb;\\nfloat hdHash("),
+  ("        diffuseColor.rgb *= 0.86;`)", "        ${hd.noOmbre ? `{ float hdO = 0.0; for ( int i = 1; i <= 18; i ++ ) { float hdL = float( i ) * 0.4; vec2 hdQ = vHdXZ + uOmb.xy * hdL; if ( texture2D( tType, ( floor( hdQ ) + 0.5 ) / uMap ).a * 21.25 > uOmb.z * hdL + 0.04 ) { hdO = 1.0; break; } } diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 0.30, 0.38, 0.52 ), uOmb.w * hdO ); }` : ''}\n        diffuseColor.rgb *= 0.86;`)"),
   ("for (const [x, z, r] of curbs) hd.chunkGB('trim', x, z)", "hd.kindMat.trimG = hd.kindMat.trim; for (const [x, z, r] of curbs) hd.chunkGB(hd.GP.su(x, z) ? 'trimG' : 'trim', x, z)"),
   #   # il fiume passa SOTTO i ponti (niente schiuma a "bordo piscina") ed esce dalla mappa a ovest
   ("for (let i = 0; i < W * H; i++) { const t = G[Math.floor(i / W)][i % W]; dist[i] = isWater(t) ? 99 : 0; }",
@@ -113,7 +117,7 @@ PATCH = {
  'atto3/hd_10_core.js': [
   ("m.userData.hd = 1; scene.add(m); if (key.includes('@dem:'))", "m.userData.hd = 1; scene.add(m); if (/[GH]$/.test(kind)) { (H.garaM = H.garaM || { G: [], H: [] })[kind.slice(-1)].push(m); m.visible = kind.slice(-1) === 'G'; } if (key.includes('@dem:'))"),
   #   # telefoni: gli stessi tre livelli, ma tagliati sulla scheda grafica di un telefono
-  ("  const H = {\n    D, PRESETS,", "  if (D.touch && matchMedia('(pointer:coarse)').matches) {\n    Object.assign(PRESETS.ultra, { px: 1.9e6, shadow: 2048, msaa: 2, lamps: 3, tilt: 0 });\n    Object.assign(PRESETS.alta, { px: 1.25e6, shadow: 1536, msaa: 2, lamps: 1, grain: 0 });\n    Object.assign(PRESETS.media, { px: 0.85e6, shadow: 1024 });\n  }\n  const H = {\n    D, PRESETS,"),
+  ("  const H = {\n    D, PRESETS,", "  if (D.touch && matchMedia('(pointer:coarse)').matches) {\n    Object.assign(PRESETS.ultra, { px: 1.9e6, shadow: 2048, msaa: 2, lamps: 3, tilt: 0 });\n    Object.assign(PRESETS.alta, { px: 1.25e6, shadow: 1536, msaa: 2, lamps: 1, grain: 0 });\n    Object.assign(PRESETS.media, { px: 0.85e6, shadow: 1024 });\n  }\n  let ombre = null; try { ombre = localStorage.getItem('pc-ombre'); } catch (e) {}\n  const H = {\n    // PowerVR (Pixel 10): la mappa delle ombre manda in crash il driver. 'pc-ombre' 0 o 1 decide per tutti\n    noOmbre: ombre === '0' || ombre !== '1' && /PowerVR|Imagination/i.test(D.gpu || ''),\n    D, PRESETS,"),
   ("renderer.shadowMap.type = THREE.PCFSoftShadowMap;", "renderer.shadowMap.type = D.touch && matchMedia('(pointer:coarse)').matches ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;"),
  ],
  'atto3/hd_40_resa.js': [
@@ -144,7 +148,7 @@ def mod(p):
 WORLD = ['src/05_world_head.js', 'atto3/base_build.js', 'src/06_world_three.js', 'src/06b_fuorisede.js', 'atto3/hd_10_core.js', 'src/06c_pista.js', 'atto3/hd_20_models.js',
          'atto3/base_terreno.js', 'src/07_world_base.js',
          'atto3/hd_30_palazzi.js', 'atto3/hd_31_suolo.js', 'atto3/hd_32_natura.js', 'atto3/hd_33_luci.js', 'atto3/hd_34_luoghi.js',
-         'atto3/hd_36_pescara.js', 'atto3/hd_37_anni80.js', 'src/08_world_extra.js', 'src/08b_atto3.js', 'src/08c_atto4.js', 'src/09_world_render.js', 'atto3/hd_40_resa.js', 'src/09z_world_tail.js']
+         'atto3/hd_36_pescara.js', 'atto3/hd_37_anni80.js', 'src/08_world_extra.js', 'src/08b_atto3.js', 'src/08c_atto4.js', 'src/09_world_render.js', 'atto3/hd_40_resa.js', 'src/09y_ombre.js', 'src/09z_world_tail.js']
 GAME = ['src/00_core.js', 'src/01_audio.js', 'src/02_tracce.js'] + WORLD + ['src/10_bridge.js', 'src/20_cars.js', 'src/30_people.js', 'src/40_world.js', 'src/45_traffico.js', 'src/46_treno.js', 'src/48_rampa.js',
          'src/50_combat.js', 'src/55_fuga.js', 'src/56_calesse.js', 'src/65_insegne.js', 'src/60_missions.js', 'src/62_baretto.js', 'src/62b_saraceno.js', 'src/63_atto2.js', 'src/63b_atto2.js', 'src/64_rapine.js', 'src/66_vita.js', 'src/67_atto3.js', 'src/67a_aeroporto.js', 'src/47_piloti.js', 'src/47b_gara.js', 'src/47d_tasti.js', 'src/47c_cruscotto.js', 'src/67b_atto4.js', 'src/67c_atto5.js', 'src/68_vizi.js', 'src/68c_marisa.js', 'src/68d_eriberto.js', 'src/68e_persone.js', 'src/65b_garage.js', 'src/69b_sala.js', 'src/68b_impegni.js', 'src/69_azzardo.js', 'src/70_ui.js', 'src/72_tocco.js', 'src/74_intro.js', 'src/74b_film3.js', 'src/74c_film4.js', 'src/74d_film5.js', 'src/74e_aggiunte.js', 'src/75_freghete.js']
 if len(sys.argv) > 1 and sys.argv[1] == '--world': GAME = ['src/00_core.js'] + WORLD + ['src/zz_preview.js']

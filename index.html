@@ -526,7 +526,10 @@ const HDX = (() => {
     Object.assign(PRESETS.alta, { px: 1.25e6, shadow: 1536, msaa: 2, lamps: 1, grain: 0 });
     Object.assign(PRESETS.media, { px: 0.85e6, shadow: 1024 });
   }
+  let ombre = null; try { ombre = localStorage.getItem('pc-ombre'); } catch (e) {}
   const H = {
+    // PowerVR (Pixel 10): la mappa delle ombre manda in crash il driver. 'pc-ombre' 0 o 1 decide per tutti
+    noOmbre: ombre === '0' || ombre !== '1' && /PowerVR|Imagination/i.test(D.gpu || ''),
     D, PRESETS, q: D.q, cfg: Object.assign({}, PRESETS[D.q] || PRESETS.ultra),
     t: 0, dt: 0.016, frame: 0, day: 1, night: 0, dusk: 0, ok: true, errors: [],
     gl2: !!(renderer.capabilities && renderer.capabilities.isWebGL2),
@@ -1806,13 +1809,14 @@ HDX.safe('suolo', () => {
   /* ---------- materiale del suolo ---------- */
   const gmap = ground.material.map;
   gmap.encoding = THREE.sRGBEncoding; gmap.anisotropy = hd.maxAniso; gmap.needsUpdate = true;
-  const GU = { tType: { value: tType }, tDet: { value: tDet }, tDetN: { value: tDetN }, tAO: { value: tAO }, uMap: { value: new THREE.Vector2(W, H) } };
+  hd.uOmb = { value: new THREE.Vector4(0, 1, 1, 0) };
+  const GU = { uOmb: hd.uOmb, tType: { value: tType }, tDet: { value: tDet }, tDetN: { value: tDetN }, tAO: { value: tAO }, uMap: { value: new THREE.Vector2(W, H) } };
   const mkGround = (detail, useAO, useN) => {
     const gm = new THREE.MeshStandardMaterial({ map: gmap, roughness: 0.9, metalness: 0 });
   hd.patch(gm, sh => {
     Object.assign(sh.uniforms, GU);
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vHdXZ;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvHdXZ = ( modelMatrix * vec4( transformed, 1.0 ) ).xz;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vHdXZ;\nuniform sampler2D tType, tDet, tDetN, tAO;\nuniform vec2 uMap;\nfloat hdHash( vec2 p ) { return fract( sin( dot( p, vec2( 127.1, 311.7 ) ) ) * 43758.5453 ); }')
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vHdXZ;\nuniform sampler2D tType, tDet, tDetN, tAO;\nuniform vec2 uMap; uniform vec4 uOmb;\nfloat hdHash( vec2 p ) { return fract( sin( dot( p, vec2( 127.1, 311.7 ) ) ) * 43758.5453 ); }')
       .replace('#include <map_fragment>', `#include <map_fragment>
         if ( texture2D( tType, ( floor( vHdXZ ) + 0.5 ) / uMap ).g > 0.5 ) discard;
         vec4 hdDet = vec4( 0.5, 0.5, 0.5, 0.9 ); vec3 hdN = vec3( 0.0, 0.0, 1.0 );
@@ -1834,6 +1838,7 @@ HDX.safe('suolo', () => {
         }` : ''}
         ${useAO ? `float hdAO = texture2D( tAO, vHdXZ / uMap ).r;
         diffuseColor.rgb *= mix( 1.0, hdAO, 0.78 );` : ''}
+        ${hd.noOmbre ? `{ float hdO = 0.0; for ( int i = 1; i <= 18; i ++ ) { float hdL = float( i ) * 0.4; vec2 hdQ = vHdXZ + uOmb.xy * hdL; if ( texture2D( tType, ( floor( hdQ ) + 0.5 ) / uMap ).a * 21.25 > uOmb.z * hdL + 0.04 ) { hdO = 1.0; break; } } diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 0.30, 0.38, 0.52 ), uOmb.w * hdO ); }` : ''}
         diffuseColor.rgb *= 0.86;`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix( roughnessFactor, hdDet.a, 0.9 );')
       .replace('#include <normal_fragment_maps>', useN ? `#include <normal_fragment_maps>
@@ -2041,7 +2046,7 @@ HDX.safe('natura', () => {
     if (nearClear(x, z)) continue;
     const cx = x + 0.5 + (r() - 0.5) * 0.3, cz = z + 0.5 + (r() - 0.5) * 0.3;
     const isPine = pineta && (z > H * 0.62 ? r() < 0.85 : r() < 0.3);
-    if (hd.GP.dist(x + 0.5, z + 0.5) < 5) { hd.GP.alberi.add(k); makeTree(cx, cz, r, isPine, blobsG, trunksG); } else makeTree(cx, cz, r, isPine, blobs, trunks);
+    if (hd.GP.dist(x + 0.5, z + 0.5) < 5) { hd.GP.alberi.add(k); makeTree(cx, cz, r, isPine, blobsG, trunksG); } else { makeTree(cx, cz, r, isPine, blobs, trunks); (hd.ombreAlberi = hd.ombreAlberi || []).push([cx, cz]); }
   }
   // oleandri e siepi fiorite nei giardini
   const FLOW = ['#3f5a34', '#4b6240', '#46603a', '#566a48'];
@@ -4054,6 +4059,17 @@ HDX.safe('resa', () => {
   window.__hd = { settings, HDX: hd, stats: () => ({ q: hd.q, errors: hd.errors.slice(), build: hd.buildStats, calls: hd.lastInfo && hd.lastInfo.calls, tris: hd.lastInfo && hd.lastInfo.triangles, geos: renderer.info.memory.geometries, tex: renderer.info.memory.textures, lamps: (hd.lampPos || []).length, hdr, gl2: hd.gl2 }) };
 });
 
+/* ======== src/09y_ombre.js ======== */
+/* ===================== OMBRE SENZA MAPPA DELLE OMBRE (Pixel 10 e altre schede PowerVR) =====================
+   Su quelle schede il driver perde la grafica dopo poche migliaia di disegni che leggono la mappa delle ombre: la città si congela.
+   HDX.noOmbre (deciso in hd_10_core, build.py) spegne la mappa; le ombre dei palazzi le calcola il suolo camminando verso il sole
+   sulla griglia delle altezze (canale alfa di tType), quelle degli alberi sono macchie. Auto e persone hanno già la loro. */
+HDX.safe('ombre leggere',()=>{const hd=HDX;if(!hd.noOmbre)return;
+ renderer.shadowMap.enabled=false;renderer.shadowMap.autoUpdate=false;sun.castShadow=false;
+ const t=hd.world.tType,td=t.image.data,bht=hd.world.bht,scrivi=()=>{for(let i=0;i<W*H;i++)td[i*4+3]=Math.min(255,Math.round((bht[i]||0)*12));t.needsUpdate=true};scrivi();
+ const L=hd.ombreAlberi||[];if(L.length){const g=new THREE.PlaneGeometry(1,1);g.rotateX(-Math.PI/2);const m=hd.blobMat.clone();m.opacity=.42;const I=new THREE.InstancedMesh(g,m,L.length),M=new THREE.Matrix4();L.forEach(([x,z],i)=>{M.makeScale(1.9,1,1.9);M.setPosition(x+.18,.05,z-.14);I.setMatrixAt(i,M)});I.frustumCulled=false;I.renderOrder=1;I.userData.hd=1;scene.add(I)}
+ let fs=hd.fs,q=0;const u=hd.uOmb.value;hd.onTick(()=>{const x=sun.position.x-sun.target.position.x,y=sun.position.y-sun.target.position.y,z=sun.position.z-sun.target.position.z,l=Math.hypot(x,z)||1;u.set(x/l,z/l,Math.max(.18,y/l),.92*hd.day+.4*hd.night*(1-hd.day));if(++q%40===0&&hd.fs!==fs){fs=hd.fs;scrivi()}})});
+
 /* ======== src/09z_world_tail.js ======== */
 /* ---------- quello che il gioco vede del mondo ---------- */
 return {
@@ -5016,7 +5032,7 @@ function fuga(carId,carCol,opt){return new Promise(done=>{
  const dome=new THREE.Mesh(keep(new THREE.SphereGeometry(4000,40,24)),skyM);dome.frustumCulled=false;dome.renderOrder=-10;
  {const s2=new THREE.Scene(),d2=new THREE.Mesh(keep(new THREE.SphereGeometry(50,32,16)),skyM);s2.add(d2);const pm=new THREE.PMREMGenerator(R),rt=pm.fromScene(s2,0.02,0.1,100);sc.environment=rt.texture;trash.push(rt);pm.dispose()}
  sc.add(dome);sc.fog=new THREE.FogExp2(C('#6b4c5c').getHex(),0.00105);sc.fog.color.setRGB(0.26,0.15,0.17);if(NOTTE)sc.fog.color.setRGB(.035,.034,.055);
- const hemi=new THREE.HemisphereLight(0x8a9ce8,0x3a2e2c,0.42),sun=new THREE.DirectionalLight(0xff9a5c,0.95);sc.add(hemi,sun,sun.target);if(NOTTE){sun.color.set(0x9fb4ff);sun.intensity=.62;hemi.intensity=.5}if(hi){sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);const q=sun.shadow.camera;q.left=q.bottom=-46;q.right=q.top=46;q.near=1;q.far=260;sun.shadow.bias=-0.0006;sun.shadow.normalBias=0.05}
+ const hemi=new THREE.HemisphereLight(0x8a9ce8,0x3a2e2c,0.42),sun=new THREE.DirectionalLight(0xff9a5c,0.95);sc.add(hemi,sun,sun.target);if(NOTTE){sun.color.set(0x9fb4ff);sun.intensity=.62;hemi.intensity=.5}if(hi&&!HDX.noOmbre){sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);const q=sun.shadow.camera;q.left=q.bottom=-46;q.right=q.top=46;q.near=1;q.far=260;sun.shadow.bias=-0.0006;sun.shadow.normalBias=0.05}
  /* ---- texture disegnate ---- */
  const tex=(w,h,fn,rep,lin)=>{const c=canvas(w,h),g=c.getContext('2d');fn(g,w,h);const t=keep(new THREE.CanvasTexture(c));t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=HDX.maxAniso||4;if(!lin)t.encoding=THREE.sRGBEncoding;if(rep)t.repeat.set(rep[0],rep[1]);return t};
  const grain=(g,w,h,n,a,b,al)=>{for(let i=0;i<n;i++){const v=a+rng()*(b-a)|0;g.fillStyle=`rgba(${v},${v},${v},${al})`;const r=rng()*1.8+0.4;g.fillRect(rng()*w,rng()*h,r,r)}};
@@ -7540,6 +7556,18 @@ let CMD=null;
 function showCmd(){return new Promise(r=>{const c=$('#cmd');c.innerHTML='<div class="box"><h3>COMANDI</h3><div class="cols scr">'+COMANDI.map(([t,L])=>`<section><h4>${t}</h4>${L.map(([k,d])=>`<div class="r"><span class="k">${k.split('|').map(q=>`<kbd>${q}</kbd>`).join(' ')}</span><span>${d}</span></div>`).join('')}</section>`).join('')+`</div><button class="btn" id="bCmd">INDIETRO</button></div>`;c.hidden=false;scorri(c.querySelector('.scr'));CMD=()=>{CMD=null;c.hidden=true;PRESS.length=0;r()};$('#bCmd').onclick=()=>CMD&&CMD()})}
 function cmdInput(){while(PRESS.length){const p=PRESS.shift();if(p==='MENU'||p==='OK'&&!isTouch){CMD();return}}}
 async function pauseFuga(){sirenUpdate(0,.1);if(AC)engineUpdate(null,0,0,false);const pr=choose('PAUSA · la fuga',['Riprendi','Comandi','Musica: '+(SET.music?'SÌ':'NO'),'Grafica e FPS']);DLG.esc=true;const c=await pr;if(c===1){await showCmd();return pauseFuga()}if(c===3){await menuGrafica();return pauseFuga()}if(c===2){SET.music=!SET.music;saveSet();musLabel()}}
+/* ---------------- guasti: il gioco non deve mai restare congelato =====================
+   Un errore in un fotogramma non ferma i successivi: si annota e si va avanti. Se la scheda video perde la grafica si salva e si riparte, con le ombre leggere. */
+const DIARIO={leggi(){try{return JSON.parse(localStorage.getItem('pc-diario')||'[]')}catch(_){return[]}},
+ scrivi(t){const L=this.leggi();L.push({t:new Date().toISOString().slice(0,16),q:HDX.q,o:HDX.noOmbre?0:1,f:S?S.ph:'titolo',x:t});try{localStorage.setItem('pc-diario',JSON.stringify(L.slice(-8)))}catch(_){}},
+ ultimo(){const L=this.leggi(),u=L[L.length-1];return u?' Ultimo guasto ('+u.t.replace('T',' ')+'): '+u.x.slice(0,90)+'.':''}};
+const GUASTI=new Set();function guasto(e){const k=String(e&&e.message||e).slice(0,120);if(GUASTI.has(k))return;GUASTI.add(k);DIARIO.scrivi(k+' · '+String(e&&e.stack||'').split('\n').slice(1,3).map(r=>(/at (\S+)/.exec(r)||[])[1]||'').join('<'));setTimeout(()=>{throw e})}
+let PERSA=false;function graficaPersa(){if(PERSA)return;PERSA=true;let L=[];try{L=JSON.parse(sessionStorage.getItem('pc-perse')||'[]').filter(t=>Date.now()-t<180000);L.push(Date.now());sessionStorage.setItem('pc-perse',JSON.stringify(L))}catch(_){}
+ DIARIO.scrivi('la scheda video ha perso la grafica');save();try{if(!HDX.noOmbre)localStorage.setItem('pc-ombre','0');else localStorage.setItem(HDX.D.KEY,'media')}catch(_){}
+ const basta=L.length>=3,d=document.createElement('div');d.id='persa';d.style.cssText='position:fixed;inset:0;z-index:200;display:grid;place-items:center;text-align:center;background:#0a0a10;color:#fff;font:600 20px/1.45 Roboto,system-ui,sans-serif;padding:24px';
+ d.textContent=basta?'La scheda video si è fermata tre volte. La partita è salva: chiudi del tutto il gioco (o Chrome) e riaprilo.':'La scheda video si è fermata. La partita è salva: riparto con una grafica più leggera, poi tocca CONTINUA.';document.body.appendChild(d);
+ if(AC)try{AC.suspend()}catch(_){}if(!basta)setTimeout(()=>location.reload(),2600)}
+renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();if(document.hidden)document.addEventListener('visibilitychange',()=>graficaPersa(),{once:true});else graficaPersa()});
 /* ---------------- grafica: qualità, risoluzione, contatore dei fotogrammi, scheda video in uso ---------------- */
 const SCHEDA=(()=>{try{const g=renderer.getContext(),e=g.getExtension('WEBGL_debug_renderer_info');let n=e?g.getParameter(e.UNMASKED_RENDERER_WEBGL):'';const m=/ANGLE \([^,]*, *([^,]+)/.exec(n);if(m)n=m[1];return n.replace(/ Direct3D.*| \(0x.*| OpenGL.*|\(R\)|\(TM\)/g,'').trim()}catch(_){return''}})();
 const INTEGR=/Intel.*(UHD|HD|Iris|Graphics)|Radeon(\(TM\))? Graphics|AMD Radeon \d{3}M/i.test(SCHEDA);
@@ -7547,8 +7575,8 @@ let fpsN=0,fpsT=performance.now(),fpsV=0;function fpsTick(){fpsN++;const n=perfo
 function fpsCambia(){SET.fps=!SET.fps;saveSet();fpsT=0}
 addEventListener('keydown',e=>{if(e.key==='F8'){e.preventDefault();fpsCambia()}});
 async function menuGrafica(){for(let sel=0;;){const Q=['ultra','alta','media'],H=window.__hd,din=H.settings[1];
-  const pr=choose((SCHEDA?'Scheda video: '+SCHEDA+'. ':'')+(INTEGR&&!isTouch?'È quella integrata: se il PC ne ha una più potente, usa la versione Windows. ':'')+'Ora: '+fpsV+' FPS.',['Qualità: '+HDX.q.toUpperCase(),'Risoluzione automatica: '+din.get().toUpperCase(),'Mostra gli FPS: '+(SET.fps?'SÌ':'NO'),'Indietro'],'GRAFICA');DLG.sel=sel;DLG.esc=true;DLG.escV=3;drawDlg();const c=await pr;
-  if(c===0)HDX.setQuality(Q[(Q.indexOf(HDX.q)+1)%3],true);else if(c===1)din.set(din.get()==='No'?'Sì':'No');else if(c===2)fpsCambia();else return;sel=c;await new Promise(r=>setTimeout(r,60))}}
+  const pr=choose((SCHEDA?'Scheda video: '+SCHEDA+'. ':'')+(INTEGR&&!isTouch?'È quella integrata: se il PC ne ha una più potente, usa la versione Windows. ':'')+'Ora: '+fpsV+' FPS.'+DIARIO.ultimo(),['Qualità: '+HDX.q.toUpperCase(),'Risoluzione automatica: '+din.get().toUpperCase(),'Mostra gli FPS: '+(SET.fps?'SÌ':'NO'),'Ombre: '+(HDX.noOmbre?'LEGGERE':'COMPLETE')+' (riavvia)','Indietro'],'GRAFICA');DLG.sel=sel;DLG.esc=true;DLG.escV=4;drawDlg();const c=await pr;
+  if(c===0)HDX.setQuality(Q[(Q.indexOf(HDX.q)+1)%3],true);else if(c===1)din.set(din.get()==='No'?'Sì':'No');else if(c===2)fpsCambia();else if(c===3){try{localStorage.setItem('pc-ombre',HDX.noOmbre?'1':'0')}catch(_){}save();location.reload();return}else return;sel=c;await new Promise(r=>setTimeout(r,60))}}
 async function pauseMenu(){if(DLG||CMD)return;const LS=lasciabile();const pr=choose('PAUSA · '+(S.ph==='libero'?'città libera, '+ANNI[S.atto||1]:['','Atto I','Atto II','Atto III','Atto IV','Atto V'][S.atto||1]),['Riprendi','Comandi','Mappa','Grafica e FPS','Musica: '+(SET.music?'SÌ':'NO'),'Effetti sonori: '+(SET.sfx?'SÌ':'NO')].concat(isTouch?['Guida: '+GUIDE_TEL[guidaTel()]]:[],LS?['Lascia la missione']:[],['Salva e torna al titolo']));DLG.esc=true;const c=await pr;
  if(LS&&c===(isTouch?7:6))return lasciaMissione();
  if(c===1){await showCmd();return pauseMenu()}
@@ -7581,16 +7609,17 @@ let last=performance.now();
 const tall=matchMedia('(orientation:portrait)'),upright=()=>isTouch&&tall.matches;
 /* telefono in verticale: gioco e suoni in pausa finché non lo si gira */
 tall.addEventListener('change',()=>{if(!isTouch||!AC)return;if(tall.matches)AC.suspend();else if(!document.hidden)AC.resume()});
-function frame(t){requestAnimationFrame(frame);fpsTick();const dt=Math.min(0.05,(t-last)/1000);last=t;if(upright()){PRESS.length=0;return}
+function frame(t){requestAnimationFrame(frame);try{giro(t)}catch(e){guasto(e)}}
+function giro(t){fpsTick();const dt=Math.min(0.05,(t-last)/1000);last=t;if(upright()){PRESS.length=0;return}
  if(!$('#title').hidden){titleT+=dt;const F=WORLD.FOLLOW;F.title=true;F.shakeX=F.shakeZ=0;F.x=OX+30+Math.sin(titleT*0.05)*12;F.z=OZ+70-(titleT*0.5)%50;WORLD.update(null);WORLD.draw(dt);return}
  if(CARD)return;if(INTRO){introTick(dt);return}if(CMD){cmdInput();return}if(GIOCO){giocoInput();return}
  if(FUGA){if(DLG)dlgInput();else if(PRESS.includes('MENU')){PRESS.length=0;pauseFuga()}else{PRESS.length=0;etichette();FUGA.frame(dt)}return}
- if(DLG){dlgInput();}else if(S&&$('#end').hidden&&$('#mapw').hidden)gameTick(dt);else if(S&&!$('#mapw').hidden){const p=PRESS.splice(0);if(p.includes('MAP')||p.includes('MENU')||p.includes('OK'))$('#mapw').hidden=true}else PRESS.length=0;
- if(!S)return;camTick(dt);hudTick(dt);if(SET.music)musicTick();WORLD.draw(dt)}
+ if(DLG){dlgInput();}else if(S&&$('#end').hidden&&$('#mapw').hidden){try{gameTick(dt)}catch(e){guasto(e)}}else if(S&&!$('#mapw').hidden){const p=PRESS.splice(0);if(p.includes('MAP')||p.includes('MENU')||p.includes('OK'))$('#mapw').hidden=true}else PRESS.length=0;
+ if(!S)return;try{camTick(dt);hudTick(dt);if(SET.music)musicTick()}catch(e){guasto(e)}WORLD.draw(dt)}
 requestAnimationFrame(frame);
 WORLD.setToast(t=>toast(t));
 let CLX=null,clxT=0;// clacson tenuto premuto
-window.__pc={scene,SALA,mareMosso,abusivo,salaMenu,viaVicina,get FILM_SEMAFORO(){return filmSemaforo(true)},get FILM_CINZIA(){return filmCinzia()},pedHurt,CAB5,SEM5,PONTI5,chiudiPonte,ponti5Via,BLK5,atto5Mondo,A5BACK,fine5,torna5,chi5,get FILM_PONTI5(){return FILM_PONTI5},get FILM_CASA5(){return FILM_CASA5},get FILM_STRADE(){return FILM_STRADE},get FILM_RE(){return filmRe()},get FILM_PATTO(){return filmPatto()},get FILM_MOLO(){return filmMolo()},GARAGE,garageLista,garageFuori,garageMenu,mancano,PERSONE,STEPS,guzziCasa,guzziTick,provaFatta,dono,sottoIPini,fiducia,pagaPacco,parteRoma,sarOttantadue,sarNome,sarCortile,sarMani,sarRoma,sarFirma,sarRagazzo,quadernetto,oblio,bustaCircolo,corsaCalessi,garaVista,garaRifai,CAMG,carminParla,carmDove,get CARM(){return CARM},get CAVG(){return CAVG},PIL,GARA,garaTick,TRAM,mondo88,atto4Mondo,A4BACK,BLOCCHI,fugaVia,POSTI4,posto4,get FILM_VIADOTTO(){return FILM_VIADOTTO},get FILM_TRENO(){return FILM_TRENO},get FILM_MILANO(){return FILM_MILANO},get FILM_BLOCCO(){return FILM_BLOCCO},get FILM_LONDRA(){return FILM_LONDRA},get FILM_PARTENZA(){return FILM_PARTENZA},get FILM_CARTELLA(){return filmCartella()},get FILM_TAXI(){return filmTaxi()},get FILM_FINE4(){return FILM_FINE4},newVeh,RAMPA,clacson,kmhDi,HDX,VOLI,passaTempo,oraN,bancoTira,smVal,mazzo,IMP,impegno,dovImp,lasciaMissione,lasciabile,atto2Mondo,atto3Mondo,scopa,setteMezzo,puntoBanco,roulette,get GIOCO(){return GIOCO},VZ,CORPO,crollo,filmPartita,amichevole,get FILM_PARTITA(){return filmPartita({avv:'Dinamo Spalato',p:2,a:1,g:[['P','Rebonetti'],['A','Petrić'],['P','Paganucci']]})},get LUL(){return LUL},get SVE(){return SVE},viziNotte,SET,wasted,FUM,vitaTick,VITA,fumetto,scegliVoce,sfx,makeCar,carDetail,setCarBrake,updateCarWheels,burnCar,addFlag,MODELS,paintMat,step:(n,dt)=>{for(let i=0;i<n;i++){if(DLG)break;gameTick(dt||0.05)}},get S(){return S},PL,VEH,PEDS,PICKS,PLACES,LM,M,go,STEPS,OBJ,addHeat,lvl,giveWeapon,newGame,T,G,WORLD,streetAt,quartiere,joy:JOY,fits,enter:enterCar,LANE,TRENO,sponda,fuoriVista,addTraffic,fuga,reachable,CAB,get GIRO(){return GIRO},get RAP(){return RAP},CABT,MARCHI,autista,guidaTel,LEV:levettaVolante,get DLG(){return DLG},get INTRO(){return INTRO},get INTRO_SHOTS(){return INTRO?INTRO.shots:INTRO_SHOTS},filmato,get FILM_CASSA(){return FILM_CASSA},get FILM_CORRIDOIO(){return FILM_CORRIDOIO},get FILM_VELLUTO(){return FILM_VELLUTO},get FILM_ROMA(){return FILM_ROMA},S4,get FILM_CORTILE(){return FILM_CORTILE},press:PRESS,freeSpot:freeSpotNear,riparti,busted,wasted,keys:KEYS,get FUGA(){return FUGA}};
+window.__pc={scene,DIARIO,guasto,SALA,mareMosso,abusivo,salaMenu,viaVicina,get FILM_SEMAFORO(){return filmSemaforo(true)},get FILM_CINZIA(){return filmCinzia()},pedHurt,CAB5,SEM5,PONTI5,chiudiPonte,ponti5Via,BLK5,atto5Mondo,A5BACK,fine5,torna5,chi5,get FILM_PONTI5(){return FILM_PONTI5},get FILM_CASA5(){return FILM_CASA5},get FILM_STRADE(){return FILM_STRADE},get FILM_RE(){return filmRe()},get FILM_PATTO(){return filmPatto()},get FILM_MOLO(){return filmMolo()},GARAGE,garageLista,garageFuori,garageMenu,mancano,PERSONE,STEPS,guzziCasa,guzziTick,provaFatta,dono,sottoIPini,fiducia,pagaPacco,parteRoma,sarOttantadue,sarNome,sarCortile,sarMani,sarRoma,sarFirma,sarRagazzo,quadernetto,oblio,bustaCircolo,corsaCalessi,garaVista,garaRifai,CAMG,carminParla,carmDove,get CARM(){return CARM},get CAVG(){return CAVG},PIL,GARA,garaTick,TRAM,mondo88,atto4Mondo,A4BACK,BLOCCHI,fugaVia,POSTI4,posto4,get FILM_VIADOTTO(){return FILM_VIADOTTO},get FILM_TRENO(){return FILM_TRENO},get FILM_MILANO(){return FILM_MILANO},get FILM_BLOCCO(){return FILM_BLOCCO},get FILM_LONDRA(){return FILM_LONDRA},get FILM_PARTENZA(){return FILM_PARTENZA},get FILM_CARTELLA(){return filmCartella()},get FILM_TAXI(){return filmTaxi()},get FILM_FINE4(){return FILM_FINE4},newVeh,RAMPA,clacson,kmhDi,HDX,VOLI,passaTempo,oraN,bancoTira,smVal,mazzo,IMP,impegno,dovImp,lasciaMissione,lasciabile,atto2Mondo,atto3Mondo,scopa,setteMezzo,puntoBanco,roulette,get GIOCO(){return GIOCO},VZ,CORPO,crollo,filmPartita,amichevole,get FILM_PARTITA(){return filmPartita({avv:'Dinamo Spalato',p:2,a:1,g:[['P','Rebonetti'],['A','Petrić'],['P','Paganucci']]})},get LUL(){return LUL},get SVE(){return SVE},viziNotte,SET,wasted,FUM,vitaTick,VITA,fumetto,scegliVoce,sfx,makeCar,carDetail,setCarBrake,updateCarWheels,burnCar,addFlag,MODELS,paintMat,step:(n,dt)=>{for(let i=0;i<n;i++){if(DLG)break;gameTick(dt||0.05)}},get S(){return S},PL,VEH,PEDS,PICKS,PLACES,LM,M,go,STEPS,OBJ,addHeat,lvl,giveWeapon,newGame,T,G,WORLD,streetAt,quartiere,joy:JOY,fits,enter:enterCar,LANE,TRENO,sponda,fuoriVista,addTraffic,fuga,reachable,CAB,get GIRO(){return GIRO},get RAP(){return RAP},CABT,MARCHI,autista,guidaTel,LEV:levettaVolante,get DLG(){return DLG},get INTRO(){return INTRO},get INTRO_SHOTS(){return INTRO?INTRO.shots:INTRO_SHOTS},filmato,get FILM_CASSA(){return FILM_CASSA},get FILM_CORRIDOIO(){return FILM_CORRIDOIO},get FILM_VELLUTO(){return FILM_VELLUTO},get FILM_ROMA(){return FILM_ROMA},S4,get FILM_CORTILE(){return FILM_CORTILE},press:PRESS,freeSpot:freeSpotNear,riparti,busted,wasted,keys:KEYS,get FUGA(){return FUGA}};
 
 /* ======== src/72_tocco.js ======== */
 /* ---------------- telefono: ogni pulsante dice cosa fa in quel momento, e alla prima partita una guida indica i comandi veri ---------------- */
