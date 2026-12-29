@@ -137,6 +137,13 @@ PATCH = {
   ("if (e.key === 'p' || e.key === 'P' || e.key === 'F10')", "if (e.key === 'F10')"),
   ("const ERA = { 1: {", "const ERA = { pc: { warm: 0.32, sat: 1.2, tint: [1.0, 0.965, 1.07], lift: [0.008, 0.004, 0.026] }, 1: {"),
   ("const era = ERA[ACT] || ERA[1]", "const era = ERA.pc"),
+  # Atto V: fotografia scura (hd.scuroT dice quanto, da 0 a 1; sta in src/67c_atto5.js). Neri pieni, colori spenti, restano accesi i rossi e i lampioni
+  ("uWarm: { value: 1 }, uTint:", "uWarm: { value: 1 }, uNoir: { value: 0 }, uCaldo: { value: 0.57 }, uTint:"),
+  ("uHdr, uSat, uWarm; uniform vec3 uTint", "uHdr, uSat, uWarm, uNoir, uCaldo; uniform vec3 uTint"),
+  ("col += uLift * ( 1.0 - col );", "col += uLift * ( 1.0 - col ) * ( 1.0 - uNoir );\n        if ( uNoir > 0.0 ) { float l2 = dot( col, vec3( 0.2126, 0.7152, 0.0722 ) ), caldo = smoothstep( 0.04, 0.3, col.r - max( col.g * 0.8, col.b ) ); col = mix( col, mix( vec3( l2 ) * vec3( 0.93, 1.0, 1.06 ), col, 0.3 + uCaldo * caldo ), uNoir ); }"),
+  ("col = mix( col, col * col * ( 3.0 - 2.0 * col ), 0.18 );", "col = mix( col, col * col * ( 3.0 - 2.0 * col ), 0.18 + ( 0.62 - uCaldo * 0.5 ) * uNoir );"),
+  ("1.0 - r2 * 1.25, uVig", "1.0 - r2 * ( 1.25 + 0.85 * uNoir ), uVig"),
+  ("fu.uWarm.value = era.warm;", "fu.uWarm.value = era.warm; { const k = hd.scuroT ? hd.scuroT() : 0; hd.scuro = hd.dbgCam ? k : (hd.scuro || 0) + (k - (hd.scuro || 0)) * 0.06; if (hd.scuro < 0.002) hd.scuro = 0; fu.uNoir.value = hd.scuro; if (hd.scuro) { const g = 1 - Math.min(1, hd.night * 1.4); fu.uCaldo.value = 0.62 - 0.5 * g; fu.uExposure.value *= (1 + hd.scuro * (0.16 - 0.56 * g)) * (hd.luceT ? hd.luceT() : 1); if (cfg.grain) fu.uGrain.value = 0.03 + 0.035 * hd.scuro; } }"),
    ],
 }
 def mod(p):

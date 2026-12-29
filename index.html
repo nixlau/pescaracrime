@@ -3778,9 +3778,9 @@ HDX.safe('resa', () => {
   const caps = renderer.capabilities, ext = renderer.extensions;
   const hdr = hd.gl2 && ext.has && (ext.has('EXT_color_buffer_float') || ext.has('EXT_color_buffer_half_float'));
   const FinalShader = {
-    uniforms: { tDiffuse: { value: null }, uExposure: { value: 1 }, uTime: { value: 0 }, uGrain: { value: 0.035 }, uVig: { value: 1 }, uTilt: { value: 0 }, uHdr: { value: hdr ? 1 : 0 }, uSat: { value: 1.16 }, uWarm: { value: 1 }, uTint: { value: new THREE.Vector3(1, 1, 1) }, uLift: { value: new THREE.Vector3() }, uRes: { value: new THREE.Vector2(1, 1) } },
+    uniforms: { tDiffuse: { value: null }, uExposure: { value: 1 }, uTime: { value: 0 }, uGrain: { value: 0.035 }, uVig: { value: 1 }, uTilt: { value: 0 }, uHdr: { value: hdr ? 1 : 0 }, uSat: { value: 1.16 }, uWarm: { value: 1 }, uNoir: { value: 0 }, uCaldo: { value: 0.57 }, uTint: { value: new THREE.Vector3(1, 1, 1) }, uLift: { value: new THREE.Vector3() }, uRes: { value: new THREE.Vector2(1, 1) } },
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }',
-    fragmentShader: `uniform sampler2D tDiffuse; uniform float uExposure, uTime, uGrain, uVig, uTilt, uHdr, uSat, uWarm; uniform vec3 uTint, uLift; uniform vec2 uRes; varying vec2 vUv;
+    fragmentShader: `uniform sampler2D tDiffuse; uniform float uExposure, uTime, uGrain, uVig, uTilt, uHdr, uSat, uWarm, uNoir, uCaldo; uniform vec3 uTint, uLift; uniform vec2 uRes; varying vec2 vUv;
       vec3 aces( vec3 x ){ return clamp( ( x * ( 2.51 * x + 0.03 ) ) / ( x * ( 2.43 * x + 0.59 ) + 0.14 ), 0.0, 1.0 ); }
       vec3 srgb( vec3 c ){ return mix( c * 12.92, 1.055 * pow( c, vec3( 1.0 / 2.4 ) ) - 0.055, step( vec3( 0.0031308 ), c ) ); }
       void main(){
@@ -3799,10 +3799,11 @@ HDX.safe('resa', () => {
         float l = dot( col, vec3( 0.2126, 0.7152, 0.0722 ) );
         col = mix( vec3( l ), col, uSat );
         col *= vec3( 1.0 + uWarm * 0.05, 1.0 + uWarm * 0.012, 1.0 - uWarm * 0.05 ) * uTint;
-        col += uLift * ( 1.0 - col );
+        col += uLift * ( 1.0 - col ) * ( 1.0 - uNoir );
+        if ( uNoir > 0.0 ) { float l2 = dot( col, vec3( 0.2126, 0.7152, 0.0722 ) ), caldo = smoothstep( 0.04, 0.3, col.r - max( col.g * 0.8, col.b ) ); col = mix( col, mix( vec3( l2 ) * vec3( 0.93, 1.0, 1.06 ), col, 0.3 + uCaldo * caldo ), uNoir ); }
         col = srgb( clamp( col, 0.0, 1.0 ) );
-        col = mix( col, col * col * ( 3.0 - 2.0 * col ), 0.18 );
-        col *= mix( 1.0, 1.0 - r2 * 1.25, uVig );
+        col = mix( col, col * col * ( 3.0 - 2.0 * col ), 0.18 + ( 0.62 - uCaldo * 0.5 ) * uNoir );
+        col *= mix( 1.0, 1.0 - r2 * ( 1.25 + 0.85 * uNoir ), uVig );
         float n = fract( sin( dot( uv * uRes + fract( uTime * 7.31 ) * 113.0, vec2( 12.9898, 78.233 ) ) ) * 43758.5453 );
         col += ( n - 0.5 ) * uGrain;
         gl_FragColor = vec4( col, 1.0 );
@@ -4069,7 +4070,7 @@ HDX.safe('resa', () => {
       finalPass.uniforms.uExposure.value = hdr ? hd.exposure : 1; renderer.toneMappingExposure = hdr ? 1 : hd.exposure; finalPass.uniforms.uTime.value = hd.t;
       finalPass.uniforms.uGrain.value = cfg.grain ? 0.03 : 0; finalPass.uniforms.uTilt.value = cfg.tilt && S && !CINE ? 1 : 0;
       finalPass.uniforms.uRes.value.set(renderer.domElement.width, renderer.domElement.height);
-      const era = ERA.pc, fu = finalPass.uniforms; fu.uWarm.value = era.warm; fu.uSat.value = era.sat; fu.uTint.value.fromArray(era.tint); fu.uLift.value.fromArray(era.lift);
+      const era = ERA.pc, fu = finalPass.uniforms; fu.uWarm.value = era.warm; { const k = hd.scuroT ? hd.scuroT() : 0; hd.scuro = hd.dbgCam ? k : (hd.scuro || 0) + (k - (hd.scuro || 0)) * 0.06; if (hd.scuro < 0.002) hd.scuro = 0; fu.uNoir.value = hd.scuro; if (hd.scuro) { const g = 1 - Math.min(1, hd.night * 1.4); fu.uCaldo.value = 0.62 - 0.5 * g; fu.uExposure.value *= (1 + hd.scuro * (0.16 - 0.56 * g)) * (hd.luceT ? hd.luceT() : 1); if (cfg.grain) fu.uGrain.value = 0.03 + 0.035 * hd.scuro; } } fu.uSat.value = era.sat; fu.uTint.value.fromArray(era.tint); fu.uLift.value.fromArray(era.lift);
       if (bloom) { bloom.strength = 0.14 + night * 0.34; bloom.radius = 0.32; bloom.threshold = hdr ? 3.2 - night * 2.1 : 0.85; }
       composer.render(hd.dt);
     } else { renderer.toneMappingExposure = hd.exposure; origRender(scene, cam); }
@@ -6860,6 +6861,10 @@ async function fine5(k){const F=S.flags;S.ph='wait';BLK5.via();GARA.vista=false;
  schedaFine(FINALI5[k],'PESCARA CRIME, fine. Pescara, giovedì 8 agosto 1991. '+T,[['Finali visti',n+' su 3'],['Alla cabina',{gettone:'Tonino',madre:'la madre di Tonino',nessuno:'nessuno'}[com5()]],['Cesidio',{resta:'rimasto con te',via:'di là dal mare',solo:'ripreso alla rete'}[F.cella]||'mai conosciuto'],['Il Saraceno',{partito:'a Londra',preso:'tornato dai suoi',consegnato:'in carcere'}[F.sar88]||'chissà'],['Lire in tasca',fmtL(S.lire)],['Salti del fiume',S.salti||0],['Collezione',S.coll.length+'/'+NMOD],['Arresti · Ricoveri',S.busted+' · '+S.wasted]],
   n<3?'La storia finisce qui, dopo nove anni. All\'ultimo semaforo però ci sono altre strade: puoi tornarci quando vuoi, anche adesso.':'Le hai prese tutte e tre, le strade. Pescara resta aperta: il mare è dove l\'avevi lasciato.',[['bSem','TORNA AL SEMAFORO',()=>{JUKE.stop(1200);chiudiFine();torna5()}],['bEnd','RESTA NEL 1991',()=>{JUKE.stop(1200);chiudiFine();if(!S.next)impegno('x3',true)}]])}
 async function torna5(){S.next=null;S.ph='wait';await loadCard('L\'ULTIMO SEMAFORO','PESCARA · 8 AGOSTO 1991, LE QUATTRO DEL MATTINO','Il giallo lampeggia. Le strade sono sempre tre.',2200,()=>{if(PL.car)exitCarForce();sgombra(true);giorno(0);S.clock=28*60+8;const c=PLACES.casatua;placeOnFoot(...freeSpotNear(c.x+.5,c.z+1.5))});go('x3')}
+/* fotografia dell'atto: scura, contrastata, quasi senza colore. Piena nei filmati, un po' meno quando si gioca, così la strada e le guardie si leggono anche sul telefono */
+/* luce:n in un'inquadratura la schiarisce, quando al buio non si capirebbe chi c'è */
+HDX.luceT=()=>INTRO&&INTRO.shots&&INTRO.shots[INTRO.i]&&INTRO.shots[INTRO.i].luce||1;
+HDX.scuroT=()=>!S||S.atto!==5?0:INTRO?1:.7;
 
 /* ======== src/67d_evasione.js ======== */
 /* ===================== Atto V · San Donato: l'evasione (domenica 28 luglio 1991, Sant'Andrea) =====================
@@ -6955,7 +6960,7 @@ const FILM_CARCERE=[
 for(const s of FILM_CARCERE){s.chi='CARCERE DI SAN DONATO';s.fermo=s.vuota=true}
 function filmMuro(){const due=S.flags.cella==='con',U=C=>[cUomo(C,TU5,6.8,217,6.8,219)].concat(due?[cUomo(C,CES,7.7,217,7.7,219)]:[]),L=[
  {da:[10.8,1.7,214.7],a:[10.4,2.2,214.6],guarda:[7.2,1.7,217.4],verso:[7.2,2.6,217.8],dur:5,ora:1446,cast:C=>{CAR().spenti=true;const P=U(C),f=fuochiFilm(12,8.5,226,7,3.6);return(t,dt)=>{f(dt);P.forEach((q,i)=>{const k=clamp((t-.3-i*.9)/2.2,0,1),s=clamp((t-2.7-i*.9)/.8,0,1);q.g.position.set((i?7.7:6.8)-(i?.6*(1-k):0),2*k,216.75+.75*Math.min(1,k*1.6)+s*.55);q.g.rotation.y=Math.PI;q.st.arms[0].rotation.x=q.st.arms[1].rotation.x=k<1&&k>0?-2.2+Math.sin(t*11+i)*.5:0})}},voce:'In cima ci sono i mattoni nuovi, un secchio e una bottiglia di birra. Ancora fresca.'},
- {da:[12.6,1.1,221.3],a:[12.3,.9,221.1],guarda:[7.2,1.7,218.8],verso:[8.6,.8,219.6],dur:5,ora:1447,cast:C=>{const P=U(C),f=fuochiFilm(6,7.5,206,5,3.6);return(t,dt)=>{f(dt);P.forEach((q,i)=>{const a=t-.5-i*1.1,k=clamp(a/.62,0,1),v=Math.max(0,a-1);q.g.visible=a>0;q.g.position.set((i?7.7:6.8)+v*(due?1.1:2.1),2.3*(1-k*k),218.8+k*.9);q.g.rotation.y=v>0?-Math.PI/2:Math.PI;const w=v>0?Math.sin(t*9+i):0;q.st.legs[0].rotation.x=w*.6;q.st.legs[1].rotation.x=-w*.6})}},voce:'Visto da fuori, è più basso.'}];for(const s of L){s.chi='IL MURO';s.fermo=s.vuota=true}return L}
+ {da:[12.6,1.1,221.3],a:[12.3,.9,221.1],guarda:[7.2,1.7,218.8],verso:[8.6,.8,219.6],dur:5,ora:1447,cast:C=>{const P=U(C),f=fuochiFilm(6,7.5,206,5,3.6);return(t,dt)=>{f(dt);P.forEach((q,i)=>{const a=t-.5-i*1.1,k=clamp(a/.62,0,1),v=Math.max(0,a-1);q.g.visible=a>0;q.g.position.set((i?7.7:6.8)+v*(due?1.1:2.1),2.3*(1-k*k),218.8+k*.9);q.g.rotation.y=v>0?-Math.PI/2:Math.PI;const w=v>0?Math.sin(t*9+i):0;q.st.legs[0].rotation.x=w*.6;q.st.legs[1].rotation.x=-w*.6})}},voce:'Visto da fuori, è più basso.'}];for(const s of L){s.chi='IL MURO';s.luce=2.1;s.fermo=s.vuota=true}return L}
 
 /* ======== src/68_vizi.js ======== */
 /* ===================== VIZI E SCELTE: bere, giocare, comprare compagnia, Via Tavo, la partita =====================
