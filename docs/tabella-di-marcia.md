@@ -66,7 +66,8 @@
 ## Atto V · L'Ultimo Semaforo (1991)
 - [x] Assedio sui ponti, tre finali, la cabina di Via Tavo
 - [x] Boom! Sala Giochi sul lungomare sud, con due macchine nostre e la storia di Cinzia
-- [ ] Prova di Nicola: tempi dei ponti e durezza del Bar Sport
+- [x] Carcere di San Donato sulla mappa ed evasione all'inizio dell'atto
+- [ ] Prova di Nicola: evasione, tempi dei ponti e durezza del Bar Sport
 
 ## Tecnica
 - [ ] Palazzi fatti su misura come il Sacro Cuore: Questura, Astoria, Casa Volante, Bar Sport, Ospedale, Autosilo, Falegnameria

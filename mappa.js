@@ -140,6 +140,10 @@ for(const s of SP){if(POI[s.id]||!s.n)continue;const[x0,z0,x1,z1]=s.r,cx=(x0+x1+
  for(let z=z0-1;z<=z1+1;z++)for(let x=x0-1;x<=x1+1;x++){if(x>=x0&&x<=x1&&z>=z0&&z<=z1)continue;const t=G[z]&&G[z][x];if(t!=='W'&&t!=='P')continue;
   let rd=0;for(const[dx,dz]of[[1,0],[-1,0],[0,1],[0,-1]])if(G[z+dz]&&(G[z+dz][x+dx]==='R'))rd=1;const d=Math.hypot(x+.5-cx,z+.5-cz)-rd*4+(x===x0-1||x===x1+1?0.2:0);if(d<bd){bd=d;best=[x,z]}}
  if(best)POI[s.id]={n:s.n,x:best[0],z:best[1]}}
+// CARCERE DI SAN DONATO: un isolato intero ai margini, tra San Donato e l'aeroporto. Muri, garitte e padiglione stanno in src/08d_carcere.js;
+// qui solo il terreno: dentro è cortile, a sud un campo incolto senza alberi fino alla strada
+paint(3,199,18,218,'F');paint(2,219,19,221,'F');paint(1,198,2,222,'F');
+POI.carcere={n:'CARCERE DI SAN DONATO',x:19,z:206};
 const shift=a=>a.map(([x,z,...r])=>[x+OX,z+OZ,...r]);
 const out={W,H,HP,OX,OZ,riverRows:[rz0,rz1],map:G.map(r=>r.join('')),mx:O.MAPD.mx.map(v=>v+OX),mz:O.MAPD.mz.map(v=>v+OZ),
  special:SP,poi:POI,streets:STREETS,roads:VIALE(ROADS),bridges:[...BR].map(k=>[k%W,Math.floor(k/W)]),

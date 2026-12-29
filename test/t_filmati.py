@@ -26,6 +26,10 @@ with sync_playwright() as p:
     pg.keyboard.up(" ");print('portone aperto:',ok,'| dopo il filmato si va avanti:',avanti("__pc.M.f===2&&!__pc.M.t"),pg.evaluate(ST),e)
     # la partenza per Londra e i due taxi
     pg.evaluate("(()=>{const P=__pc;P.S.ph='libero';P.S.flags.viad88=true;P.impegno('w6',true);P.IMP.w6.go()})()");print('partenza per Londra:',avanti("__pc.S.ph==='w6'&&!__pc.INTRO&&!__pc.CARD&&!__pc.DLG&&!__pc.M.t"),pg.evaluate(ST),e)
+    # l'evasione: dal Bar Sport (fine Atto IV) alla cella, poi il ponteggio, la strada, la pineta e la cabina
+    pg.evaluate("(()=>{const P=__pc;P.S.ph='libero';P.S.atto=4;P.S.flags.atto4=true;P.S.flags.sar88='consegnato';P.IMP.a5.go()})()");print('cella:',avanti("__pc.S.ph==='x0'&&__pc.M.f===1&&!__pc.M.t"),pg.evaluate(ST),'giorno',pg.evaluate("__pc.S.day"),'armi tolte',pg.evaluate("!__pc.S.own.mitra"),e)
+    pg.evaluate("(()=>{const P=__pc;P.EVA.apri(3);P.M.f=3;P.M.cad=P.M.con=true;P.M.su=true;P.M.tt=99;P.PL.x=6.8;P.PL.z=216.4;P.step(1,.05);P.press.push('ENTER');P.step(1,.05)})()");print('fuori dal muro:',avanti("__pc.S.ph==='x0b'&&!__pc.INTRO"),pg.evaluate("__pc.S.flags.cella+' '+__pc.EVA.p+' tetto '+__pc.HDX.CAR.tetto.visible"),pg.evaluate(ST),e)
+    pg.evaluate("(()=>{const P=__pc;P.S.heat=0;for(const v of[...P.VEH])if(v.kind==='police')v.x=-300;if(P.PL.car)P.exit();P.PL.x=110.6;P.PL.z=226;P.step(2,.05)})()");print('cabina:',avanti("__pc.S.ph==='x1'&&!__pc.CARD"),pg.evaluate("__pc.S.flags.cella+' giorno '+__pc.S.day+' armi '+JSON.stringify(__pc.S.flags.armi0)"),pg.evaluate(ST),e)
     # tutti gli altri, con la musica che chiede il gioco
     for n,m in CH:
         r=pg.evaluate("""async([n,m])=>{const P=__pc,L=P[n.replace('()','').replace(/^film(.*)$/,(a,b)=>'FILM_'+b.toUpperCase())];if(!L)return 'non esposto';P.S.ph='wait';let fine=false;const q=P.filmato(L,m===''?undefined:m==='false'?false:m.slice(1,-1)).then(()=>fine=true);for(let i=0;i<400&&!fine;i++){if(P.INTRO)P.INTRO.t=99;await new Promise(r=>setTimeout(r,60))}return fine&&!P.INTRO?'ok':'APPESO'}""",[n,m]);print(f'{n:18} {m or "notte":14}',r,e);e.clear()

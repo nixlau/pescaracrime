@@ -10,6 +10,8 @@ def rd(p): return (R / p).read_text(encoding='utf-8')
 # ---------- ritocchi ai moduli di atto3 (ogni patch deve trovare il suo testo, una volta sola) ----------
 PATCH = {
  'atto3/hd_32_natura.js': [
+  # niente cespugli nel cortile del carcere (src/08d_carcere.js)
+  ("    if (G[z][x] !== 'F' && G[z][x] !== 'G') continue; if (TREES.has(z * W + x)) continue;", "    if (G[z][x] !== 'F' && G[z][x] !== 'G') continue; if (TREES.has(z * W + x) || x > 2 && x < 19 && z > 198 && z < 219) continue;"),
   # gli alberi vicino al percorso della gara stanno a parte: in gara spariscono (src/06c_pista.js)
   ("    makeTree(cx, cz, r, isPine, blobs, trunks);\n", "    if (hd.GP.dist(x + 0.5, z + 0.5) < 5) { hd.GP.alberi.add(k); makeTree(cx, cz, r, isPine, blobsG, trunksG); } else { makeTree(cx, cz, r, isPine, blobs, trunks); (hd.ombreAlberi = hd.ombreAlberi || []).push([cx, cz]); }\n"),
   ("  for (const k of TREES) {\n", "  const blobsG = [], trunksG = [];\n  for (const k of TREES) {\n"),
@@ -148,9 +150,9 @@ def mod(p):
 WORLD = ['src/05_world_head.js', 'atto3/base_build.js', 'src/06_world_three.js', 'src/06b_fuorisede.js', 'atto3/hd_10_core.js', 'src/06c_pista.js', 'atto3/hd_20_models.js',
          'atto3/base_terreno.js', 'src/07_world_base.js',
          'atto3/hd_30_palazzi.js', 'atto3/hd_31_suolo.js', 'atto3/hd_32_natura.js', 'atto3/hd_33_luci.js', 'atto3/hd_34_luoghi.js',
-         'atto3/hd_36_pescara.js', 'atto3/hd_37_anni80.js', 'src/08_world_extra.js', 'src/08b_atto3.js', 'src/08c_atto4.js', 'src/09_world_render.js', 'atto3/hd_40_resa.js', 'src/09y_ombre.js', 'src/09z_world_tail.js']
+         'atto3/hd_36_pescara.js', 'atto3/hd_37_anni80.js', 'src/08_world_extra.js', 'src/08b_atto3.js', 'src/08c_atto4.js', 'src/08d_carcere.js', 'src/09_world_render.js', 'atto3/hd_40_resa.js', 'src/09y_ombre.js', 'src/09z_world_tail.js']
 GAME = ['src/00_core.js', 'src/01_audio.js', 'src/02_tracce.js'] + WORLD + ['src/10_bridge.js', 'src/20_cars.js', 'src/30_people.js', 'src/40_world.js', 'src/45_traffico.js', 'src/46_treno.js', 'src/48_rampa.js',
-         'src/50_combat.js', 'src/55_fuga.js', 'src/56_calesse.js', 'src/65_insegne.js', 'src/60_missions.js', 'src/62_baretto.js', 'src/62b_saraceno.js', 'src/63_atto2.js', 'src/63b_atto2.js', 'src/64_rapine.js', 'src/66_vita.js', 'src/67_atto3.js', 'src/67a_aeroporto.js', 'src/47_piloti.js', 'src/47b_gara.js', 'src/47d_tasti.js', 'src/47c_cruscotto.js', 'src/67b_atto4.js', 'src/67c_atto5.js', 'src/68_vizi.js', 'src/68c_marisa.js', 'src/68d_eriberto.js', 'src/68e_persone.js', 'src/65b_garage.js', 'src/69b_sala.js', 'src/68b_impegni.js', 'src/69_azzardo.js', 'src/70_ui.js', 'src/72_tocco.js', 'src/74_intro.js', 'src/74b_film3.js', 'src/74c_film4.js', 'src/74d_film5.js', 'src/74e_aggiunte.js', 'src/75_freghete.js']
+         'src/50_combat.js', 'src/55_fuga.js', 'src/56_calesse.js', 'src/65_insegne.js', 'src/60_missions.js', 'src/62_baretto.js', 'src/62b_saraceno.js', 'src/63_atto2.js', 'src/63b_atto2.js', 'src/64_rapine.js', 'src/66_vita.js', 'src/67_atto3.js', 'src/67a_aeroporto.js', 'src/47_piloti.js', 'src/47b_gara.js', 'src/47d_tasti.js', 'src/47c_cruscotto.js', 'src/67b_atto4.js', 'src/67c_atto5.js', 'src/67d_evasione.js', 'src/68_vizi.js', 'src/68c_marisa.js', 'src/68d_eriberto.js', 'src/68e_persone.js', 'src/65b_garage.js', 'src/69b_sala.js', 'src/68b_impegni.js', 'src/69_azzardo.js', 'src/70_ui.js', 'src/72_tocco.js', 'src/74_intro.js', 'src/74b_film3.js', 'src/74c_film4.js', 'src/74d_film5.js', 'src/74e_aggiunte.js', 'src/75_freghete.js']
 if len(sys.argv) > 1 and sys.argv[1] == '--world': GAME = ['src/00_core.js'] + WORLD + ['src/zz_preview.js']
 
 fonts = []

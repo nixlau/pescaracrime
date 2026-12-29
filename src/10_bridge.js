@@ -31,6 +31,7 @@ const isRoad=(x,z)=>{const t=T(x,z);return t==='R'||t==='X'};
 const softGround=(x,z)=>{const t=T(x,z);return t==='G'||t==='Y'||t==='A'};
 /* i luoghi: rettangolo del palazzo e porta (casella davanti all'ingresso) */
 const LM={};for(const s of WORLD.SPECIAL)LM[s.id]={id:s.id,n:s.n,r:s.r,h:s.fl*WORLD.FL};
+LM.carcere={id:'carcere',n:'CARCERE',r:[5,201,13,208],h:3};// il padiglione: sulla mappa è un palazzo come gli altri (src/08d_carcere.js)
 const PLACES={};for(const k in WORLD.POI){const p=WORLD.POI[k];if(p)PLACES[k]={n:p.n,x:p.x,z:p.z}}
 PLACES.casatua={n:'CASA TUA',x:36,z:33};// la stanza in affitto, a Zanni, a due passi dal Bar Sport
 PLACES.garage={n:'GARAGE ZANNI',x:86,z:25};// dall'Atto III (65b_garage.js)
@@ -64,7 +65,7 @@ const ST=(()=>{const name=new Array(W*H).fill(null),area=new Array(W*H).fill(nul
 /* quartiere: dalla Bibbia (Zanni, Colli, Fonte Romana, Asse, Rancitelli, San Donato) e, nella mappa di atto3, centro, Portanuova, lungomare, porto, pineta */
 const RIVZ=new Int16Array(W).fill(RZ1);for(let x=0;x<W;x++)for(let z=OZ;z<H;z++)if(G[z][x]==='V'){RIVZ[x]=z;break}
 function quartiere(x,z){x=Math.floor(x);z=Math.floor(z);if(z>=HP+44)return x<60?'MILANO · PORTA VENEZIA':'LONDRA · SOHO';if(z>=HP+8)return'ROMA · TIBURTINO';if(z>=HP-14&&x<OX)return'AEROPORTO';
- if(x<OX||z<OZ){if(z<OZ&&x>=OX)return x>=OX+44?'LUNGOMARE NORD':'ZANNI';if(z<40)return'ZANNI';if(z<RZ0)return x<46?'COLLI':'FONTE ROMANA';if(z<=RZ1+3)return'ASSE ATTREZZATO';return x<38?'RANCITELLI':'SAN DONATO'}
+ if(x<OX||z<OZ){if(z<OZ&&x>=OX)return x>=OX+44?'LUNGOMARE NORD':'ZANNI';if(z<40)return'ZANNI';if(z<RZ0)return x<46?'COLLI':'FONTE ROMANA';if(z<=RZ1+3)return'ASSE ATTREZZATO';return x<38&&z<198?'RANCITELLI':'SAN DONATO'}
  const rz=RIVZ[Math.min(W-1,Math.max(0,x))];let sea=W;for(let xx=x;xx<W;xx++)if(G[z][xx]==='Y'){sea=xx;break}
  if(Math.abs(z-rz)<=4&&x>=OX+38)return'PORTO CANALE';if(sea-x<=3)return z>rz?'LUNGOMARE SUD':'LUNGOMARE';
  if(z>rz){if(z>=OZ+170)return'PINETA';return'PORTA NUOVA'}return'CENTRO'}

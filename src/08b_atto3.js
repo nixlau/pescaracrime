@@ -23,8 +23,8 @@ HDX.safe('Pescara Crime: Atto III', () => {
   for (const z of [A + 13.06, A + 15.86]) box('trim', 3.3, .02, z, 62.7, .03, z + .07, bia);
   box('trim', 10.45, .018, A + 9.4, 10.55, .028, A + 13.6, gia); box('trim', 10.45, .018, A + 9.4, 50, .028, A + 9.5, gia); box('trim', 55.45, .018, A + 9.4, 55.55, .028, A + 13.6, gia); for (const x of [22, 35, 48]) box('trim', x - .04, .018, A + 6.6, x + .04, .028, A + 9.4, gia);
   for (let x = 4; x < 63; x += 3) for (const z of [A + 12.7, A + 16.3]) { box('trim', x - .05, 0, z - .05, x + .05, .12, z + .05, '#50555a'); box('bulb', x - .045, .12, z - .045, x + .045, .19, z + .045, '#ffe9b0'); }
-  rete(14, A + 4.99, 26, A + 4.99); rete(47, A + 4.99, 50, A + 4.99); rete(52, A + 4.99, 59, A + 4.99); rete(13.5, A + 2, 13.5, A + 5); rete(59.5, A + 2, 59.5, A + 5); rete(3, A + 2.5, 14, A + 2.5); rete(59, A + 2.5, 64, A + 2.5);
-  rete(2.5, A + 2, 2.5, A + 18); rete(63.5, A + 2, 63.5, A + 18); rete(3, A + 18.5, 64, A + 18.5);
+  rete(14, A + 4.99, 26, A + 4.99); rete(47, A + 4.99, 50, A + 4.99); rete(52, A + 4.99, 59, A + 4.99); rete(59.5, A + 2, 59.5, A + 5); rete(3, A + 5.5, 14, A + 5.5); /* a ovest la rete sta più in basso: sopra c'è il campo dietro il carcere */ rete(59, A + 2.5, 64, A + 2.5);
+  rete(2.5, A + 5, 2.5, A + 18); rete(63.5, A + 2, 63.5, A + 18); rete(3, A + 18.5, 64, A + 18.5);
   /* varco merci: sbarra alzata e gabbiotto */
   box('trim', 49.2, 0, A + 3.2, 49.95, 1.05, A + 4.3, '#d8d2c2'); box('trim', 49.12, 1.05, A + 3.1, 50.05, 1.13, A + 4.4, '#8a3b2e'); box('metal', 52.05, 0, A + 3.9, 52.2, .8, A + 4.05, '#777'); for (let i = 0; i < 5; i++) box('trim', 52.09, .8 + i * .34, A + 3.94, 52.16, 1.14 + i * .34, A + 4.01, i % 2 ? '#e9e6dc' : '#c8281e');
   targa('MERCI', '#214a86', 1.5, .34, 51, 1.7, A + 3.1, 0, {}); 

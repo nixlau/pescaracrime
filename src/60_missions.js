@@ -172,7 +172,7 @@ function freeTick(){if(!S.order&&S.orders<1&&!S.flags.orderHint){S.flags.orderHi
  if(S.order)setObj('Ordinazione: '+spec(S.order.id).n+' all\'Autosilo di Zanni · '+fmtL(S.order.pay),DOOR('autosilo').x+.5,DOOR('autosilo').z+.5);else impegnoObj()}
 /* ---------------- arrestato, ammazzato ---------------- */
 let downT=0;
-function busted(){if(S.ph==='dead')return;const prev=S.ph;S.busted++;downT=3;S.ph='dead';big('ARRESTATO');sfx.carosello&&tone(300,0.5,'square',0.05);
+function busted(){if(S.ph==='dead'||S.ph==='wait')return;if(S.ph==='x0b')return rifaiQui('Ti hanno ripreso, a trecento metri dal muro. Stavolta erano in otto, e uno rideva.','x0b',8.4,220.4);const prev=S.ph;S.busted++;downT=3;S.ph='dead';big('ARRESTATO');sfx.carosello&&tone(300,0.5,'square',0.05);
  setTimeout(()=>respawn('questura','Due ore di Questura, un avvocato di Chieti e una multa salata.',prev),2600)}
 function wasted(){if(S.ph==='dead')return;const prev=S.ph;S.wasted++;S.ph='dead';PL.p.die();big('SEI A TERRA');tone(110,0.8,'sawtooth',0.06);if(SCONTRI[prev]){setTimeout(()=>rialzati(prev),1900);return}
  setTimeout(()=>respawn('ospedale','Ti hanno ricucito al Santo Spirito. Il conto lo paghi tu.',prev),2600)}

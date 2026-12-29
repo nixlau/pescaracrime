@@ -19,7 +19,7 @@ const segnoG=new THREE.RingGeometry(.36,.5,28).rotateX(-Math.PI/2),segnoM={a:new
 function segno(p,k){const r=new THREE.Mesh(segnoG,segnoM[k]);r.position.y=.05;r.renderOrder=3;p.p.g.add(r);p.onDeath=()=>{r.visible=false};return p}
 /* solo nella difesa del cortile: dalla seconda volta che cadi diventa più facile, finché non la superi */
 const cadute=()=>S.ph==='n5'?S.flags.koA2||0:S.ph==='n9'?S.flags.koA9||0:S.ph==='xr'?S.flags.koXr||0:0,facile=()=>cadute()>=2;
-const amico=(x,z,gx,gz)=>{const p=spawnPed('gang',x,z,{keep:true,look:PONTE,wep:'pist',hostile:false,amico:true,hp:200,guardX:gx==null?x:gx,guardZ:gz==null?z:gz});return segno(p,'a')};
+const amico=(x,z,gx,gz,look)=>{const p=spawnPed('gang',x,z,{keep:true,look:look||PONTE,wep:'pist',hostile:false,amico:true,hp:200,guardX:gx==null?x:gx,guardZ:gz==null?z:gz});return segno(p,'a')};
 function alleati(dt){const k=facile()?1.6:1;for(const a of M.ami||[]){if(a.dead)continue;const gx=a.guardX-a.x,gz=a.guardZ-a.z;if(Math.hypot(gx,gz)>.6)stepPed(a,gx,gz,2.9,dt);
   a.sp=(a.sp==null?.4+Math.random():a.sp)-dt;if(a.sp>0)continue;let b=null,bd=13;for(const p of M.nem||[]){if(p.dead)continue;const d=Math.hypot(p.x-a.x,p.z-a.z);if(d<bd&&losClear(a.x,a.z,p.x,p.z)){bd=d;b=p}}a.sp=b?.85+Math.random()*.6:.25;if(!b)continue;
   a.ang=Math.atan2(-(b.x-a.x),-(b.z-a.z));a.p.aim=.5;sfx.gun('pist',.35);const ok=Math.random()<.36*k,j=()=>ok?0:(Math.random()-.5)*1.4;TRC.add(a.x,a.z,b.x+j(),b.z+j());b.alert=true;
