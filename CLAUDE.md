@@ -66,6 +66,9 @@ Le strade stanno a y=0, l'acqua a `HDX.LIVELLO` (−0,75). Il suolo è bucato su
 ## Colpi alle Poste e in banca
 `src/64_rapine.js`: Poste di Corso Vittorio e Banca del Litorale (inventata), solo in città libera. `COLPI` ha importi, velocità e secondi prima dell'allarme. I soldi stanno in `S.borsa`: diventano tuoi se semini le volanti e ti allontani, oppure subito in un rifugio (`RIFUGI`: casa tua se nessuna volante ti vede entrare, Targa & Vernice in auto). Arresto o ospedale la fanno perdere, e il messaggio dice quanto. Un colpo per posto al giorno (`notte()`).
 
+## Allarme
+Un lampeggiante si spegne se nessuna volante o agente sta entro **12 caselle** (scelta di Nicola, prima 15) per 6 secondi al primo livello, 4+3,5×livello agli altri; se ne hai una vicina il conto torna indietro (`heatTick` in `src/40_world.js`).
+
 ## Guida sul telefono
 `levettaFacile` in `src/70_ui.js` (solo con la levetta; da Pausa → Guida si sceglie AIUTATA, LIBERA o VOLANTE, che è `levettaVolante`: destra e sinistra girano, come in GTA 2): la spinta decide la velocità, frena da sola prima delle curve, segue l'asse della strada, evita gli spigoli e, se chiedi di girare prima dell'incrocio, aspetta l'apertura. Passa `agile` e `presa` a `stepCar`; da tastiera restano 1.
 
