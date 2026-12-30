@@ -21,7 +21,9 @@ const FILM_STRADE=[
  {da:[121.6,1.5,156.6],a:[122.6,1.2,156.2],guarda:[126,-.3,154],verso:[126.4,-.4,153.8],dur:7,ora:1694,cast:C=>scMolo5(C,0),chi:'TERZA STRADA · IL MOLO',voce:'Eriberto ha un gozzo col motore buono. Parte prima che faccia giorno, e va dall\'altra parte dell\'Adriatico.'}];
 for(const s of FILM_STRADE)s.fermo=s.vuota=true;
 /* la cabina all'alba: chi c'è dentro dipende da chi ha telefonato */
-function scCab5(C){const k=com5();if(k!=='nessuno')cUomo(C,k==='gettone'?{shirt:'#3f5d8a',pants:'#2b2f38',hair:'#2a1a10',skin:'#e2c3a4'}:MADRE,27.35,159.55,27.5,161);return()=>{}}
+/* qualunque macchina rimasta attaccata alla cabina (anche la tua) si nasconde solo per l'inquadratura */
+function senzaAuto(C,x,z,r){const L=VEH.filter(v=>v.g.visible&&Math.hypot(v.x-x,v.z-z)<r);for(const v of L)v.g.visible=false;const o=new THREE.Object3D();o.addEventListener('removed',()=>{for(const v of L)v.g.visible=true});scene.add(o);C.push(o)}
+function scCab5(C){senzaAuto(C,CAB5.x,CAB5.z,4.2);const k=com5();if(k!=='nessuno')cUomo(C,k==='gettone'?{shirt:'#3f5d8a',pants:'#2b2f38',hair:'#2a1a10',skin:'#e2c3a4'}:MADRE,27.35,159.55,27.5,161);return()=>{}}
 const cab5=(g,m,n)=>({da:[31,1.5,157.5],a:[30.3,1.3,157.8],guarda:[27.6,.95,160.4],verso:[27.5,.95,160.4],dur:6.4,ora:360,tempo:null,cast:scCab5,chi:com5()==='nessuno'?'VIA TAVO':com5()==='gettone'?'TONINO':'LA MADRE DI TONINO',voce:{gettone:g,madre:m,nessuno:n}[com5()]});
 /* il retro del Bar Sport */
 function pagina5(){const c=HDX.canvas(768,560),g=c.getContext('2d'),F=S.flags;g.fillStyle='#efe6cc';g.fillRect(0,0,768,560);g.strokeStyle='#8fb0c855';g.lineWidth=2;for(let y=96;y<560;y+=62){g.beginPath();g.moveTo(0,y);g.lineTo(768,y);g.stroke()}g.fillStyle='#1c2440';g.textBaseline='alphabetic';g.font='italic 40px Georgia,serif';['«1991. È arrivato all\'alba.','Dice che sa guidare.','Gli ho detto di sedersi.',F.saraceno===-1?'Vuole la metà.»':F.saraceno===2?'Non ha chiesto quanto.»':'Non ha contato il mio.»'].forEach((t,i)=>g.fillText(t,50,146+i*93));return HDX.texture(c,{repeat:false})}

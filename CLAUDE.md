@@ -158,6 +158,8 @@ Prove: `test/t_atto5.py [x1 x2 x3 xr xp xm]`, `test/t_barsport.py [file] [volte]
 
 **Fotografia scura** (scelta di Nicola): solo nell'Atto V, piena nei filmati e al 70% in gioco (`HDX.scuroT`, in fondo a `67c`). Sta nello shader finale (`uNoir`, `uCaldo` in `PATCH` di `hd_40_resa`): neri pieni, colori spenti, di notte restano accesi rossi e lampioni, di giorno e all'alba quasi niente. Se un'inquadratura è troppo buia le si dà `luce:n`, non si tocca lo shader. Dopo ogni modifica guardare anche il cortile del carcere da telefono: guardie e fari devono leggersi.
 
+**Luce delle albe**: i riflessi del sole sul mare hanno un tetto (`PATCH` di `hd_31_suolo`), sennò l'alone li allarga su mezza città e la luce trema. Vicino alla cabina non ci sono parcheggi, e `senzaAuto(C, x, z, r)` nasconde le macchine rimaste solo per l'inquadratura. Prova: `test/t_albe.py`.
+
 ## Il carcere di San Donato e l'evasione
 `src/08d_carcere.js` (luogo, dall'Atto I: x 3-18, z 199-218, muri in `BLOCCHI`) e `src/67d_evasione.js` (missione). `HDX.CAR` ha tetto (si toglie quando si gioca in cella), ponteggio (solo Atto V), grata, cancello e fari; lo stato lo tiene solo `EVA`, e `EVA.mondo` richiude tutto quando non si è in `x0`.
 `atto5Inizio` porta in cella (28 luglio 1991, Sant'Andrea, `giorno(-10)`), `atto5Cabina` porta a `x1` dieci giorni dopo. `x0`: sbarra, cortile, rete, ponteggio (`S.flags.x0p` punto di ripresa, `koX0` tentativi: dal terzo è più facile). Regola unica: con i fuochi (`M.su`) nessuno vede e nessuno sente. Le armi si lasciano (`EVA.togli`) e tornano fuori (`EVA.rendi`). `x0b`: volanti dietro fino allo slargo della pineta.
