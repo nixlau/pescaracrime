@@ -123,7 +123,7 @@ const dist2P=(x,z)=>{const[px,pz]=ppos();return Math.hypot(x-px,z-pz)};
 const policeNear=r=>VEH.some(v=>(v.kind==='police'||v.patrol&&v.kind==='traffic')&&dist2P(v.x,v.z)<r)||PEDS.some(p=>p.team==='cop'&&!p.dead&&dist2P(p.x,p.z)<r);
 /* pattuglia: una Pantera che gira nel traffico. Finché non ti vede fare qualcosa, è un'auto come le altre */
 function patrolToPolice(v){v.kind='police';v.patrol=false;v.vf=v.spd||0;v.vl=0;v.stuck=0;v.rev=0;v.crew=true}
-let patrolT=25;function patrolTick(dt){patrolT-=dt;if(patrolT>0)return;patrolT=12;if(lvl()>0||matchOn()||S.festa&&S.ph!=='libero'||VEH.some(v=>v.patrol))return;if(Math.random()<0.7){const v=spawnTraffic(false,'pantera');if(v)v.patrol=true;patrolT=30}}
+let patrolT=25;function patrolTick(dt){patrolT-=dt;if(patrolT>0)return;patrolT=12;if(lvl()>0||NOTTE5[S.ph]||matchOn()||S.festa&&S.ph!=='libero'||VEH.some(v=>v.patrol))return;if(Math.random()<0.7){const v=spawnTraffic(false,'pantera');if(v)v.patrol=true;patrolT=30}}
 const FIELD=new Int16Array(W*H),QB=new Int32Array(W*H);let fieldT=0;const DIRS=[[0,-1],[1,0],[0,1],[-1,0]];
 function bfs(sx,sz){FIELD.fill(32767);if(!inb(sx,sz))return;let h=0,t=0;const s0=sz*W+sx;FIELD[s0]=0;QB[t++]=s0;
  while(h<t){const k=QB[h++],x=k%W,z=(k/W)|0,d=FIELD[k]+1;for(let i=0;i<4;i++){const nx=x+DIRS[i][0],nz=z+DIRS[i][1];if(!inb(nx,nz))continue;const nk=nz*W+nx;if(FIELD[nk]<=d||!drivable(nx,nz))continue;FIELD[nk]=d;QB[t++]=nk}}}

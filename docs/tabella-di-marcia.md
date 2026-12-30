@@ -67,7 +67,9 @@
 - [x] Assedio sui ponti, tre finali, la cabina di Via Tavo
 - [x] Boom! Sala Giochi sul lungomare sud, con due macchine nostre e la storia di Cinzia
 - [x] Carcere di San Donato sulla mappa ed evasione all'inizio dell'atto
-- [ ] Prova di Nicola: evasione, tempi dei ponti e durezza del Bar Sport
+- [x] Prova di Nicola: due finali su tre
+- [x] Bar Sport: nemici solo dall'incrocio, e all'alba la carica di Carminuccio e dei Pigri, con la musica di Nicola sentita per intero
+- [ ] Prova di Nicola: finale in Questura e carica all'alba
 
 ## Tecnica
 - [ ] Palazzi fatti su misura come il Sacro Cuore: Questura, Astoria, Casa Volante, Bar Sport, Ospedale, Autosilo, Falegnameria

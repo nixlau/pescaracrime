@@ -222,7 +222,9 @@ const JUKE=(()=>{const ORD=['notte','napoli','remix'],url={},a=new Audio();a.pre
   stop(ms){want=false;clearInterval(fad);const v=a.volume,t0=performance.now();ms=ms||900;fad=setInterval(()=>{const k=1-(performance.now()-t0)/ms;if(k<=0){clearInterval(fad);a.pause();J.on=false;J.cur=null}else a.volume=v*k},40)},
   refresh(){if(!want)return;if(J.enabled()&&!document.hidden)a.play().catch(()=>{});else a.pause()},
   enabled};
- a.addEventListener('ended',()=>{if(want)J.play(ORD[(ORD.indexOf(J.cur)+1)%ORD.length])});
+ /* da capo: la musica dell'arrivo di Carminuccio parte sempre dall'inizio (il nitrito) e non passa a un altro brano quando finisce */
+ J.daCapo=k=>{J.play(k);try{a.currentTime=0}catch(_){}};
+ a.addEventListener('ended',()=>{if(J.cur==='cavalli'){want=false;J.on=false;J.cur=null;return}if(want)J.play(ORD[(ORD.indexOf(J.cur)+1)%ORD.length])});
  document.addEventListener('visibilitychange',()=>J.refresh());return J})();
 /* telefono: schermo intero e orizzontale. Va chiesto dentro un tocco; dove il browser non lo permette resta l'invito a girarlo */
 const COARSE=matchMedia('(pointer:coarse)').matches;

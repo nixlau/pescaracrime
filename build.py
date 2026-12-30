@@ -38,6 +38,11 @@ PATCH = {
  'atto3/hd_20_models.js': [
   # facce: occhi, sopracciglia e bocca fusi nel corpo (nessun disegno in più). Prima i primi piani dei filmati erano senza volto
   ("    brim: (() => {", "    occhio: (() => { const g = noUV(new T.SphereGeometry(0.021, 8, 6)); g.scale(1, 0.82, 0.55); return g; })(),\n    pupilla: noUV(new T.SphereGeometry(0.0105, 6, 5)), ciglio: noUV(new T.BoxGeometry(0.046, 0.009, 0.012)), bocca: noUV(new T.BoxGeometry(0.05, 0.009, 0.012)), baffo: noUV(new T.BoxGeometry(0.074, 0.018, 0.02)), orecchio: noUV(new T.SphereGeometry(0.024, 7, 5)), crocchia: noUV(new T.SphereGeometry(0.062, 10, 8)),\n    brim: (() => {"),
+  # coppole e berretti con la visiera, mai cappelli a falda larga (Nicola)
+  ("    brim: (() => { const g = noUV(new T.CylinderGeometry(0.2, 0.2, 0.018, 18)); g.translate(0, 0.105, 0); return g; })(),",
+   "    brim: (() => { const g = noUV(new T.CylinderGeometry(0.118, 0.118, 0.016, 18)); g.scale(1, 1, 0.95); g.rotateX(-0.2); g.translate(0, 0.068, -0.088); return g; })(),"),
+  ("    crown: (() => { const g = noUV(new T.CylinderGeometry(0.118, 0.125, 0.1, 16)); g.translate(0, 0.155, 0); return g; })(),",
+   "    crown: (() => { const g = noUV(new T.SphereGeometry(0.15, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2)); g.scale(1, 0.62, 1.05); g.rotateX(-0.1); g.translate(0, 0.066, 0.004); return g; })(),"),
   ("o.hat || '', o.kind === 'vigile'].join('|');", "o.hat || '', o.kind === 'vigile', !!o.baffi, !!o.crocchia, !!o.triste].join('|');"),
   ("[PG.nose, H.mtx(0, hy, hz), C(skin)]);\n", "[PG.nose, H.mtx(0, hy, hz), C(skin)]);\n    for (const s of [-1, 1]) body.push([PG.occhio, H.mtx(s * 0.044, hy + 0.012, hz - 0.112, 0, -s * 0.36, 0), C('#f4efe6')], [PG.pupilla, H.mtx(s * 0.043, hy + 0.01, hz - 0.122), C('#1d1613')], [PG.ciglio, H.mtx(s * 0.046, hy + 0.046, hz - 0.113, 0, -s * 0.36, s * (o.triste ? -0.34 : 0.08)), C(fem ? '#4a3226' : hair)], [PG.orecchio, H.mtx(s * 0.122, hy - 0.004, hz + 0.004), C(skin)]);\n    body.push([PG.bocca, H.mtx(0, hy - 0.058, hz - 0.109, 0.28, 0, 0), C(fem ? '#a8433c' : '#84483a')]); if (o.baffi) body.push([PG.baffo, H.mtx(0, hy - 0.038, hz - 0.121), C(hair)]); if (o.crocchia) body.push([PG.crocchia, H.mtx(0, hy + 0.045, hz + 0.122), C(hair)]);\n"),
   ("  const SC = 1.05;\n",
@@ -125,6 +130,9 @@ PATCH = {
   ("renderer.shadowMap.type = THREE.PCFSoftShadowMap;", "renderer.shadowMap.type = D.touch && matchMedia('(pointer:coarse)').matches ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;"),
  ],
  'atto3/hd_40_resa.js': [
+  # nei filmati dell'alba il sole sta dove lo mette la scena (HDX.soleV)
+  ("skyU.uSun.value.copy(sunDir);", "skyU.uSun.value.copy(hd.soleV || sunDir);"),
+  ("skyU.uGlow.value = 0.5 + gold;", "skyU.uGlow.value = 0.5 + gold; if (hd.soleV) skyU.uSunC.value.multiplyScalar(0.4);"),
   # sul telefono la risoluzione automatica punta a 50 fotogrammi, non a 30, e non risale oltre il punto che ha già fatto faticare
   ("if (fps < 30 && hd.resScale > 0.56) setScale(Math.max(0.55, hd.resScale * (fps < 20 ? 0.8 : 0.88)));", "const tel = hd.D.touch, giu = tel ? 47 : 30;\n    if (fps < giu && hd.resScale > 0.56) { hd.tetto = hd.resScale * 0.97; hd.bene = 0; setScale(Math.max(0.55, hd.resScale * (fps < giu * 0.67 ? 0.8 : 0.9))); }"),
   ("else if (fps > 52 && hd.resScale < 1) setScale(Math.min(1, hd.resScale * 1.1));", "else if (fps > (tel ? 57 : 52) && hd.resScale < 1 && (!tel || (hd.bene = (hd.bene || 0) + 1) >= 4)) { const k = Math.min(tel ? hd.tetto || 1 : 1, hd.resScale * 1.1); if (k > hd.resScale * 1.02) setScale(k); hd.bene = 0; }"),
@@ -139,6 +147,9 @@ PATCH = {
   ("if (e.key === 'p' || e.key === 'P' || e.key === 'F10')", "if (e.key === 'F10')"),
   ("const ERA = { 1: {", "const ERA = { pc: { warm: 0.32, sat: 1.2, tint: [1.0, 0.965, 1.07], lift: [0.008, 0.004, 0.026] }, 1: {"),
   ("const era = ERA[ACT] || ERA[1]", "const era = ERA.pc"),
+  # la telecamera può alzarsi e spostarsi per qualche secondo (la carica di Carminuccio): hd.alza e hd.sposta, sempre riportati a zero da chi li usa
+  ("const tx = cam.position.x + lead.x,", "const tx = cam.position.x + lead.x + (hd.sposta || 0),"),
+  ("hgt = cam.position.y * zoom;", "hgt = cam.position.y * zoom * (1 + (hd.alza || 0));"),
   # Atto V: fotografia scura (hd.scuroT dice quanto, da 0 a 1; sta in src/67c_atto5.js). Neri pieni, colori spenti, restano accesi i rossi e i lampioni
   ("uWarm: { value: 1 }, uTint:", "uWarm: { value: 1 }, uNoir: { value: 0 }, uCaldo: { value: 0.57 }, uTint:"),
   ("uHdr, uSat, uWarm; uniform vec3 uTint", "uHdr, uSat, uWarm, uNoir, uCaldo; uniform vec3 uTint"),
@@ -161,7 +172,7 @@ WORLD = ['src/05_world_head.js', 'atto3/base_build.js', 'src/06_world_three.js',
          'atto3/hd_30_palazzi.js', 'atto3/hd_31_suolo.js', 'atto3/hd_32_natura.js', 'atto3/hd_33_luci.js', 'atto3/hd_34_luoghi.js',
          'atto3/hd_36_pescara.js', 'atto3/hd_37_anni80.js', 'src/08_world_extra.js', 'src/08b_atto3.js', 'src/08c_atto4.js', 'src/08d_carcere.js', 'src/09_world_render.js', 'atto3/hd_40_resa.js', 'src/09y_ombre.js', 'src/09z_world_tail.js']
 GAME = ['src/00_core.js', 'src/01_audio.js', 'src/02_tracce.js'] + WORLD + ['src/10_bridge.js', 'src/20_cars.js', 'src/30_people.js', 'src/40_world.js', 'src/45_traffico.js', 'src/46_treno.js', 'src/48_rampa.js',
-         'src/50_combat.js', 'src/55_fuga.js', 'src/56_calesse.js', 'src/65_insegne.js', 'src/60_missions.js', 'src/62_baretto.js', 'src/62b_saraceno.js', 'src/63_atto2.js', 'src/63b_atto2.js', 'src/64_rapine.js', 'src/66_vita.js', 'src/67_atto3.js', 'src/67a_aeroporto.js', 'src/47_piloti.js', 'src/47b_gara.js', 'src/47d_tasti.js', 'src/47c_cruscotto.js', 'src/67b_atto4.js', 'src/67c_atto5.js', 'src/67d_evasione.js', 'src/68_vizi.js', 'src/68c_marisa.js', 'src/68d_eriberto.js', 'src/68e_persone.js', 'src/65b_garage.js', 'src/69b_sala.js', 'src/68b_impegni.js', 'src/69_azzardo.js', 'src/70_ui.js', 'src/72_tocco.js', 'src/74_intro.js', 'src/74b_film3.js', 'src/74c_film4.js', 'src/74d_film5.js', 'src/74e_aggiunte.js', 'src/75_freghete.js']
+         'src/50_combat.js', 'src/55_fuga.js', 'src/56_calesse.js', 'src/65_insegne.js', 'src/60_missions.js', 'src/62_baretto.js', 'src/62b_saraceno.js', 'src/63_atto2.js', 'src/63b_atto2.js', 'src/64_rapine.js', 'src/66_vita.js', 'src/67_atto3.js', 'src/67a_aeroporto.js', 'src/47_piloti.js', 'src/47b_gara.js', 'src/47d_tasti.js', 'src/47c_cruscotto.js', 'src/67b_atto4.js', 'src/67c_atto5.js', 'src/67d_evasione.js', 'src/67e_carica.js', 'src/68_vizi.js', 'src/68c_marisa.js', 'src/68d_eriberto.js', 'src/68e_persone.js', 'src/65b_garage.js', 'src/69b_sala.js', 'src/68b_impegni.js', 'src/69_azzardo.js', 'src/70_ui.js', 'src/72_tocco.js', 'src/74_intro.js', 'src/74b_film3.js', 'src/74c_film4.js', 'src/74d_film5.js', 'src/74e_aggiunte.js', 'src/75_freghete.js']
 if len(sys.argv) > 1 and sys.argv[1] == '--world': GAME = ['src/00_core.js'] + WORLD + ['src/zz_preview.js']
 
 fonts = []
@@ -180,7 +191,7 @@ game = game.replace("const MD=MAPDATA;", "const MD=" + rd('src/mapdata.json') + 
 three = rd('vendor/three.min.js') + "\n" + rd('vendor/postfx.js') + "\n" + rd('vendor/hd_pre.js')
 shell = rd('src/shell.html')
 b64 = lambda p: base64.b64encode((R / p).read_bytes()).decode()
-music = "\n".join(f'<script type="text/plain" id="mus-{k}">{b64(f"vendor/musica/{k}.mp3")}</script>' for k in ("notte", "napoli", "remix"))
+music = "\n".join(f'<script type="text/plain" id="mus-{k}">{b64(f"vendor/musica/{k}.mp3")}</script>' for k in ("notte", "napoli", "remix", "cavalli"))
 out = shell.replace("{{COVER}}", "data:image/jpeg;base64," + b64("vendor/cover.jpg")).replace("{{MUSIC}}", music).replace("{{FONTS}}", "\n".join(fonts)).replace("{{THREE}}", three.replace("</script", "<\\/script")).replace("{{GAME}}", game.replace("</script", "<\\/script"))
 (R / "out").mkdir(exist_ok=True)
 (R / "out/pescara-crime.html").write_text(out, encoding="utf-8")
